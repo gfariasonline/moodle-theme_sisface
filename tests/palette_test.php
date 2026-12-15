@@ -144,6 +144,8 @@ final class palette_test extends \advanced_testcase {
             $this->assertTrue(palette::is_valid($stop), $stop);
             $this->assertGreaterThanOrEqual(4.5, palette::contrast($stop, $gradient['text']), "$base -> $stop");
         }
+        // The hover and focus state of the buttons: filled with the text colour, text in the first stop.
+        $this->assertGreaterThanOrEqual(4.5, palette::contrast($gradient['text'], $gradient['stops'][0]), $base);
     }
 
     /**
@@ -177,5 +179,38 @@ final class palette_test extends \advanced_testcase {
             preg_match('/\$sf-cta-' . $stop . ': (#[0-9a-f]{6});/', $scss, $colour);
             $this->assertGreaterThanOrEqual(4.5, palette::contrast($colour[1], $text[1]));
         }
+    }
+
+    /**
+     * Headings and supporting text on the section background keep 4.5:1 whatever the section colour.
+     *
+     * @dataProvider section_colour_provider
+     * @param string $section Configured section colour.
+     */
+    public function test_text_on_section_keeps_aa_contrast(string $section): void {
+        $scss = palette::scss((object) ['sectioncolor' => $section]);
+        foreach (['heading', 'muted'] as $name) {
+            $this->assertSame(1, preg_match('/\$sf-' . $name . '-on-section: (#[0-9a-f]{6});/', $scss, $found), $name);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($found[1], $section), "$name on $section");
+        }
+    }
+
+    /**
+     * Section colours: the default, the main blue, a pale blue, very dark ones and mid-tones.
+     *
+     * @return array[]
+     */
+    public static function section_colour_provider(): array {
+        $colours = ['#f1f7ff', '#0d6efd', '#b5cdee', '#0a0a14', '#000000', '#ffffff', '#808080', '#7f7f7f', '#3a58a8'];
+        return array_combine($colours, array_map(fn($colour) => [$colour], $colours));
+    }
+
+    /**
+     * The configured text colour is kept when it already reads on the section.
+     */
+    public function test_readable_keeps_a_good_colour(): void {
+        $this->assertSame('#08265d', palette::readable('#08265d', '#f1f7ff'));
+        $this->assertNotSame('#08265d', palette::readable('#08265d', '#0a0a14'));
+        $this->assertSame('#4c6384', palette::readable(palette::MUTED, '#ffffff'));
     }
 }

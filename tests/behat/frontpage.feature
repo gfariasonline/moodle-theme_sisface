@@ -36,7 +36,10 @@ Feature: Front page sections
     When I turn editing mode on
     And I add the "Text..." block
     And I set the field "Text block title" to "Front notice"
+    And I set the field "Content" to "Shown beside the sections"
     And I press "Save changes"
     Then "#sf-intro.sf-section" "css_element" should be visible
-    And "#sf-cta.sf-section" "css_element" should exist
-    And "#theme_boost-drawers-blocks" "css_element" should be visible
+    And "#sf-cta.sf-section" "css_element" should be visible
+    And I should see "Front notice" in the "#theme_boost-drawers-blocks" "css_element"
+    And I should see "Shown beside the sections" in the "#theme_boost-drawers-blocks" "css_element"
+    And the front page has no horizontal scroll and one h1

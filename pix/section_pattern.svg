@@ -1,11 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" aria-hidden="true">
+  <!-- Seamless tile: every corner carries the same rings, so the quarters that meet across a border make whole rings. -->
   <g fill="none" stroke="#0d6efd" stroke-opacity=".07" stroke-width="2">
     <circle cx="0" cy="0" r="70"/>
-    <circle cx="0" cy="0" r="110"/>
+    <circle cx="320" cy="0" r="70"/>
+    <circle cx="0" cy="320" r="70"/>
     <circle cx="320" cy="320" r="70"/>
+    <circle cx="0" cy="0" r="110"/>
+    <circle cx="320" cy="0" r="110"/>
+    <circle cx="0" cy="320" r="110"/>
     <circle cx="320" cy="320" r="110"/>
-    <circle cx="320" cy="0" r="40"/>
-    <circle cx="0" cy="320" r="40"/>
   </g>
   <g fill="#0d6efd" fill-opacity=".08">
     <circle cx="160" cy="160" r="6"/>

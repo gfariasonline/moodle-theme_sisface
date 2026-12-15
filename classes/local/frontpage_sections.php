@@ -33,6 +33,12 @@ class frontpage_sections {
     /** @var int Cards of the introduction and resources sections. */
     public const CARDS = 4;
 
+    /** @var string[][] Default icon of each card, by section; icons are not text, so they are not language strings. */
+    public const DEFAULT_ICONS = [
+        'intro' => [1 => 'fa-book-open', 2 => 'fa-clock', 3 => 'fa-list-check', 4 => 'fa-comments'],
+        'resources' => [1 => 'fa-file-lines', 2 => 'fa-pen-to-square', 3 => 'fa-chart-line', 4 => 'fa-bell'],
+    ];
+
     /** @var string[] Sections that are switched on until an administrator saves the setting. */
     private const ENABLED_BY_DEFAULT = ['intro', 'resources', 'cta'];
 

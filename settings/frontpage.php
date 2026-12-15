@@ -33,12 +33,13 @@ defined('MOODLE_INTERNAL') || die();
 
 $page = new admin_settingpage('theme_sisface_frontpage', get_string('frontpagesettings', 'theme_sisface'));
 
-// Adds a setting that rebuilds the stylesheet cache when saved, so the page shows the new value at once.
+// Adds a setting. Nothing here reaches the stylesheet: the texts, addresses and switches are read from the settings
+// on every request, so no cache has to be rebuilt. Only the uploaded image needs it, because its address carries the
+// theme revision.
 //
 // @param admin_settingpage $page Page to add to.
 // @param admin_setting $setting Setting to add.
 $sfadd = function (admin_settingpage $page, admin_setting $setting): void {
-    $setting->set_updatedcallback('theme_reset_all_caches');
     $page->add($setting);
 };
 
@@ -129,7 +130,7 @@ $sfcards = function (admin_settingpage $page, string $name, bool $withlink, call
             'theme_sisface/' . $prefix . 'icon',
             get_string('cardicon', 'theme_sisface'),
             get_string('cardicon_desc', 'theme_sisface'),
-            get_string('default' . $prefix . 'icon', 'theme_sisface'),
+            frontpage_sections::DEFAULT_ICONS[$name][$number],
             PARAM_ALPHANUMEXT
         ));
         $add($page, new admin_setting_configtext(
@@ -234,6 +235,7 @@ $setting = new admin_setting_configstoredfile(
     0,
     ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.webp']]
 );
+$setting->set_updatedcallback('theme_reset_all_caches');
 $sfadd($page, $setting);
 $sfadd($page, new admin_setting_configtext(
     'theme_sisface/splitimagealt',

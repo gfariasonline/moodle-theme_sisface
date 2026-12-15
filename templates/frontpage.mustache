@@ -18,8 +18,36 @@
     @template theme_sisface/frontpage
 
     Front page layout: the drawers of theme_boost/drawers with full-width sections around the native content.
-    Order: drawer buttons, secondary menu, header, hero, intro, native content, resources, split, cta, faq, footer.
-    Each section slot prints nothing when its data is null. The native content is printed exactly once.
+    Order of the page: drawer buttons, header (full_header) and secondary menu, hero, intro, native content,
+    resources, split, cta, faq, footer. Each section slot prints nothing when its data is null. The native content
+    is printed exactly once. The sections keys are described in the section templates.
+
+    Example context (json):
+    {
+        "sitename": "Moodle",
+        "output": {
+            "doctype": "<!DOCTYPE html>",
+            "page_title": "Test page",
+            "favicon": "favicon.ico",
+            "main_content": "<h2>Available courses</h2>"
+        },
+        "bodyattributes": "",
+        "sidepreblocks": "<h2>Blocks html goes here</h2>",
+        "hasblocks": true,
+        "courseindexopen": false,
+        "blockdraweropen": false,
+        "regionmainsettingsmenu": "",
+        "hasregionmainsettingsmenu": false,
+        "addblockbutton": "",
+        "sections": {
+            "hero": null,
+            "intro": null,
+            "resources": null,
+            "split": null,
+            "cta": null,
+            "faq": null
+        }
+    }
 }}
 {{> theme_boost/head }}
 
@@ -121,35 +149,35 @@
             {{#sections.intro}}{{> theme_sisface/section_cards }}{{/sections.intro}}
             <div class="main-inner sf-home-content">
                 <div id="page-content" class="pb-3 d-print-block">
-                <div id="region-main-box">
-                    {{#hasregionmainsettingsmenu}}
-                    <div id="region-main-settings-menu" class="d-print-none">
-                        <div> {{{ regionmainsettingsmenu }}} </div>
-                    </div>
-                    {{/hasregionmainsettingsmenu}}
-                    <div id="region-main">
-
+                    <div id="region-main-box">
                         {{#hasregionmainsettingsmenu}}
-                            <div class="region_main_settings_menu_proxy"></div>
+                        <div id="region-main-settings-menu" class="d-print-none">
+                            <div> {{{ regionmainsettingsmenu }}} </div>
+                        </div>
                         {{/hasregionmainsettingsmenu}}
-                        {{{ output.course_content_header }}}
-                        {{#headercontent}}
-                            {{> core/activity_header }}
-                        {{/headercontent}}
-                        {{#overflow}}
-                            <div class="container-fluid tertiary-navigation">
-                                <div class="navitem">
-                                    {{> core/tertiary_navigation_selector}}
-                                </div>
-                            </div>
-                        {{/overflow}}
-                        {{{ output.main_content }}}
-                        {{{ output.activity_navigation }}}
-                        {{{ output.course_content_footer }}}
+                        <div id="region-main">
 
+                            {{#hasregionmainsettingsmenu}}
+                                <div class="region_main_settings_menu_proxy"></div>
+                            {{/hasregionmainsettingsmenu}}
+                            {{{ output.course_content_header }}}
+                            {{#headercontent}}
+                                {{> core/activity_header }}
+                            {{/headercontent}}
+                            {{#overflow}}
+                                <div class="container-fluid tertiary-navigation">
+                                    <div class="navitem">
+                                        {{> core/tertiary_navigation_selector}}
+                                    </div>
+                                </div>
+                            {{/overflow}}
+                            {{{ output.main_content }}}
+                            {{{ output.activity_navigation }}}
+                            {{{ output.course_content_footer }}}
+
+                        </div>
                     </div>
                 </div>
-            </div>
             </div>
             {{#sections.resources}}{{> theme_sisface/section_cards }}{{/sections.resources}}
             {{#sections.split}}{{> theme_sisface/section_split }}{{/sections.split}}

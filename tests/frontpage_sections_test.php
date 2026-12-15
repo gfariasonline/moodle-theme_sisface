@@ -503,4 +503,36 @@ final class frontpage_sections_test extends \advanced_testcase {
         }
         $this->assertSame($keys['en'], $keys['pt_br']);
     }
+
+    /**
+     * A text with image section that has a picture and no text takes one column; with text it takes two.
+     */
+    public function test_split_without_text_is_single(): void {
+        $this->resetAfterTest();
+        $this->configure([
+            'splitenabled' => 1, 'splitbadge' => '', 'splittitle' => '', 'splittext' => '',
+            'splitbtntext' => '', 'splitbtnurl' => '',
+        ]);
+        $this->store('splitimage', 'photo.png');
+        $html = $this->render('section_split', $this->sections()->split());
+        $this->assertStringContainsString('sf-split-single', $html);
+        $this->assertStringNotContainsString('sf-split-copy', $html);
+
+        $this->configure(['splittitle' => 'With text']);
+        $html = $this->render('section_split', $this->sections()->split());
+        $this->assertStringNotContainsString('sf-split-single', $html);
+        $this->assertStringContainsString('sf-split-copy', $html);
+    }
+
+    /**
+     * The default icons of the cards are valid and cover every card.
+     */
+    public function test_default_icons(): void {
+        foreach (['intro', 'resources'] as $name) {
+            $this->assertCount(frontpage_sections::CARDS, frontpage_sections::DEFAULT_ICONS[$name]);
+            foreach (frontpage_sections::DEFAULT_ICONS[$name] as $icon) {
+                $this->assertSame($icon, frontpage_sections::icon_class($icon));
+            }
+        }
+    }
 }

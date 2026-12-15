@@ -47,6 +47,15 @@
     a {
         color: $sf-link-on-section;
     }
+
+    // The configured section colour sits right behind these, so they keep to colours proven on it.
+    .sf-section-title {
+        color: $sf-heading-on-section;
+    }
+
+    .sf-section-text {
+        color: $sf-muted-on-section;
+    }
 }
 
 .sf-section-split {
@@ -133,7 +142,7 @@
     }
 }
 
-// Cards. One column, two from 560px of inner width, four from 1100px; three or two cards use as many columns.
+// Cards. One column, two from 560px of section width, four from 1100px; three or two cards use as many columns.
 .sf-cards {
     display: grid;
     grid-template-columns: 1fr;
@@ -224,7 +233,7 @@
     margin-left: 0.4rem;
 }
 
-// Text with image: text first, image below it on narrow screens, side by side from 768px of inner width.
+// Text with image: text first, image below it on narrow screens, side by side from 700px of section width.
 .sf-split-grid {
     display: grid;
     gap: 2rem;
@@ -239,6 +248,12 @@
             order: -1;
         }
     }
+}
+
+// An image without any text: one column, the picture centred.
+.sf-section-split.sf-split-single .sf-split-grid {
+    grid-template-columns: minmax(0, 40rem);
+    justify-content: center;
 }
 
 .sf-split-copy {
@@ -323,12 +338,10 @@
         color: $sf-cta-start;
     }
 
+    // Hover and focus fill the button with the text colour of the band; its text is the first stop of the gradient,
+    // which holds 4.5:1 against that colour by construction (palette::cta_gradient).
     &:hover,
-    &:focus {
-        color: $sf-on-cta;
-        background-color: rgba(255, 255, 255, 0.12);
-    }
-
+    &:focus,
     &:first-child:hover,
     &:first-child:focus {
         background-color: $sf-on-cta;

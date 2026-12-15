@@ -36,6 +36,9 @@ class palette {
         'bottombarcolor' => '#18181b',
     ];
 
+    /** @var string Supporting text colour of the design: 5.9:1 on white. Not configurable. */
+    public const MUTED = '#4c6384';
+
     /** @var string Text colour used on light backgrounds. */
     public const DARK_TEXT = '#212529';
 
@@ -76,6 +79,25 @@ class palette {
     public static function text_on(string $hex): string {
         $white = self::contrast($hex, self::LIGHT_TEXT);
         return $white >= self::MIN_CONTRAST ? self::LIGHT_TEXT : self::DARK_TEXT;
+    }
+
+    /**
+     * Returns a text colour that reads on a background: the wanted one when it holds 4.5:1, else the text colour for
+     * that background, else black or white, whichever reads better (one of them always holds 4.5:1).
+     *
+     * @param string $wanted Wanted text colour.
+     * @param string $background Background colour.
+     * @return string Hex colour.
+     */
+    public static function readable(string $wanted, string $background): string {
+        if (self::contrast($wanted, $background) >= self::MIN_CONTRAST) {
+            return $wanted;
+        }
+        $fallback = self::text_on($background);
+        if (self::contrast($fallback, $background) >= self::MIN_CONTRAST) {
+            return $fallback;
+        }
+        return self::contrast('#000000', $background) >= self::contrast('#ffffff', $background) ? '#000000' : '#ffffff';
     }
 
     /**
@@ -155,6 +177,9 @@ class palette {
         $scss .= '$sf-cta-mid: ' . $cta['stops'][1] . ";\n";
         $scss .= '$sf-cta-end: ' . $cta['stops'][2] . ";\n";
         $scss .= '$sf-on-cta: ' . $cta['text'] . ";\n";
+        // Headings and supporting text on the section background fall back to its text colour when they would fail.
+        $scss .= '$sf-heading-on-section: ' . self::readable($colours['headingcolor'], $colours['sectioncolor']) . ";\n";
+        $scss .= '$sf-muted-on-section: ' . self::readable(self::MUTED, $colours['sectioncolor']) . ";\n";
         $scss .= '$sf-link-on-section: ' . self::link_on($colours['maincolor'], $colours['sectioncolor']) . ";\n";
         $scss .= '$sf-link-on-light: ' . self::link_on($colours['maincolor'], '#ffffff') . ";\n";
         $scss .= '$primary: ' . $colours['maincolor'] . ";\n";

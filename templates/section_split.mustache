@@ -40,7 +40,7 @@
         "imagefirst": false
     }
 }}
-<section class="sf-section sf-section-split{{#imagefirst}} sf-split-imagefirst{{/imagefirst}}" id="{{id}}" data-bs-theme="light"{{#hastitle}} aria-labelledby="{{id}}-title"{{/hastitle}}>
+<section class="sf-section sf-section-split{{#imagefirst}} sf-split-imagefirst{{/imagefirst}}{{^hashead}} sf-split-single{{/hashead}}" id="{{id}}" data-bs-theme="light"{{#hastitle}} aria-labelledby="{{id}}-title"{{/hastitle}}>
     <div class="sf-section-inner sf-split-grid">
         {{#hashead}}
             <div class="sf-split-copy">

@@ -45,16 +45,35 @@
         border-radius: 0;
     }
 
-    // The h1 of the page is the site name. It stays in the header for screen readers, and when the header has nothing
-    // else to show (no menu or actions for this user) the whole header is taken out of the picture.
+    // The h1 of the page is the site name: it stays in the header for screen readers and is not drawn. The header
+    // itself is only taken out of the picture when it holds nothing else for this user: no menu or actions, no
+    // heading button, no welcome message ("Welcome back"), which core prints once in a while.
     .sf-home-header #page-header {
+        // Boost gives the header 15px of side padding from 768px; the box already has its own.
+        max-width: none;
+        padding-left: 0;
+        padding-right: 0;
+
         .page-header-headings {
             @include sf-visually-hidden;
         }
 
-        &:not(:has(.header-actions-container > *, .header-extras-container > *, #course-header > *)) {
+        &:not(:has(
+            .header-actions-container > *,
+            .header-extras-container > *,
+            #course-header > *,
+            .d-flex.flex-wrap > .ms-auto.d-flex > *,
+            .d-flex.flex-column > div > .mb-2
+        )) {
             @include sf-visually-hidden;
         }
+    }
+
+    // The native list sits on the same edges as the cards of the sections: Boost gives the main region 15px of
+    // side padding of its own from 768px.
+    #page.drawers .sf-home-content div[role="main"] {
+        padding-left: 0;
+        padding-right: 0;
     }
 
     // A drawer open at the edge of the page must never leave a section clipped: sections never exceed the page.
