@@ -30,7 +30,6 @@ require_once(__DIR__ . '/lib.php');
 $THEME->name = 'sisface';
 $THEME->sheets = [];
 $THEME->editor_sheets = [];
-$THEME->editor_scss = ['editor'];
 $THEME->parents = ['boost'];
 $THEME->enable_dock = false;
 $THEME->yuicssmodules = [];
@@ -40,9 +39,10 @@ $THEME->addblockposition = BLOCK_ADDBLOCK_POSITION_FLATNAV;
 $THEME->iconsystem = \core\output\icon_system::FONTAWESOME;
 $THEME->haseditswitch = true;
 $THEME->usescourseindex = true;
+// Not inherited from Boost: activity pages do not repeat the title.
+$THEME->activityheaderconfig = ['notitle' => true];
 
 $THEME->scss = function ($theme) {
     return theme_sisface_get_main_scss_content($theme);
 };
 $THEME->prescsscallback = 'theme_sisface_get_pre_scss';
-$THEME->extrascsscallback = 'theme_sisface_get_extra_scss';

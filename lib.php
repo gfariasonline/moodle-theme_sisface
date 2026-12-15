@@ -64,16 +64,6 @@ function theme_sisface_get_pre_scss($theme): string {
 }
 
 /**
- * Returns the administrator's raw SCSS, appended after everything else.
- *
- * @param theme_config $theme The theme config object.
- * @return string
- */
-function theme_sisface_get_extra_scss($theme): string {
-    return $theme->settings->scss ?? '';
-}
-
-/**
  * Returns the file areas that are public, served even before login. Each task adds its own.
  *
  * @return string[]

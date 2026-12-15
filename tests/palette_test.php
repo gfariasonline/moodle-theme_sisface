@@ -32,11 +32,12 @@ final class palette_test extends \advanced_testcase {
      * Invalid or missing colours fall back to the default.
      */
     public function test_value_rejects_invalid_colours(): void {
-        $this->assertSame('#0d6efd', palette::value((object) [], 'brandcolor'));
-        $this->assertSame('#0d6efd', palette::value((object) ['brandcolor' => 'red; } body {'], 'brandcolor'));
-        $this->assertSame('#0d6efd', palette::value((object) ['brandcolor' => '#12'], 'brandcolor'));
-        $this->assertSame('#ffee00', palette::value((object) ['brandcolor' => '#ffee00'], 'brandcolor'));
-        $this->assertSame('#fe0', palette::value((object) ['brandcolor' => '#fe0'], 'brandcolor'));
+        $this->assertSame('#0d6efd', palette::value((object) [], 'maincolor'));
+        $this->assertSame('#0d6efd', palette::value((object) ['maincolor' => 'red; } body {'], 'maincolor'));
+        $this->assertSame('#0d6efd', palette::value((object) ['maincolor' => '#12'], 'maincolor'));
+        $this->assertSame('#ffee00', palette::value((object) ['maincolor' => '#ffee00'], 'maincolor'));
+        $this->assertSame('#fe0', palette::value((object) ['maincolor' => '#fe0'], 'maincolor'));
+        $this->assertSame('#0d6efd', palette::value((object) ['maincolor' => "#fff\n"], 'maincolor'));
     }
 
     /**
@@ -59,12 +60,12 @@ final class palette_test extends \advanced_testcase {
     }
 
     /**
-     * A light brand colour reaches the SCSS with dark text on it.
+     * A light main colour reaches the SCSS with dark text on it.
      */
-    public function test_light_brand_reaches_scss_with_dark_text(): void {
-        $scss = palette::scss((object) ['brandcolor' => '#ffee00']);
+    public function test_light_main_colour_reaches_scss_with_dark_text(): void {
+        $scss = palette::scss((object) ['maincolor' => '#ffee00']);
         $this->assertStringContainsString('$primary: #ffee00;', $scss);
-        $this->assertStringContainsString('$sf-on-brand: #212529;', $scss);
+        $this->assertStringContainsString('$sf-on-main: #212529;', $scss);
     }
 
     /**
@@ -72,12 +73,17 @@ final class palette_test extends \advanced_testcase {
      */
     public function test_colour_setting_rejects_non_hex_values(): void {
         $this->resetAfterTest();
-        $setting = new local\admin_setting_colour('theme_sisface/brandcolor', 'x', 'x', '#0d6efd');
+        $setting = new local\admin_setting_colour('theme_sisface/maincolor', 'x', 'x', '#0d6efd');
         $this->assertSame('', $setting->write_setting('#ffee00'));
-        $this->assertSame('#ffee00', get_config('theme_sisface', 'brandcolor'));
+        $this->assertSame('#ffee00', get_config('theme_sisface', 'maincolor'));
         $this->assertNotSame('', $setting->write_setting('red'));
         $this->assertNotSame('', $setting->write_setting('rgb(1,2,3)'));
-        $this->assertSame('#ffee00', get_config('theme_sisface', 'brandcolor'));
+        $this->assertNotSame('', $setting->write_setting("#fff\n#000"));
+        // Surrounding whitespace is trimmed, so the stored value is always a clean hex colour.
+        $this->assertSame('', $setting->write_setting("#fff\n"));
+        $this->assertSame('#fff', get_config('theme_sisface', 'maincolor'));
+        $this->assertSame('', $setting->write_setting('#ffee00'));
+        $this->assertSame('#ffee00', get_config('theme_sisface', 'maincolor'));
     }
 
     /**
@@ -89,5 +95,27 @@ final class palette_test extends \advanced_testcase {
         foreach (theme_sisface_component_files() as $file) {
             $this->assertFileExists($CFG->dirroot . '/theme/sisface/scss/components/' . $file);
         }
+    }
+
+    /**
+     * The raw SCSS reaches the stylesheet once: Boost already emits the child theme's setting.
+     */
+    public function test_raw_scss_is_emitted_once(): void {
+        $this->resetAfterTest();
+        $theme = \theme_config::load('sisface');
+        $theme->settings->scss = '.sf-marker { order: 1; }';
+        $this->assertSame(1, substr_count($theme->get_extra_scss_code(), '.sf-marker { order: 1; }'));
+    }
+
+    /**
+     * An invalid stored main colour never reaches the SCSS compiler.
+     */
+    public function test_invalid_main_colour_is_not_compiled(): void {
+        $this->resetAfterTest();
+        $theme = \theme_config::load('sisface');
+        $theme->settings->maincolor = 'red; } body {';
+        $scss = $theme->get_pre_scss_code();
+        $this->assertStringNotContainsString('red; } body {', $scss);
+        $this->assertStringContainsString('$primary: #0d6efd;', $scss);
     }
 }

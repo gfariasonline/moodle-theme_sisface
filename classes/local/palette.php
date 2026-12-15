@@ -27,7 +27,7 @@ namespace theme_sisface\local;
 class palette {
     /** @var string[] Default colour of every colour setting. */
     public const DEFAULTS = [
-        'brandcolor' => '#0d6efd',
+        'maincolor' => '#0d6efd',
         'navbarcolor' => '#0d6efd',
         'headingcolor' => '#08265d',
         'sectioncolor' => '#f1f7ff',
@@ -52,7 +52,7 @@ class palette {
      * @return bool
      */
     public static function is_valid(mixed $value): bool {
-        return is_string($value) && preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value) === 1;
+        return is_string($value) && preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/Di', $value) === 1;
     }
 
     /**
@@ -115,8 +115,8 @@ class palette {
             $scss .= '$sf-' . $name . ': ' . $colours[$key] . ";\n";
             $scss .= '$sf-on-' . $name . ': ' . self::text_on($colours[$key]) . ";\n";
         }
-        $scss .= '$sf-link-on-section: ' . self::link_on($colours['brandcolor'], $colours['sectioncolor']) . ";\n";
-        $scss .= '$primary: ' . $colours['brandcolor'] . ";\n";
+        $scss .= '$sf-link-on-section: ' . self::link_on($colours['maincolor'], $colours['sectioncolor']) . ";\n";
+        $scss .= '$primary: ' . $colours['maincolor'] . ";\n";
         return $scss;
     }
 

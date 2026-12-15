@@ -27,8 +27,6 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['bottombarcolor'] = 'Cor da barra inferior';
 $string['bottombarcolor_desc'] = 'Fundo da barra fina no final da página. Padrão {$a}. A cor do texto é escolhida automaticamente.';
-$string['brandcolor'] = 'Cor da marca';
-$string['brandcolor_desc'] = 'Cor principal: botões, links e foco. Padrão {$a}. A cor do texto sobre ela é escolhida automaticamente; links em seções coloridas são escurecidos quando preciso.';
 $string['choosereadme'] = 'SIS Face é um tema filho gratuito do Boost para o Moodle 5.3.';
 $string['configtitle'] = 'Configurações do SIS Face';
 $string['ctacolor'] = 'Cor da chamada para ação';
@@ -38,6 +36,8 @@ $string['footercolor_desc'] = 'Fundo do rodapé do site. Padrão {$a}. A cor do 
 $string['generalsettings'] = 'Geral';
 $string['headingcolor'] = 'Cor dos títulos';
 $string['headingcolor_desc'] = 'Cor dos títulos nas seções claras. Padrão {$a}.';
+$string['maincolor'] = 'Cor principal';
+$string['maincolor_desc'] = 'Cor principal: botões, links e foco. Padrão {$a}. A cor do texto sobre ela é escolhida automaticamente; links em seções coloridas são escurecidos quando preciso.';
 $string['navbarcolor'] = 'Cor da barra superior';
 $string['navbarcolor_desc'] = 'Fundo da barra superior. Padrão {$a}. A cor do texto é escolhida automaticamente.';
 $string['navbarlogo'] = 'Logo da barra superior';
