@@ -82,7 +82,9 @@ Feature: Front page banner
     When I press "Next slide"
     Then the banner shows slide 3 of 3 titled "Third slide"
     And the banner stays on slide 3 for 7 seconds
+    # The pointer is still over the banner, which holds it; moving away lets it go on.
     When I press "Start automatic slide change"
+    And I hover "#region-main" "css_element"
     Then the banner shows slide 1 of 3 titled "First slide" within 9 seconds
     And the banner announces slide changes "no"
 
@@ -95,3 +97,31 @@ Feature: Front page banner
     Then "#sf-hero" "css_element" should exist
     And "Pause automatic slide change" "button" should not exist
     And the banner stays on slide 1 for 7 seconds
+
+  Scenario: Automatic change holds while focus is inside the banner
+    Given the following config values are set as admin:
+      | slidercount | 2 | theme_sisface |
+      | sliderautoplay | 1 | theme_sisface |
+      | sliderinterval | 5 | theme_sisface |
+      | slide1title | First slide | theme_sisface |
+      | slide2title | Second slide | theme_sisface |
+    When I visit "/?redirect=0"
+    And I set the focus on the "Next slide" "button"
+    Then the banner stays on slide 1 for 7 seconds
+    # The pause button itself does not hold the slides, so they go on.
+    When I set the focus on the "Pause automatic slide change" "button"
+    And I hover "#region-main" "css_element"
+    Then the banner shows slide 2 of 2 titled "Second slide" within 9 seconds
+
+  Scenario: Automatic change holds while the pointer is over the banner
+    Given the following config values are set as admin:
+      | slidercount | 2 | theme_sisface |
+      | sliderautoplay | 1 | theme_sisface |
+      | sliderinterval | 5 | theme_sisface |
+      | slide1title | First slide | theme_sisface |
+      | slide2title | Second slide | theme_sisface |
+    When I visit "/?redirect=0"
+    And I hover "#sf-hero .sf-hero-title" "css_element"
+    Then the banner stays on slide 1 for 7 seconds
+    When I hover "#region-main" "css_element"
+    Then the banner shows slide 2 of 2 titled "Second slide" within 9 seconds

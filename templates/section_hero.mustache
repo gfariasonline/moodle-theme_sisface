@@ -17,9 +17,9 @@
 {{!
     @template theme_sisface/section_hero
 
-    Banner of the front page: one slide as a plain banner, or several as a Bootstrap carousel (data-bs-* attributes, started
-    by theme_boost/loader, which only creates a carousel that rides or that has been clicked: sliderpause.js creates it at
-    once, so the keyboard and swipe work from the start). With one slide there are no controls. With several there are
+    Banner of the front page: one slide as a plain banner, or several as a Bootstrap carousel (data-bs-* attributes on the controls;
+    sliderpause.js creates the carousel at once, so the keyboard and swipe work from the start, and runs the timer, so
+    there is no data-bs-ride). With one slide there are no controls. With several there are
     arrows, indicators and, only when the slides change by themselves, a pause button (WCAG 2.2.2) that
     amd/src/sliderpause.js drives. The slides are laid
     out in one grid cell, so the banner is as high as the tallest slide and nothing jumps when the slide changes; the
@@ -90,7 +90,7 @@
         ]
     }
 }}
-<section class="sf-section sf-hero{{#multiple}} carousel slide{{/multiple}}" id="{{carouselid}}" data-bs-theme="light" aria-label="{{#str}}herolabel, theme_sisface{{/str}}"{{#multiple}} aria-roledescription="carousel"{{/multiple}}{{#autoplay}} data-bs-ride="carousel" data-bs-interval="{{interval}}"{{/autoplay}}>
+<section class="sf-section sf-hero{{#multiple}} carousel slide{{/multiple}}" id="{{carouselid}}" data-bs-theme="light" aria-label="{{#str}}herolabel, theme_sisface{{/str}}"{{#multiple}} aria-roledescription="carousel"{{/multiple}}{{#autoplay}} data-sf-interval="{{interval}}"{{/autoplay}}>
     <div class="sf-hero-slides{{#multiple}} carousel-inner{{/multiple}}"{{#multiple}} aria-live="{{#autoplay}}off{{/autoplay}}{{^autoplay}}polite{{/autoplay}}"{{/multiple}}>
         {{#slides}}
             <div class="sf-hero-slide{{#hasbgimage}} sf-hero-slide-image{{/hasbgimage}}{{#hasbgcolor}} sf-hero-slide-colour{{/hasbgcolor}}{{#multiple}} carousel-item{{#first}} active{{/first}}{{/multiple}}" id="{{slideid}}"{{#multiple}} role="group" aria-roledescription="slide" aria-label="{{#str}}heroslide, theme_sisface, { "number": {{number}}, "total": {{total}} }{{/str}}"{{/multiple}}{{#hasbgcolor}} style="background-color: {{bgcolor}}; --sf-hero-fg: {{textcolour}}"{{/hasbgcolor}}>
@@ -118,7 +118,8 @@
     {{#multiple}}
         <div class="sf-hero-controls">
             <button type="button" class="sf-hero-arrow" data-bs-target="#{{carouselid}}" data-bs-slide="prev" aria-label="{{#str}}heroprevious, theme_sisface{{/str}}">
-                <span class="fa-solid fa-chevron-left" aria-hidden="true"></span>
+                <span class="fa-solid fa-chevron-left dir-rtl-hide" aria-hidden="true"></span>
+                <span class="fa-solid fa-chevron-right dir-ltr-hide" aria-hidden="true"></span>
             </button>
             <div class="carousel-indicators sf-hero-indicators">
                 {{#slides}}
@@ -126,7 +127,8 @@
                 {{/slides}}
             </div>
             <button type="button" class="sf-hero-arrow" data-bs-target="#{{carouselid}}" data-bs-slide="next" aria-label="{{#str}}heronext, theme_sisface{{/str}}">
-                <span class="fa-solid fa-chevron-right" aria-hidden="true"></span>
+                <span class="fa-solid fa-chevron-right dir-rtl-hide" aria-hidden="true"></span>
+                <span class="fa-solid fa-chevron-left dir-ltr-hide" aria-hidden="true"></span>
             </button>
             {{#autoplay}}
                 <button type="button" class="sf-hero-pause" aria-label="{{#str}}heropause, theme_sisface{{/str}}" data-pause-label="{{#str}}heropause, theme_sisface{{/str}}" data-play-label="{{#str}}heroplay, theme_sisface{{/str}}">

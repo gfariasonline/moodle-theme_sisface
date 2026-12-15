@@ -47,7 +47,8 @@
 
     // The h1 of the page is the site name: it stays in the header for screen readers and is not drawn. The header
     // itself is only taken out of the picture when it holds nothing else for this user: no menu or actions, no
-    // heading button, no welcome message ("Welcome back"), which core prints once in a while.
+    // heading button, no welcome message ("Welcome back"), which core prints once in a while (a .mb-2 of its own; the
+    // .mb-2 of the page context header that holds the h1 does not count).
     .sf-home-header #page-header {
         // Boost gives the header 15px of side padding from 768px; the box already has its own.
         max-width: none;
@@ -63,7 +64,7 @@
             .header-extras-container > *,
             #course-header > *,
             .d-flex.flex-wrap > .ms-auto.d-flex > *,
-            .d-flex.flex-column > div > .mb-2
+            .d-flex.flex-column > div > .mb-2:not(.page-context-header)
         )) {
             @include sf-visually-hidden;
         }

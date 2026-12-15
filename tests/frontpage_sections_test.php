@@ -799,6 +799,7 @@ final class frontpage_sections_test extends \advanced_testcase {
         $this->assertStringNotContainsString('data-bs-ride', $html);
         $this->assertStringNotContainsString('carousel-indicators', $html);
         $this->assertStringNotContainsString('sf-hero-pause', $html);
+        $this->assertStringNotContainsString('sf-hero-controls', $html);
         $this->assertStringNotContainsString('aria-roledescription', $html);
         $this->assertStringContainsString('loading="eager"', $html);
         $this->assertStringNotContainsString('style=', $html);
@@ -819,6 +820,9 @@ final class frontpage_sections_test extends \advanced_testcase {
         $this->assertSame(1, substr_count($html, 'data-bs-slide="prev"'));
         $this->assertSame(1, substr_count($html, 'data-bs-slide="next"'));
         $this->assertSame(3, substr_count($html, 'data-bs-slide-to='));
+        // The arrows point outward in both directions of writing.
+        $this->assertSame(2, substr_count($html, 'dir-rtl-hide'));
+        $this->assertSame(2, substr_count($html, 'dir-ltr-hide'));
         $this->assertSame(3, substr_count($html, 'aria-roledescription="slide"'));
         $this->assertSame(1, substr_count($html, 'aria-roledescription="carousel"'));
         $this->assertSame(1, substr_count($html, 'carousel-item active'));
@@ -841,8 +845,9 @@ final class frontpage_sections_test extends \advanced_testcase {
         $this->three_slides();
         $this->configure(['sliderautoplay' => 1, 'sliderinterval' => 12]);
         $html = $this->render('section_hero', $this->sections()->hero());
-        $this->assertStringContainsString('data-bs-ride="carousel"', $html);
-        $this->assertStringContainsString('data-bs-interval="12000"', $html);
+        // The timer is the module's, so the carousel never rides by itself, and the interval is read from this attribute.
+        $this->assertStringNotContainsString('data-bs-ride', $html);
+        $this->assertStringContainsString('data-sf-interval="12000"', $html);
         $this->assertSame(1, substr_count($html, 'sf-hero-pause'));
         $this->assertStringContainsString('aria-live="off"', $html);
         $this->assertStringNotContainsString('aria-live="polite"', $html);
