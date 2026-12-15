@@ -116,6 +116,7 @@ class palette {
             $scss .= '$sf-on-' . $name . ': ' . self::text_on($colours[$key]) . ";\n";
         }
         $scss .= '$sf-link-on-section: ' . self::link_on($colours['maincolor'], $colours['sectioncolor']) . ";\n";
+        $scss .= '$sf-link-on-light: ' . self::link_on($colours['maincolor'], '#ffffff') . ";\n";
         $scss .= '$primary: ' . $colours['maincolor'] . ";\n";
         return $scss;
     }

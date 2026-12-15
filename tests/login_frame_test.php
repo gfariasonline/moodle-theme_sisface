@@ -39,6 +39,7 @@ final class login_frame_test extends \advanced_testcase {
         $PAGE->reset_theme_and_output();
         $PAGE->set_url('/login/index.php');
         $PAGE->set_context(\context_system::instance());
+        $PAGE->set_title('Log in to the site');
         $PAGE->set_course(get_site());
         $PAGE->set_pagelayout('login');
         $PAGE->force_theme('sisface');
@@ -181,12 +182,12 @@ final class login_frame_test extends \advanced_testcase {
         $frame = $this->frame('login-index');
         $this->assertStringContainsString('<b>school</b>', $frame['instructions']);
         $this->assertStringNotContainsString('<script', $frame['instructions']);
-        $this->assertTrue($frame['instructionsnative']);
 
         $this->assertSame('', $this->frame('login-signup')['instructions']);
-        $other = $this->frame('login-forgot_password');
-        $this->assertNotSame('', $other['instructions']);
-        $this->assertFalse($other['instructionsnative']);
+        // Every other kind of page gets them, whatever its page type.
+        foreach (['login-forgot_password', 'r', 'admin-tool-mfa-auth', 'login-index'] as $pagetype) {
+            $this->assertNotSame('', $this->frame($pagetype)['instructions'], $pagetype);
+        }
     }
 
     /**
@@ -208,6 +209,14 @@ final class login_frame_test extends \advanced_testcase {
         $this->assertFalse($login['issignup']);
 
         $this->assertSame(get_string('passwordforgotten'), $this->frame('login-forgot_password')['recoverytitle']);
+
+        // The frame prints one title: visible on the recovery page, hidden from sight everywhere else.
+        $other = $this->frame('login-index');
+        $this->assertSame('', $other['recoverytitle']);
+        $this->assertNotSame('', $other['hiddentitle']);
+        $recovery = $this->frame('login-forgot_password');
+        $this->assertNotSame('', $recovery['recoverytitle']);
+        $this->assertSame('', $recovery['hiddentitle']);
 
         $signup = $this->frame('login-signup');
         $this->assertTrue($signup['issignup']);
@@ -242,6 +251,27 @@ final class login_frame_test extends \advanced_testcase {
     }
 
     /**
+     * Renders the whole frame around a content, the way the layout and the page script do together.
+     *
+     * @param string $pagetype Page type.
+     * @param string $content Native content, put where the layout leaves the main content token.
+     * @return string HTML.
+     */
+    private function render_frame(string $pagetype, string $content): string {
+        $renderer = $this->get_renderer();
+        $frame = login_frame::context(\theme_config::load('sisface'), $renderer, $pagetype);
+        $html = $renderer->render_from_template('theme_sisface/login', $frame + [
+            'output' => $renderer,
+            'bodyattributes' => $renderer->body_attributes(),
+            'strip' => $renderer->login_strip(),
+        ]);
+        $count = 0;
+        $html = preg_replace('~\[MAIN CONTENT GOES HERE[^\]]*\]~', str_replace('\\', '\\\\', $content), $html, 1, $count);
+        $this->assertSame(1, $count);
+        return $html;
+    }
+
+    /**
      * Rendering the frame gives one main landmark, one logo and the region ids Moodle scripts rely on.
      */
     public function test_template(): void {
@@ -249,19 +279,55 @@ final class login_frame_test extends \advanced_testcase {
         set_config('logo', '/sitelogo.png', 'core_admin');
         set_config('loginvariant', 'split', 'theme_sisface');
         set_config('auth_instructions', 'Hello');
-        $renderer = $this->get_renderer();
-        $frame = login_frame::context(\theme_config::load('sisface'), $renderer, 'login-index');
-        $html = $renderer->render_from_template('theme_sisface/login', $frame + [
-            'output' => $renderer,
-            'bodyattributes' => $renderer->body_attributes(),
-            'strip' => $renderer->login_strip(),
-        ]);
+        $html = $this->render_frame('login-index', '<h1>Native</h1>');
         $this->assertStringContainsString('sf-login-split', $html);
         $this->assertStringContainsString('id="region-main"', $html);
         $this->assertSame(1, substr_count($html, 'class="sf-login-logo"'));
         $this->assertStringNotContainsString('login-layout-left', $html);
-        $this->assertSame(1, substr_count($html, 'Hello'));
         $this->assertSame(1, substr_count($html, 'role="main"'));
-        $this->assertStringContainsString('maincontent', $html);
+        $this->assertSame(1, substr_count($html, 'Hello'));
+    }
+
+    /**
+     * The native login form keeps its own d-lg-none copy of the instructions; the stylesheet hides it. Whatever the
+     * kind of page, the frame prints exactly one copy of its own, never hidden by a utility class.
+     */
+    public function test_instructions_once_on_every_kind_of_page(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        set_config('auth_instructions', 'Use the school account');
+        $CFG->auth_instructions = 'Use the school account';
+        $renderer = $this->get_renderer();
+        $login = $renderer->render_from_template('core/loginform', [
+            'showloginform' => true,
+            'hasauthinstructions' => true,
+            'instructions' => 'Use the school account',
+            'loginurl' => 'https://example.com/login/index.php',
+            'sitename' => 'Site',
+            'cansignup' => true,
+            'signupurl' => 'https://example.com/login/signup.php',
+            'forgotpasswordurl' => 'https://example.com/login/forgot_password.php',
+        ]);
+        $pages = [
+            'login-index' => $login,
+            'r' => $login,
+            'login-forgot_password' => '<h2>Search</h2>',
+            'admin-tool-mfa-auth' => '<h1>Verify</h1>',
+            'login-index-loggedin' => '<p>You are logged in</p>',
+        ];
+        foreach ($pages as $pagetype => $content) {
+            $html = $this->render_frame($pagetype, $content);
+            $this->assertSame(1, substr_count($html, 'class="sf-login-instructions small"'), $pagetype);
+            // The text appears in the frame copy and, on the login form only, in the native d-lg-none copy that the
+            // stylesheet hides. Any other count would be a duplicate the visitor can see.
+            $this->assertSame($content === $login ? 2 : 1, substr_count($html, 'Use the school account'), $pagetype);
+            if ($content === $login) {
+                $this->assertMatchesRegularExpression('~<div class="d-lg-none[^"]*">\s*Use the school account~', $html);
+            }
+            // The frame's own title is there once; the stylesheet hides it when the content brings an h1.
+            $this->assertSame(1, substr_count($html, 'sf-login-title'), $pagetype);
+        }
+        $signup = $this->render_frame('login-signup', '<h1>New account</h1>');
+        $this->assertStringNotContainsString('sf-login-instructions', $signup);
     }
 }

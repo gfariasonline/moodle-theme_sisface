@@ -22,7 +22,7 @@
     The left panel of Boost is not used. The logo is printed here, once, and the native templates print none.
 
     Context variables:
-    * output - The core renderer; main_content holds the native form.
+    * output - The core renderer; main_content marks where the native page content goes.
     * bodyattributes - Attributes of the body tag.
     * variant - centre, left or split.
     * backgroundurl - Address of the background image: the uploaded one or the SVG of the theme.
@@ -32,8 +32,10 @@
     * sitename - Site name as plain text.
     * issignup - True on the sign up page, which gets a wider card.
     * recoverytitle - Visible heading of the recovery page, empty elsewhere.
-    * instructions - Authentication instructions as HTML, empty when there are none or on the sign up page.
-    * instructionsnative - True when the native form already prints the instructions below 992px.
+    * hiddentitle - Page title, for the visually hidden h1 of every page but the recovery one. Either h1 is hidden by
+      the stylesheet when the native content brings its own, so a page shows exactly one.
+    * instructions - Authentication instructions as HTML, empty when there are none or on the sign up page. The
+      native copy of the login form is hidden by the stylesheet, so the text is shown once, at every width.
     * strip - HTML of the final strip, empty without text.
 
     Example context (json):
@@ -53,8 +55,8 @@
         "sitename": "Example site",
         "issignup": false,
         "recoverytitle": "",
+        "hiddentitle": "",
         "instructions": "",
-        "instructionsnative": true,
         "strip": ""
     }
 }}
@@ -78,11 +80,12 @@
                         {{^logourl}}<span class="sf-login-sitename">{{sitename}}</span>{{/logourl}}
                     </div>
                     {{#recoverytitle}}<h1 class="h2 sf-login-title">{{recoverytitle}}</h1>{{/recoverytitle}}
+                    {{#hiddentitle}}<h1 class="sf-login-title visually-hidden">{{hiddentitle}}</h1>{{/hiddentitle}}
                     <div class="login-container">
                         {{{ output.main_content }}}
                     </div>
                     {{#instructions}}
-                        <div class="sf-login-instructions small{{#instructionsnative}} d-none d-lg-block{{/instructionsnative}}">
+                        <div class="sf-login-instructions small">
                             {{{instructions}}}
                         </div>
                     {{/instructions}}

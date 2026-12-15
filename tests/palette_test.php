@@ -69,6 +69,17 @@ final class palette_test extends \advanced_testcase {
     }
 
     /**
+     * Links on a white surface (the login card) stay at 4.5:1 whatever the main colour.
+     */
+    public function test_link_colour_on_white_keeps_aa_contrast(): void {
+        foreach (['#0d6efd', '#4a98f2', '#ffee00', '#f0f0f0'] as $main) {
+            $scss = palette::scss((object) ['maincolor' => $main]);
+            $this->assertSame(1, preg_match('/\$sf-link-on-light: (#[0-9a-f]{6});/', $scss, $match), $main);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($match[1], '#ffffff'), $main);
+        }
+    }
+
+    /**
      * The colour setting rejects anything but hex colours when saved.
      */
     public function test_colour_setting_rejects_non_hex_values(): void {

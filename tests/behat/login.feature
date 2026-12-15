@@ -10,7 +10,7 @@ Feature: Login in three models
       | forcelogin | 0 |  |
       | enablemyhome | 1 |  |
       | registerauth | email |  |
-      | logo | /logo.png | core_admin |
+    And the site logo is a real image
     And the following "users" exist:
       | username | firstname | lastname | email |
       | student1 | Student | One | student1@example.com |
@@ -19,11 +19,7 @@ Feature: Login in three models
     Given the following config values are set as admin:
       | loginvariant | <variant> | theme_sisface |
     When I visit "/login/index.php"
-    Then "body.pagelayout-login #page.sf-login-<variant>" "css_element" should exist
-    And ".login-layout-left" "css_element" should not exist
-    And "#page .sf-login-logo img" "css_element" should exist
-    And "(//div[@id='page']//img[contains(@src, '/core_admin/logo/')])[2]" "xpath_element" should not exist
-    And "#loginlogo" "css_element" should not exist
+    Then I should see the login frame "<variant>" with a single logo
     And I set the field "Username" to "student1"
     And I set the field "Password" to "student1"
     And I press "Log in"
@@ -44,7 +40,7 @@ Feature: Login in three models
     And I press "Log in"
     Then I should see "Unable to log in"
     And "#loginerrormessage" "css_element" should be visible
-    And "#page.sf-login-<variant>" "css_element" should exist
+    And I should see the login frame "<variant>" with a single logo
     And I set the field "Username" to "student1"
     And I set the field "Password" to "student1"
     And I press "Log in"
@@ -62,10 +58,7 @@ Feature: Login in three models
     When I visit "/login/index.php"
     And I click on "Forgot password?" "link"
     Then I should see "Forgotten password" in the ".sf-login-title" "css_element"
-    And "#page.sf-login-<variant>" "css_element" should exist
-    And ".login-layout-left" "css_element" should not exist
-    And "(//h1)[2]" "xpath_element" should not exist
-    And "(//div[@id='page']//img[contains(@src, '/core_admin/logo/')])[2]" "xpath_element" should not exist
+    And I should see the login frame "<variant>" with a single logo
 
     Examples:
       | variant |
@@ -80,8 +73,7 @@ Feature: Login in three models
     And I click on "Sign up" "link"
     Then I should see "New account" in the "#region-main" "css_element"
     And "#page.sf-login-<variant>.is-signup" "css_element" should exist
-    And ".login-layout-left" "css_element" should not exist
-    And "(//h1)[2]" "xpath_element" should not exist
+    And I should see the login frame "<variant>" with a single logo
 
     Examples:
       | variant |
@@ -89,18 +81,37 @@ Feature: Login in three models
       | left |
       | split |
 
-  Scenario Outline: Authentication instructions are visible once on a wide screen
+  Scenario Outline: Authentication instructions are shown once, at every width
     Given the following config values are set as admin:
       | loginvariant | <variant> | theme_sisface |
       | auth_instructions | Use your school account to enter. |  |
     And I change viewport size to "1280x900"
     When I visit "/login/index.php"
-    Then I should see "Use your school account to enter."
+    Then I should see the login frame "<variant>" with a single logo
     And ".sf-login-instructions" "css_element" should be visible
     And ".loginform .d-lg-none" "css_element" should not be visible
     And I change viewport size to "375x900"
-    And ".loginform .d-lg-none" "css_element" should be visible
-    And ".sf-login-instructions" "css_element" should not be visible
+    And ".sf-login-instructions" "css_element" should be visible
+    And ".loginform .d-lg-none" "css_element" should not be visible
+    And I should see the login frame "<variant>" with a single logo
+
+    Examples:
+      | variant |
+      | centre |
+      | left |
+      | split |
+
+  Scenario Outline: A logged in visitor on the login page still sees the instructions once, under one title
+    Given the following config values are set as admin:
+      | loginvariant | <variant> | theme_sisface |
+      | auth_instructions | Use your school account to enter. |  |
+    And I log in as "student1"
+    And I change viewport size to "375x900"
+    When I visit "/login/index.php"
+    Then I should see the login frame "<variant>" with a single logo
+    And ".sf-login-instructions" "css_element" should be visible
+    And I change viewport size to "1280x900"
+    And ".sf-login-instructions" "css_element" should be visible
 
     Examples:
       | variant |

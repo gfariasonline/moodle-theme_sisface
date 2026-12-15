@@ -46,7 +46,7 @@
     position: relative;
     z-index: 1;
     width: 100%;
-    max-width: 440px;
+    max-width: 420px;
     padding: 2.5rem 2.25rem 2rem;
     border: 0;
     border-radius: 20px;
@@ -55,11 +55,12 @@
     color-scheme: light;
     box-shadow: 0 24px 64px rgba(8, 38, 93, 0.18), 0 2px 8px rgba(8, 38, 93, 0.08);
 
-    a:not(.btn) {
-        color: var(--sf-card-link, #{$sf-main});
+    // The main colour can fall under 4.5:1 on white; links on the card use the shade that keeps it.
+    a:not(.btn),
+    .btn-link {
+        color: $sf-link-on-light;
     }
 
-    // The same blue as the buttons can fall under 4.5:1 on white; links use the darker shade of the palette.
     .text-muted {
         color: $sf-muted !important;
     }
@@ -96,11 +97,24 @@
     overflow-wrap: anywhere;
 }
 
+// The layout runs before the page content exists, so the frame always prints one h1 (the recovery title, or the page
+// title hidden from sight) and the stylesheet removes it when the native content has its own. Pages where the
+// content has none (already logged in, age verification, OAuth2 consent) keep the frame's.
+.sf-login-box:has(.login-container h1) > .sf-login-title {
+    display: none;
+}
+
 .sf-login-title {
     margin-bottom: 1rem;
     color: $sf-heading;
     font-weight: 700;
     text-align: center;
+}
+
+// The login form prints the instructions itself below 992px (d-lg-none). The frame prints them once at every width,
+// so the native copy is hidden.
+#page.sf-login .sf-login-card .loginform > .d-lg-none {
+    display: none !important;
 }
 
 .sf-login-instructions {

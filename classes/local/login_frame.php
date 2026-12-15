@@ -52,11 +52,11 @@ class login_frame {
      * @param core_renderer $output Renderer of the page.
      * @param string $pagetype Page type, for example login-index.
      * @return array Keys variant, backgroundurl, backgroundcss (the same address for a CSS custom property), bgcolor,
-     *               logourl, sitename, issignup, recoverytitle, instructions and instructionsnative (true when the
-     *               native login form already prints the instructions below 992px).
+     *               logourl, sitename, issignup, recoverytitle (visible h1 of the recovery page), hiddentitle (the
+     *               page title, for a visually hidden h1 everywhere else) and instructions.
      */
     public static function context(\theme_config $theme, core_renderer $output, string $pagetype): array {
-        global $CFG, $SITE;
+        global $CFG, $PAGE, $SITE;
 
         $variant = self::variant($theme->settings->loginvariant ?? null);
         $background = $theme->setting_file_url('loginbg_' . $variant, 'loginbg_' . $variant);
@@ -80,6 +80,11 @@ class login_frame {
             $instructions = '';
         }
 
+        // The frame prints one h1. The layout runs before the content exists, so it cannot know whether the native
+        // content has its own; the stylesheet hides the frame's h1 when it does (see _login.scss).
+        $recovery = $pagetype === 'login-forgot_password';
+        $hidden = $recovery ? '' : (trim(strip_tags((string) $PAGE->title)) ?: trim(strip_tags((string) $PAGE->heading)));
+
         return [
             'variant' => $variant,
             'backgroundurl' => $backgroundurl,
@@ -91,9 +96,9 @@ class login_frame {
                 'escape' => false,
             ]))),
             'issignup' => $issignup,
-            'recoverytitle' => $pagetype === 'login-forgot_password' ? get_string('passwordforgotten') : '',
+            'recoverytitle' => $recovery ? get_string('passwordforgotten') : '',
+            'hiddentitle' => $hidden,
             'instructions' => $instructions,
-            'instructionsnative' => $pagetype === 'login-index',
         ];
     }
 
