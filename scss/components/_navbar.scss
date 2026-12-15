@@ -1,0 +1,190 @@
+// Top bar: always the light scheme, painted with the configured colour.
+// Text, icons, toggler, user menu toggle and focus ring use $sf-on-navbar, which is picked to keep
+// 4.5:1 against $sf-navbar. Boost's dark mode therefore cannot change the bar. Dropdown panels
+// opened from the bar keep Boost's own colours; only their font is reset to the body font.
+// The height stays equal to $navbar-height: the drawers and the page offset depend on it.
+
+.navbar.fixed-top {
+    $on: $sf-on-navbar;
+    // Hover and selected backgrounds move away from the text colour, so they can only raise the contrast.
+    $shade: if($on == #ffffff, #000000, #ffffff);
+    $hover: rgba($shade, 0.16);
+    $selected: rgba($shade, 0.24);
+    $line: rgba($on, 0.4);
+
+    // .bg-body, set in the Boost template, uses !important.
+    background-color: $sf-navbar !important; /* stylelint-disable-line declaration-no-important */
+    color: $on;
+    height: $navbar-height;
+    border-bottom: 0;
+    box-shadow: 0 2px 10px rgba(24, 52, 97, 0.12);
+    font-size: 15px;
+    font-weight: 500;
+
+    --bs-navbar-color: #{$on};
+    --bs-navbar-hover-color: #{$on};
+    --bs-navbar-active-color: #{$on};
+    --bs-navbar-brand-color: #{$on};
+    --bs-navbar-brand-hover-color: #{$on};
+
+    .navbar-brand,
+    .navbar-brand:hover,
+    .navbar-brand:focus {
+        color: $on;
+    }
+
+    // Logo on the left, menu on the right. The menu keeps shrinking and wrapping as in Boost, which is
+    // what the "More" overflow measures; it only takes the free space and aligns its items to the end.
+    .primary-navigation {
+        flex: 1 1 auto;
+
+        .more-nav {
+            justify-content: flex-end;
+        }
+    }
+
+    // Primary menu (React pills) and its server-rendered fallback.
+    .primary-navigation .mds-nav-pill,
+    .primary-navigation .mds-nav-pill:visited,
+    .primary-navigation .mds-nav-pill--selected,
+    .primary-navigation .mds-nav-pill--selected:visited {
+        color: $on;
+        border-radius: 10px;
+        --mds-focus-default: #{$on};
+    }
+
+    .primary-navigation .mds-nav-pill__label {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+
+    .primary-navigation .mds-nav-pill:hover:not([aria-disabled="true"]),
+    .primary-navigation .mds-nav-pill:focus:not([aria-disabled="true"]) {
+        background-color: $hover;
+    }
+
+    .primary-navigation .mds-nav-pill--selected,
+    .primary-navigation .mds-nav-pill--selected:hover:not([aria-disabled="true"]),
+    .primary-navigation .mds-nav-pill--selected:visited {
+        background-color: $selected;
+    }
+
+    .primary-navigation .mds-nav-pill__indicator {
+        background-color: $on;
+    }
+
+    .primary-navigation .navigation .nav-link {
+        color: $on;
+        border-radius: 10px;
+        border-top-color: transparent;
+
+        &:hover,
+        &:focus {
+            background-color: $hover;
+        }
+
+        &.active {
+            background-color: $selected;
+        }
+    }
+
+    // Right-hand items: language, colour mode, notifications, messages, edit switch, user menu.
+    #usernavigation .nav-link,
+    .usermenu .dropdown .dropdown-toggle,
+    .langmenu .dropdown .dropdown-toggle,
+    .colourmodemenu .dropdown .dropdown-toggle {
+        color: $on;
+        border-radius: 10px;
+        height: 40px;
+        align-self: center;
+
+        &:hover,
+        &:focus,
+        &[aria-expanded="true"] {
+            color: $on;
+            background-color: $hover;
+        }
+    }
+
+    #usernavigation .nav-link {
+        padding-inline: 0.75rem;
+    }
+
+    #usernavigation .nav-link.dropdown-toggle::after {
+        color: $on;
+    }
+
+    .editmode-switch-form {
+        --mds-focus-default: #{$on};
+
+        .mds-switch-label {
+            color: $on;
+        }
+    }
+
+    .divider {
+        --bs-border-color: #{$line};
+        background-color: $line;
+    }
+
+    // Sign-in link: outlined.
+    .usermenu .login {
+        color: $on;
+        padding-inline-end: 0.5rem;
+
+        a {
+            color: $on;
+            border: 1px solid $on;
+            border-radius: 5px;
+            padding: 0.3rem 0.9rem;
+            text-decoration: none;
+
+            &:hover,
+            &:focus {
+                background-color: $hover;
+            }
+        }
+    }
+
+    // Menu toggler (visible below the breakpoint chosen by Boost): a mask so the icon follows $on.
+    .navbar-toggler {
+        color: $on;
+        border-radius: 10px;
+
+        &:focus {
+            box-shadow: none;
+        }
+    }
+
+    .navbar-toggler-icon {
+        background-image: none;
+        background-color: currentcolor;
+        mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% no-repeat;
+        -webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% no-repeat;
+    }
+
+    // Focus ring: inside the bar so it is not clipped, in the contrast colour.
+    .navbar-brand:focus-visible,
+    .navbar-toggler:focus-visible,
+    #usernavigation .nav-link:focus-visible,
+    .usermenu .dropdown .dropdown-toggle:focus-visible,
+    .langmenu .dropdown .dropdown-toggle:focus-visible,
+    .colourmodemenu .dropdown .dropdown-toggle:focus-visible,
+    .usermenu .login a:focus-visible,
+    .primary-navigation .navigation .nav-link:focus-visible {
+        outline: 3px solid $on;
+        outline-offset: -3px;
+        box-shadow: none;
+    }
+
+    .usermenu .login a:focus-visible {
+        outline-offset: 2px;
+    }
+
+    // Panels opened from the bar keep Boost's colours, so give back the body font.
+    .dropdown-menu,
+    .popover-region-container {
+        font-size: var(--bs-body-font-size);
+        font-weight: var(--bs-body-font-weight);
+    }
+}

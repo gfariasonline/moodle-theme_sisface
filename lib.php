@@ -50,7 +50,7 @@ function theme_sisface_get_main_scss_content($theme): string {
  * @return string[] File names inside scss/components.
  */
 function theme_sisface_component_files(): array {
-    return [];
+    return ['_buttons.scss', '_forms.scss', '_cards.scss', '_navbar.scss'];
 }
 
 /**

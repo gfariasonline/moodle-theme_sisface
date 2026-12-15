@@ -1,0 +1,33 @@
+// Form fields: rounded, with a border that keeps 3:1 contrast against the page in both colour
+// modes (#7b8ea9 is 3.3:1 on white and 4.6:1 on Boost's dark surface), and a 3px focus ring.
+
+:root {
+    --sf-input-border: #7b8ea9;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--sf-input-border);
+
+    &:focus {
+        border-color: var(--sf-focus-ring);
+        outline: 3px solid var(--sf-focus-ring);
+        outline-offset: 1px;
+        box-shadow: none;
+    }
+}
+
+.form-check-input {
+    border-color: var(--sf-input-border);
+
+    &:focus-visible {
+        outline: 3px solid var(--sf-focus-ring);
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+}
+
+.form-label,
+.col-form-label {
+    font-weight: 500;
+}

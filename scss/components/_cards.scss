@@ -1,0 +1,11 @@
+// Cards: soft border and shadow. The radius comes from $card-border-radius in the tokens.
+
+.card {
+    --bs-card-border-color: #eaf0f7;
+    box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+}
+
+[data-bs-theme="dark"] .card {
+    --bs-card-border-color: var(--bs-border-color);
+    box-shadow: none;
+}
