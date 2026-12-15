@@ -1,0 +1,339 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace theme_sisface\local;
+
+/**
+ * Data of the front page sections that sit around the native content: introduction, resources, text with image and
+ * call to action. The banner and the FAQ are added by later tasks and stay null until then.
+ *
+ * Every text goes through the Moodle filters. Short texts are escaped, long texts are cleaned HTML, so the templates
+ * print the exported strings with triple braces and never escape twice. Every key is exported on every section and
+ * card, so that a template never reads a value from the section around it.
+ *
+ * @package    theme_sisface
+ * @author     Thiago Serrao
+ * @copyright  2026 GFARIAS
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class frontpage_sections {
+    /** @var int Cards of the introduction and resources sections. */
+    public const CARDS = 4;
+
+    /** @var string[] Sections that are switched on until an administrator saves the setting. */
+    private const ENABLED_BY_DEFAULT = ['intro', 'resources', 'cta'];
+
+    /** @var \theme_config Theme configuration, for the settings and the uploaded files. */
+    private \theme_config $theme;
+
+    /** @var \core_renderer Renderer of the page, for the default image. */
+    private \core_renderer $output;
+
+    /**
+     * Creates the data source.
+     *
+     * @param \theme_config $theme Theme configuration.
+     * @param \core_renderer $output Renderer of the page.
+     */
+    public function __construct(\theme_config $theme, \core_renderer $output) {
+        $this->theme = $theme;
+        $this->output = $output;
+    }
+
+    /**
+     * Whether the sections are shown to the current user: to everybody, or only to who is not logged in.
+     *
+     * @return bool A guest user counts as not logged in.
+     */
+    public function is_visible(): bool {
+        if ($this->setting('sectionsaudience') === 'guests') {
+            return !isloggedin() || isguestuser();
+        }
+        return true;
+    }
+
+    /**
+     * Returns the template context of every section.
+     *
+     * @return array Keys hero, intro, resources, split, cta and faq; every one is null when the sections are hidden.
+     */
+    public function export(): array {
+        $visible = $this->is_visible();
+        return [
+            // The banner and the FAQ come with their own tasks.
+            'hero' => null,
+            'intro' => $visible ? $this->intro() : null,
+            'resources' => $visible ? $this->resources() : null,
+            'split' => $visible ? $this->split() : null,
+            'cta' => $visible ? $this->cta() : null,
+            'faq' => null,
+        ];
+    }
+
+    /**
+     * Returns the introduction: badge, title, text and up to four cards with an optional link.
+     *
+     * @return array|null Null when the section is off or has nothing to show.
+     */
+    public function intro(): ?array {
+        if (!$this->enabled('intro')) {
+            return null;
+        }
+        $cards = $this->cards('intro', true);
+        return $this->section('intro', [], $cards);
+    }
+
+    /**
+     * Returns the resources section: badge, title, text, a button and up to four cards.
+     *
+     * @return array|null Null when the section is off or has nothing to show.
+     */
+    public function resources(): ?array {
+        if (!$this->enabled('resources')) {
+            return null;
+        }
+        return $this->section('resources', ['button' => $this->button('resources', 'btn')], $this->cards('resources', false));
+    }
+
+    /**
+     * Returns the text with image section.
+     *
+     * @return array|null Null when the section is off (the default) or has nothing to show.
+     */
+    public function split(): ?array {
+        if (!$this->enabled('split')) {
+            return null;
+        }
+        $image = (string) $this->theme->setting_file_url('splitimage', 'splitimage');
+        $alt = $this->short($this->setting('splitimagealt'));
+        $side = $this->setting('splitside') === 'left' ? 'left' : 'right';
+        $extra = [
+            'button' => $this->button('split', 'btn'),
+            'hasimage' => $image !== '',
+            // Without an upload the theme draws its own picture, which carries no information.
+            'imageurl' => $image !== '' ? $image : $this->output->image_url('section_split', 'theme_sisface')->out(false),
+            'imagealt' => $image !== '' ? $alt : '',
+            'side' => $side,
+            'imagefirst' => $side === 'left',
+        ];
+        return $this->section('split', $extra, []);
+    }
+
+    /**
+     * Returns the call to action: badge, title, text and up to two buttons.
+     *
+     * @return array|null Null when the section is off or has nothing to show.
+     */
+    public function cta(): ?array {
+        if (!$this->enabled('cta')) {
+            return null;
+        }
+        $buttons = array_values(array_filter([$this->button('cta', 'btn1'), $this->button('cta', 'btn2')]));
+        $extra = [
+            'buttons' => $buttons,
+            'hasbuttons' => !empty($buttons),
+            'button' => null,
+        ];
+        return $this->section('cta', $extra, []);
+    }
+
+    /**
+     * Returns an address that may be used as the target of a link.
+     *
+     * Allowed: http, https, mailto, tel and a site path starting with one slash, which gets the site address in front.
+     * Anything else, javascript: and data: included, gives null.
+     *
+     * @param string $raw Address as stored.
+     * @return string|null Address ready for an href, or null.
+     */
+    public static function link_url(string $raw): ?string {
+        global $CFG;
+
+        // An address typed as in HTML (&amp;) is stored decoded; the template escapes it when printing.
+        $url = html_entity_decode(trim($raw), ENT_QUOTES | ENT_HTML5);
+        if ($url === '' || !footer_columns::is_allowed_url($url)) {
+            return null;
+        }
+        return $url[0] === '/' ? $CFG->wwwroot . $url : $url;
+    }
+
+    /**
+     * Returns the icon class for a stored value.
+     *
+     * @param string $raw Value as stored, for example fa-book.
+     * @return string The class, or an empty string when it is not in the format fa-name.
+     */
+    public static function icon_class(string $raw): string {
+        $raw = trim($raw);
+        return preg_match('/^fa-[a-z0-9-]+$/D', $raw) === 1 ? $raw : '';
+    }
+
+    /**
+     * Builds the common part of a section.
+     *
+     * @param string $name Section name, the prefix of its settings.
+     * @param array $extra Keys that only this kind of section has.
+     * @param array $cards Cards already built.
+     * @return array|null Null when there is nothing to show.
+     */
+    private function section(string $name, array $extra, array $cards): ?array {
+        $badge = $this->short($this->setting($name . 'badge'));
+        $title = $this->short($this->setting($name . 'title'));
+        $text = $this->long($this->setting($name . 'text'));
+        $button = $extra['button'] ?? null;
+        $buttons = $extra['buttons'] ?? [];
+
+        // An uploaded picture is content too; the default one is only decoration and does not count.
+        $hasimage = $extra['hasimage'] ?? false;
+        if ($badge === '' && $title === '' && $text === '' && !$cards && !$button && !$buttons && !$hasimage) {
+            return null;
+        }
+        $hashead = $badge !== '' || $title !== '' || $text !== '' || $button || $buttons;
+        return $extra + [
+            'name' => $name,
+            'id' => 'sf-' . $name,
+            'hashead' => (bool) $hashead,
+            'badge' => $badge,
+            'hasbadge' => $badge !== '',
+            'title' => $title,
+            'hastitle' => $title !== '',
+            'text' => $text,
+            'hastext' => $text !== '',
+            'cards' => $cards,
+            'hascards' => !empty($cards),
+            'button' => $button,
+            'buttons' => $buttons,
+            'hasbuttons' => !empty($buttons),
+            'hasimage' => false,
+            'imageurl' => '',
+            'imagealt' => '',
+            'side' => '',
+            'imagefirst' => false,
+        ];
+    }
+
+    /**
+     * Builds the cards of a section, leaving out the ones that are empty.
+     *
+     * @param string $name Section name.
+     * @param bool $withlink Whether the cards may carry a link.
+     * @return array[] Cards; every key is present on every card.
+     */
+    private function cards(string $name, bool $withlink): array {
+        $cards = [];
+        for ($number = 1; $number <= self::CARDS; $number++) {
+            $prefix = $name . 'card' . $number;
+            $title = $this->short($this->setting($prefix . 'title'));
+            $text = $this->short($this->setting($prefix . 'text'));
+            if ($title === '' && $text === '') {
+                continue;
+            }
+            $icon = self::icon_class((string) $this->setting($prefix . 'icon'));
+            $linktext = $withlink ? $this->short($this->setting($prefix . 'linktext')) : '';
+            $linkurl = $withlink ? self::link_url((string) $this->setting($prefix . 'linkurl')) : null;
+            $haslink = $linktext !== '' && $linkurl !== null;
+            $cards[] = [
+                'icon' => $icon,
+                'hasicon' => $icon !== '',
+                'title' => $title,
+                'hastitle' => $title !== '',
+                'text' => $text,
+                'hastext' => $text !== '',
+                'linktext' => $haslink ? $linktext : '',
+                'linkurl' => $haslink ? $linkurl : '',
+                'haslink' => $haslink,
+            ];
+        }
+        return $cards;
+    }
+
+    /**
+     * Builds a button, which needs both a text and a valid address.
+     *
+     * @param string $name Section name.
+     * @param string $prefix Start of the setting names: btn, btn1 or btn2.
+     * @return array|null Keys text and url, or null.
+     */
+    private function button(string $name, string $prefix): ?array {
+        $text = $this->short($this->setting($name . $prefix . 'text'));
+        $url = self::link_url((string) $this->setting($name . $prefix . 'url'));
+        if ($text === '' || $url === null) {
+            return null;
+        }
+        return ['text' => $text, 'url' => $url];
+    }
+
+    /**
+     * Whether a section is switched on.
+     *
+     * @param string $name Section name.
+     * @return bool
+     */
+    private function enabled(string $name): bool {
+        $value = $this->setting($name . 'enabled');
+        if ($value === null) {
+            return in_array($name, self::ENABLED_BY_DEFAULT, true);
+        }
+        return (bool) $value;
+    }
+
+    /**
+     * Reads a theme setting.
+     *
+     * @param string $name Setting name.
+     * @return mixed The stored value, null when never stored.
+     */
+    private function setting(string $name): mixed {
+        return $this->theme->settings->{$name} ?? null;
+    }
+
+    /**
+     * Formats a short text: the multi-language filters run, then the result is escaped whatever formatstringstriptags says.
+     *
+     * @param mixed $value Stored text.
+     * @return string Escaped text for triple braces; empty when there is none.
+     */
+    private function short(mixed $value): string {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return '';
+        }
+        $options = ['context' => \context_system::instance(), 'escape' => false];
+        return s(trim(format_string($value, true, $options)));
+    }
+
+    /**
+     * Formats a long text as cleaned HTML.
+     *
+     * @param mixed $value Stored text, HTML from the editor.
+     * @return string Cleaned HTML; empty when the editor holds nothing but empty tags and spaces.
+     */
+    private function long(mixed $value): string {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return '';
+        }
+        $html = trim(format_text($value, FORMAT_HTML, [
+            'context' => \context_system::instance(),
+            'noclean' => false,
+            'overflowdiv' => false,
+        ]));
+        // An editor that was opened and emptied leaves <p></p>, <br> or &nbsp;. Pictures and the like count as content.
+        $visible = strip_tags($html, '<img><video><audio><iframe><object><embed><svg>');
+        $visible = trim(str_replace("\xC2\xA0", ' ', html_entity_decode($visible, ENT_QUOTES | ENT_HTML5)));
+        return $visible === '' ? '' : $html;
+    }
+}

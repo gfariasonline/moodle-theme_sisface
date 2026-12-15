@@ -36,7 +36,9 @@ final class login_frame_test extends \advanced_testcase {
      */
     private function get_renderer(): \theme_sisface\output\core_renderer {
         global $PAGE;
-        $PAGE->reset_theme_and_output();
+        // A fresh page every time: one page prints its head only once, and a second render on the same page makes
+        // Moodle complain that the header is already printed.
+        $PAGE = new \moodle_page();
         $PAGE->set_url('/login/index.php');
         $PAGE->set_context(\context_system::instance());
         $PAGE->set_title('Log in to the site');

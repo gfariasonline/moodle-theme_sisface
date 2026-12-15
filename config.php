@@ -42,6 +42,16 @@ $THEME->usescourseindex = true;
 // Not inherited from Boost: activity pages do not repeat the title.
 $THEME->activityheaderconfig = ['notitle' => true];
 
+// The front page has its own layout: full-width sections around the native content. The other layouts are Boost's.
+$THEME->layouts = [
+    'frontpage' => [
+        'file' => 'frontpage.php',
+        'regions' => ['side-pre'],
+        'defaultregion' => 'side-pre',
+        'options' => ['nonavbar' => true],
+    ],
+];
+
 $THEME->scss = function ($theme) {
     return theme_sisface_get_main_scss_content($theme);
 };

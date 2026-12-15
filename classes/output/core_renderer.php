@@ -92,6 +92,24 @@ class core_renderer extends \theme_boost\output\core_renderer {
         return $this->render_from_template('theme_sisface/sitefooter', ['bottombartext' => $text]);
     }
 
+    /**
+     * Returns the classes of the body tag.
+     *
+     * The front page script adds limitedwidth, which makes Boost centre the content in a narrow column and anchor
+     * the drawers beside it. The sections of this layout run edge to edge, so on it the class is dropped and the
+     * drawers keep the screen edge, pushing the page aside as they do on any other full-width page.
+     *
+     * @param array $additionalclasses Any additional classes to apply.
+     * @return string
+     */
+    public function body_css_classes(array $additionalclasses = []) {
+        $classes = parent::body_css_classes($additionalclasses);
+        if ($this->page->pagelayout === 'frontpage') {
+            $classes = implode(' ', array_diff(explode(' ', $classes), ['limitedwidth']));
+        }
+        return $classes;
+    }
+
     /** @var string[] Page layouts that show the footer until the setting is saved: those of Boost that print it. */
     public const FOOTER_LAYOUTS = ['base', 'standard', 'course', 'coursecategory', 'incourse', 'frontpage', 'admin',
         'mydashboard', 'mycourses', 'mypublic', 'report'];

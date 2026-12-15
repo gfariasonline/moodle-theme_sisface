@@ -101,6 +101,38 @@ class palette {
     }
 
     /**
+     * Returns the three stops of the call to action gradient and the text colour that holds AA contrast on all of them.
+     *
+     * The stops go from the configured colour to lighter shades. Text is white when white holds 4.5:1 on the colour,
+     * else dark grey when that holds it. A mid-tone colour that fits neither is darkened until white does, because
+     * neither text colour could be read on it. With white text the lighter stops stop getting lighter at the last
+     * shade that still holds 4.5:1, so the lightest stop is never the one that fails.
+     *
+     * @param string $base Configured colour, hex.
+     * @return array Keys stops (three hex colours, first to last) and text (hex).
+     */
+    public static function cta_gradient(string $base): array {
+        $text = self::text_on($base);
+        if (self::contrast($base, $text) < self::MIN_CONTRAST) {
+            $base = self::link_on($base, self::LIGHT_TEXT);
+            $text = self::LIGHT_TEXT;
+        }
+        [$h, $s, $l] = self::rgb_to_hsl(self::rgb($base));
+        $stops = [$base];
+        foreach ([0.07, 0.16] as $step) {
+            $lightness = min(1.0, $l + $step);
+            $candidate = self::hsl_to_hex($h, $s, $lightness);
+            // Lighter shades only lose contrast against white text; step back until it holds.
+            while ($text === self::LIGHT_TEXT && $lightness > $l && self::contrast($candidate, $text) < self::MIN_CONTRAST) {
+                $lightness = max($l, $lightness - 0.01);
+                $candidate = self::hsl_to_hex($h, $s, $lightness);
+            }
+            $stops[] = $candidate;
+        }
+        return ['stops' => $stops, 'text' => $text];
+    }
+
+    /**
      * Returns the SCSS variables that carry the palette into the stylesheet.
      *
      * @param \stdClass $settings Theme settings.
@@ -113,8 +145,16 @@ class palette {
             $colours[$key] = self::value($settings, $key);
             $name = str_replace('color', '', $key);
             $scss .= '$sf-' . $name . ': ' . $colours[$key] . ";\n";
-            $scss .= '$sf-on-' . $name . ': ' . self::text_on($colours[$key]) . ";\n";
+            if ($name !== 'cta') {
+                // The call to action text colour is chosen below, against every stop of its gradient.
+                $scss .= '$sf-on-' . $name . ': ' . self::text_on($colours[$key]) . ";\n";
+            }
         }
+        $cta = self::cta_gradient($colours['ctacolor']);
+        $scss .= '$sf-cta-start: ' . $cta['stops'][0] . ";\n";
+        $scss .= '$sf-cta-mid: ' . $cta['stops'][1] . ";\n";
+        $scss .= '$sf-cta-end: ' . $cta['stops'][2] . ";\n";
+        $scss .= '$sf-on-cta: ' . $cta['text'] . ";\n";
         $scss .= '$sf-link-on-section: ' . self::link_on($colours['maincolor'], $colours['sectioncolor']) . ";\n";
         $scss .= '$sf-link-on-light: ' . self::link_on($colours['maincolor'], '#ffffff') . ";\n";
         $scss .= '$primary: ' . $colours['maincolor'] . ";\n";

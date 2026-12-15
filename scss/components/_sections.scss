@@ -1,0 +1,351 @@
+// Content sections of the front page: introduction, resources, text with image and call to action
+// (templates/section_{cards,split,cta}.mustache). They stay in the light scheme whatever the colour mode of the page:
+// the colours below are explicit, and the templates carry data-bs-theme="light".
+// Inner content is at most $sf-home-max-width wide; the side padding keeps it clear of the fixed drawer buttons.
+
+.sf-section {
+    color-scheme: light;
+    color: #212529;
+    padding: 3rem 0;
+    line-height: 1.55;
+    // The layout of cards and of text with image answers to the width of the section, not to the window: an open
+    // drawer narrows the page without changing the window.
+    container-type: inline-size;
+
+    @include media-breakpoint-up(md) {
+        padding: 4.5rem 0;
+    }
+
+    a {
+        color: $sf-link-on-light;
+    }
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.sf-section-inner {
+    width: 100%;
+    max-width: $sf-home-max-width;
+    margin: 0 auto;
+    padding: 0 1rem;
+    @include media-breakpoint-up(md) {
+        padding: 0 $sf-home-gutter;
+    }
+}
+
+.sf-section-intro {
+    background-color: #fff;
+}
+
+.sf-section-resources {
+    background-color: $sf-section;
+    background-image: url("[[pix:theme_sisface|section_pattern]]");
+    background-size: 320px 320px;
+
+    a {
+        color: $sf-link-on-section;
+    }
+}
+
+.sf-section-split {
+    background-color: #fff;
+}
+
+// Heading block.
+.sf-section-head {
+    max-width: 46rem;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+
+    .sf-btn {
+        margin-top: 1.5rem;
+    }
+}
+
+.sf-badge {
+    display: inline-block;
+    margin: 0 0 1rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background-color: $sf-section;
+    color: $sf-link-on-section;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.sf-section-resources .sf-badge {
+    background-color: #fff;
+    color: $sf-link-on-light;
+}
+
+.sf-section-title {
+    margin: 0 0 1rem;
+    color: $sf-heading;
+    font-size: unquote("clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem)");
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+}
+
+.sf-section-text {
+    color: $sf-muted;
+    font-size: 1.0625rem;
+
+    a {
+        text-decoration: underline;
+    }
+}
+
+// Buttons of the sections.
+.btn.sf-btn {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+
+    &:focus-visible {
+        outline: 3px solid $sf-heading;
+        outline-offset: 3px;
+        box-shadow: none;
+    }
+
+    &:hover {
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(24, 52, 97, 0.18);
+    }
+}
+
+.btn.sf-btn-primary {
+    background-color: $sf-main;
+    color: $sf-on-main;
+
+    &:hover,
+    &:focus {
+        background-color: $sf-main;
+        color: $sf-on-main;
+    }
+}
+
+// Cards. One column, two from 560px of inner width, four from 1100px; three or two cards use as many columns.
+.sf-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @container (min-width: 560px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @container (min-width: 1100px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        &:has(> li:nth-child(3):last-child) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        &:has(> li:nth-child(2):last-child) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &:has(> li:only-child) {
+        grid-template-columns: minmax(0, 28rem);
+        justify-content: center;
+    }
+}
+
+.sf-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.75rem;
+    border: 1px solid rgba(8, 38, 93, 0.07);
+    border-radius: $sf-radius-card;
+    background-color: #fff;
+    box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+}
+
+.sf-card-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1.25rem;
+    border-radius: 14px;
+    background-color: $sf-section;
+    color: $sf-link-on-section;
+    font-size: 1.25rem;
+}
+
+.sf-card-title {
+    margin: 0 0 0.5rem;
+    color: $sf-heading;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.sf-card-text {
+    margin: 0;
+    color: $sf-muted;
+    font-size: 0.9375rem;
+}
+
+.sf-card-link {
+    margin-top: auto;
+    padding-top: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: 3px solid $sf-heading;
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+}
+
+.sf-card-arrow::after {
+    content: "\2192";
+    margin-left: 0.4rem;
+}
+
+// Text with image: text first, image below it on narrow screens, side by side from 768px of inner width.
+.sf-split-grid {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+
+    @container (min-width: 700px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4rem;
+
+        .sf-split-imagefirst & .sf-split-media {
+            order: -1;
+        }
+    }
+}
+
+.sf-split-copy {
+    .sf-section-title,
+    .sf-section-text {
+        text-align: left;
+    }
+
+    .sf-btn {
+        margin-top: 1.5rem;
+    }
+}
+
+.sf-split-media img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 24px;
+    object-fit: cover;
+}
+
+// Call to action: a rounded band with a gradient from the configured colour. The text colour and the three stops are
+// computed by theme_sisface\local\palette so that the text holds 4.5:1 on every stop, whatever the colour chosen.
+.sf-section-cta {
+    background-color: transparent;
+    padding: 2rem 0 3rem;
+
+    @include media-breakpoint-up(md) {
+        padding: 3rem 0 4.5rem;
+    }
+}
+
+.sf-cta-band {
+    padding: 2.5rem 1.5rem;
+    border-radius: 24px;
+    background-color: $sf-cta-start;
+    background-image: linear-gradient(135deg, $sf-cta-start 0%, $sf-cta-mid 55%, $sf-cta-end 100%);
+    color: $sf-on-cta;
+    text-align: center;
+
+    @include media-breakpoint-up(md) {
+        padding: 4rem 3rem;
+        border-radius: 56px;
+    }
+
+    .sf-badge {
+        border: 1px solid currentcolor;
+        background-color: transparent;
+        color: $sf-on-cta;
+    }
+
+    .sf-section-title,
+    .sf-section-text,
+    .sf-section-text a {
+        color: $sf-on-cta;
+    }
+
+    .sf-section-title,
+    .sf-section-text {
+        max-width: 42rem;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}
+
+.sf-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.btn.sf-cta-btn {
+    // The first button is filled with the text colour of the band, the second is an outline in the same colour.
+    border-color: $sf-on-cta;
+    background-color: transparent;
+    color: $sf-on-cta;
+
+    &:first-child {
+        background-color: $sf-on-cta;
+        color: $sf-cta-start;
+    }
+
+    &:hover,
+    &:focus {
+        color: $sf-on-cta;
+        background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    &:first-child:hover,
+    &:first-child:focus {
+        background-color: $sf-on-cta;
+        color: $sf-cta-start;
+    }
+
+    &:focus-visible {
+        outline-color: $sf-on-cta;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn.sf-btn {
+        transition: none;
+
+        &:hover {
+            transform: none;
+        }
+    }
+}

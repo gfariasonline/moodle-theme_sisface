@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320" aria-hidden="true">
+  <g fill="none" stroke="#0d6efd" stroke-opacity=".07" stroke-width="2">
+    <circle cx="0" cy="0" r="70"/>
+    <circle cx="0" cy="0" r="110"/>
+    <circle cx="320" cy="320" r="70"/>
+    <circle cx="320" cy="320" r="110"/>
+    <circle cx="320" cy="0" r="40"/>
+    <circle cx="0" cy="320" r="40"/>
+  </g>
+  <g fill="#0d6efd" fill-opacity=".08">
+    <circle cx="160" cy="160" r="6"/>
+    <circle cx="80" cy="240" r="4"/>
+    <circle cx="240" cy="80" r="4"/>
+    <circle cx="120" cy="60" r="3"/>
+    <circle cx="260" cy="250" r="3"/>
+  </g>
+  <path d="M120 160h80M160 120v80" stroke="#0d6efd" stroke-opacity=".08" stroke-width="2" stroke-linecap="round"/>
+</svg>

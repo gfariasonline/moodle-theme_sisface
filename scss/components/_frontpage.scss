@@ -1,0 +1,65 @@
+// Front page structure (layout/frontpage.php, templates/frontpage.mustache).
+// The layout is Boost's drawers layout with full-width sections between the header and the native content.
+// The renderer drops the limitedwidth body class on this layout (see core_renderer::body_css_classes). That class makes
+// Boost centre the content in a narrow column and anchor the drawers beside it, which would put an open drawer on top
+// of the sections. Without it the drawers keep the screen edge and push the page aside, so the sections simply take
+// the width that is left. Nothing here measures widths with JavaScript.
+
+.pagelayout-frontpage {
+    // The sections run from edge to edge, so the gutter Boost keeps for the drawer buttons is not used. The buttons
+    // are fixed at the top of the screen; the sections keep clear of them with their own side padding.
+    #page.drawers {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    #page.drawers .sf-home {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - #{$navbar-height});
+    }
+
+    // The header and the native content keep the width of the sections' inner box.
+    .sf-home-header,
+    #page.drawers .main-inner.sf-home-content {
+        width: 100%;
+        max-width: $sf-home-max-width;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1rem;
+        padding-right: 1rem;
+
+        @include media-breakpoint-up(md) {
+            padding-left: $sf-home-gutter;
+            padding-right: $sf-home-gutter;
+        }
+    }
+
+    #page.drawers .main-inner.sf-home-content {
+        flex: 1 0 auto;
+        margin-top: 0;
+        margin-bottom: 0;
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+        background-color: transparent;
+        border-radius: 0;
+    }
+
+    // The h1 of the page is the site name. It stays in the header for screen readers, and when the header has nothing
+    // else to show (no menu or actions for this user) the whole header is taken out of the picture.
+    .sf-home-header #page-header {
+        .page-header-headings {
+            @include sf-visually-hidden;
+        }
+
+        &:not(:has(.header-actions-container > *, .header-extras-container > *, #course-header > *)) {
+            @include sf-visually-hidden;
+        }
+    }
+
+    // A drawer open at the edge of the page must never leave a section clipped: sections never exceed the page.
+    .sf-section {
+        max-width: 100%;
+        overflow-x: clip;
+    }
+}

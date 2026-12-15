@@ -85,4 +85,22 @@ class behat_theme_sisface extends behat_base {
             throw new ExpectationException("The page has $headings visible h1 headings instead of one", $this->getSession());
         }
     }
+
+    /**
+     * Checks the front page: no horizontal scroll and exactly one h1, the site name.
+     *
+     * @Then /^the front page has no horizontal scroll and one h1$/
+     */
+    public function the_front_page_has_no_horizontal_scroll_and_one_h1(): void {
+        $scroll = $this->evaluate_script(
+            "return document.documentElement.scrollWidth - document.documentElement.clientWidth;"
+        );
+        if ((int) $scroll > 0) {
+            throw new ExpectationException("The page scrolls horizontally by $scroll px", $this->getSession());
+        }
+        $headings = $this->evaluate_script("return document.querySelectorAll('h1').length;");
+        if ((int) $headings !== 1) {
+            throw new ExpectationException("The page has $headings h1 headings instead of one", $this->getSession());
+        }
+    }
 }

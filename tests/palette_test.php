@@ -129,4 +129,53 @@ final class palette_test extends \advanced_testcase {
         $this->assertStringNotContainsString('red; } body {', $scss);
         $this->assertStringContainsString('$primary: #0d6efd;', $scss);
     }
+
+    /**
+     * The call to action gradient holds AA contrast with its text colour on every stop, whatever the base colour.
+     *
+     * @dataProvider cta_base_provider
+     * @param string $base Configured colour.
+     */
+    public function test_cta_gradient_keeps_aa_contrast(string $base): void {
+        $gradient = palette::cta_gradient($base);
+        $this->assertCount(3, $gradient['stops']);
+        $this->assertContains($gradient['text'], [palette::LIGHT_TEXT, palette::DARK_TEXT]);
+        foreach ($gradient['stops'] as $stop) {
+            $this->assertTrue(palette::is_valid($stop), $stop);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($stop, $gradient['text']), "$base -> $stop");
+        }
+    }
+
+    /**
+     * Colours an administrator may choose for the call to action, including the mid-tones that fit neither text colour.
+     *
+     * @return array[]
+     */
+    public static function cta_base_provider(): array {
+        $colours = ['#1e2e5c', '#0d6efd', '#000000', '#ffffff', '#808080', '#767676', '#7f7f7f', '#8a8a8a', '#ffd400',
+            '#2f9e44', '#e8590c', '#d6336c', '#3a58a8', '#f1f7ff', '#fe0', '#5c7cfa', '#ff6b6b', '#868e96', '#00ff00'];
+        return array_combine($colours, array_map(fn($colour) => [$colour], $colours));
+    }
+
+    /**
+     * The default call to action colour gives the gradient of the design, and the SCSS carries the stops and the text colour.
+     */
+    public function test_cta_gradient_default_and_scss(): void {
+        $gradient = palette::cta_gradient('#1e2e5c');
+        $this->assertSame('#1e2e5c', $gradient['stops'][0]);
+        $this->assertSame('#ffffff', $gradient['text']);
+        $scss = palette::scss((object) []);
+        $this->assertStringContainsString('$sf-cta-start: #1e2e5c;', $scss);
+        $this->assertStringContainsString('$sf-cta-mid: ', $scss);
+        $this->assertStringContainsString('$sf-cta-end: ', $scss);
+        $this->assertStringContainsString('$sf-on-cta: #ffffff;', $scss);
+
+        // A mid-tone base gets a text colour that reads on all three stops.
+        $scss = palette::scss((object) ['ctacolor' => '#808080']);
+        preg_match('/\$sf-on-cta: (#[0-9a-f]{6});/', $scss, $text);
+        foreach (['start', 'mid', 'end'] as $stop) {
+            preg_match('/\$sf-cta-' . $stop . ': (#[0-9a-f]{6});/', $scss, $colour);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($colour[1], $text[1]));
+        }
+    }
 }
