@@ -20,4 +20,10 @@ $input-border-radius: $sf-radius-button !default;
 $input-border-radius-sm: $sf-radius-button !default;
 $input-border-radius-lg: $sf-radius-button !default;
 
+// Focus: one 3px ring everywhere. Boost derives the .btn outline, the link underline and the
+// box-shadow ring of .aabtn / [role="button"] controls from these.
+$btn-focus-width: 3px !default;
+$input-btn-focus-width: 3px !default;
+$input-btn-focus-color: $sf-heading !default;
+
 $navbar-height: 60px !default;

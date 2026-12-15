@@ -1,7 +1,17 @@
-// Cards: soft border and shadow. The radius comes from $card-border-radius in the tokens.
+// Cards: soft border and shadow, the radius comes from $card-border-radius in the tokens.
+// Headings use the heading colour in the light scheme; the dark scheme keeps Boost's colour.
+
+:root {
+    --bs-heading-color: #{$sf-heading};
+}
+
+[data-bs-theme="dark"] {
+    --bs-heading-color: inherit;
+}
 
 .card {
     --bs-card-border-color: #eaf0f7;
+    --bs-card-title-color: var(--bs-heading-color);
     box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
 }
 

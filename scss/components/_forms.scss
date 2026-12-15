@@ -15,6 +15,17 @@
         outline-offset: 1px;
         box-shadow: none;
     }
+
+    // Validation colours win over the focus colour.
+    &.is-invalid:focus {
+        border-color: var(--bs-form-invalid-border-color);
+        outline-color: var(--bs-form-invalid-border-color);
+    }
+
+    &.is-valid:focus {
+        border-color: var(--bs-form-valid-border-color);
+        outline-color: var(--bs-form-valid-border-color);
+    }
 }
 
 .form-check-input {

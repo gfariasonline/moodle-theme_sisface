@@ -1,7 +1,7 @@
 // Buttons and the shared focus ring.
-// Boost already draws a contrast-checked focus style on .btn; this only adds a visible ring for
-// links and custom controls it leaves bare. The selectors are plain: scssphp warns when an :where()
-// list meets Boost's @extend rules.
+// Boost already draws the focus style of .btn, classless links, .aabtn and [role="button"]
+// controls; the tokens set its width to 3px, so no second ring is added here. --sf-focus-ring is
+// the ring colour of form fields.
 
 :root {
     --sf-focus-ring: #{$sf-heading};
@@ -9,13 +9,6 @@
 
 [data-bs-theme="dark"] {
     --sf-focus-ring: var(--bs-emphasis-color);
-}
-
-a:focus-visible,
-summary:focus-visible,
-[role="button"]:focus-visible {
-    outline: 3px solid var(--sf-focus-ring);
-    outline-offset: 2px;
 }
 
 .btn {

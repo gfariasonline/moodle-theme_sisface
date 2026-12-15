@@ -41,38 +41,58 @@ final class core_renderer_test extends \advanced_testcase {
     }
 
     /**
-     * Without a navbar logo the site's compact logo (or none) is used, as in Boost.
+     * Without a navbar logo the value is exactly Boost's: false with no site logo, the site logo otherwise.
      */
     public function test_no_navbar_logo_falls_back_to_parent(): void {
+        global $PAGE;
         $this->resetAfterTest();
         $renderer = $this->get_renderer();
-        $this->assertSame(
-            \theme_boost\output\core_renderer::class,
-            get_parent_class(\theme_sisface\output\core_renderer::class)
-        );
-        $this->assertFalse($renderer->get_compact_logo_url());
+        $boost = new \theme_boost\output\core_renderer($PAGE, RENDERER_TARGET_GENERAL);
+
+        $this->assertFalse($boost->get_compact_logo_url());
+        $this->assertSame($boost->get_compact_logo_url(), $renderer->get_compact_logo_url());
         $this->assertFalse($renderer->should_display_navbar_logo());
 
-        // The site's compact logo still works when the theme has none.
+        // The site's compact logo still works when the theme has none, at any requested size.
         set_config('logocompact', '/sitelogo.png', 'core_admin');
-        $url = $renderer->get_compact_logo_url();
-        $this->assertStringContainsString('/core_admin/logocompact/', (string) $url);
+        $expected = $boost->get_compact_logo_url(120, 40);
+        $this->assertStringContainsString('/core_admin/logocompact/120x40/', (string) $expected);
+        $this->assertEquals($expected, $renderer->get_compact_logo_url(120, 40));
         $this->assertTrue($renderer->should_display_navbar_logo());
     }
 
     /**
-     * The uploaded navbar logo is served from the theme file area and makes the navbar show it.
+     * The uploaded navbar logo is stored in the theme file area, served from it, and shown by the navbar.
      */
     public function test_navbar_logo_is_used(): void {
         $this->resetAfterTest();
         // The site has no compact logo, so only the theme logo can make the navbar display one.
         $this->assertEmpty(get_config('core_admin', 'logocompact'));
-        set_config('navbarlogo', '/logo.png', 'theme_sisface');
+
+        $file = get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'theme_sisface',
+            'filearea' => 'navbarlogo',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'logo.png',
+        ], 'png-bytes');
+        set_config('navbarlogo', $file->get_filepath() . $file->get_filename(), 'theme_sisface');
         $renderer = $this->get_renderer();
 
         $url = (string) $renderer->get_compact_logo_url();
         $this->assertStringContainsString('/theme_sisface/navbarlogo/', $url);
         $this->assertStringEndsWith('/logo.png', $url);
         $this->assertTrue($renderer->should_display_navbar_logo());
+
+        // The URL resolves back to the stored file: area, item and path as the theme serves them.
+        $this->assertTrue(get_file_storage()->file_exists(
+            \context_system::instance()->id,
+            'theme_sisface',
+            'navbarlogo',
+            0,
+            '/',
+            'logo.png'
+        ));
     }
 }

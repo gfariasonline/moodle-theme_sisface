@@ -110,15 +110,50 @@
         padding-inline: 0.75rem;
     }
 
+    // Notification and message toggles sit inside a 60px region that anchors the panel's caret and the
+    // count badge to its bottom and top: centre the 40px toggle with a margin, and move the caret to the
+    // panel edge (the toggle now ends 10px above it).
+    .popover-region-toggle {
+        margin-top: 10px;
+
+        &::before {
+            bottom: -10px;
+        }
+
+        &::after {
+            bottom: -11px;
+        }
+    }
+
     #usernavigation .nav-link.dropdown-toggle::after {
         color: $on;
     }
 
+    // Edit switch. Off: outlined track, thumb in the text colour. On: filled track, thumb in the bar colour.
+    // Both outline and fill are $on, 4.5:1 or better against the bar, so the state reads on any bar colour.
     .editmode-switch-form {
         --mds-focus-default: #{$on};
+        --mds-bg-switch-track-default: transparent;
+        --mds-bg-switch-track-hover: #{$hover};
+        --mds-bg-switch-track-disabled: transparent;
+        --mds-bg-switch-thumb-default: #{$on};
+        --mds-bg-switch-thumb-hover: #{$on};
+        --mds-bg-switch-thumb-disabled: #{rgba($on, 0.6)};
+        --mds-bg-interactive-primary-default: #{$on};
+        --mds-bg-interactive-primary-default-light: #{$sf-navbar};
+        --mds-bg-interactive-primary-hover: #{$on};
+        --mds-bg-interactive-primary-disabled: #{rgba($on, 0.6)};
 
         .mds-switch-label {
             color: $on;
+        }
+
+        .mds-switch-track {
+            box-shadow: inset 0 0 0 2px $on;
+        }
+
+        .mds-switch-input:disabled + .mds-switch-control .mds-switch-track {
+            box-shadow: inset 0 0 0 2px rgba($on, 0.6);
         }
     }
 
@@ -186,5 +221,11 @@
     .popover-region-container {
         font-size: var(--bs-body-font-size);
         font-weight: var(--bs-body-font-weight);
+    }
+
+    // The notification and message panels sit in the bar but use Boost's surface (white in the light scheme,
+    // dark in the dark one), so they must not inherit the bar's text colour: give them the body colour.
+    .popover-region-container {
+        color: var(--bs-body-color);
     }
 }
