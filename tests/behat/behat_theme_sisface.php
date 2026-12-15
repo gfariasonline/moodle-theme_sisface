@@ -103,4 +103,156 @@ class behat_theme_sisface extends behat_base {
             throw new ExpectationException("The page has $headings h1 headings instead of one", $this->getSession());
         }
     }
+    /**
+     * Reads the state of the banner: the active slide, what is visible and the indicator in use.
+     *
+     * @return array Keys active (1-based number of the active slide), count, visible (numbers of the slides that are
+     *     visible), title (text of the h2 of the active slide), indicator (1-based number of the indicator in use).
+     */
+    private function banner_state(): array {
+        $json = $this->evaluate_script(
+            "return JSON.stringify((function() {"
+            . " var root = document.getElementById('sf-hero'); if (!root) { return {}; }"
+            . " var slides = Array.from(root.querySelectorAll('.sf-hero-slide'));"
+            . " var active = slides.findIndex(function(s) { return s.classList.contains('active'); });"
+            . " var visible = [];"
+            . " slides.forEach(function(s, i) { if (getComputedStyle(s).visibility === 'visible') { visible.push(i + 1); } });"
+            . " var h = active >= 0 ? slides[active].querySelector('h2') : null;"
+            . " var dots = Array.from(root.querySelectorAll('.carousel-indicators [data-bs-slide-to]'));"
+            . " var current = dots.findIndex(function(d) { return d.getAttribute('aria-current') === 'true'; });"
+            . " var sliding = !!root.querySelector('.carousel-item-next, .carousel-item-prev');"
+            . " return {active: active + 1, count: slides.length, visible: visible, title: h ? h.textContent.trim() : '',"
+            . " indicator: current + 1, sliding: sliding};"
+            . "})());"
+        );
+        return json_decode((string) $json, true) ?: [];
+    }
+
+    /**
+     * Checks that the banner is at rest on a slide: that slide is the only one visible and has its title, and its
+     * indicator is the one marked as current. Slides that are hidden are not in the tab order or read out.
+     *
+     * @Then /^the banner shows slide (?P<number>\d+) of (?P<total>\d+) titled "(?P<title_string>(?:[^"]|\\")*)"$/
+     * @param int $number Slide number.
+     * @param int $total Slides in the banner.
+     * @param string $title Title of the slide.
+     */
+    public function the_banner_shows_slide(int $number, int $total, string $title): void {
+        $this->the_banner_shows_slide_within($number, $total, $title, 5);
+    }
+
+    /**
+     * The same, waiting up to some seconds for the slide to come.
+     *
+     * @Then /^the banner shows slide (?P<n>\d+) of (?P<t>\d+) titled "(?P<title_string>[^"]*)" within (?P<secs>\d+) seconds$/
+     * @param int $n Slide number.
+     * @param int $t Slides in the banner.
+     * @param string $title Title of the slide.
+     * @param int $secs Longest wait.
+     */
+    public function the_banner_shows_slide_within(int $n, int $t, string $title, int $secs): void {
+        $until = microtime(true) + $secs;
+        do {
+            $state = $this->banner_state();
+            $done = ($state['active'] ?? 0) === $n && empty($state['sliding']);
+            if (!$done) {
+                usleep(250000);
+            }
+        } while (!$done && microtime(true) < $until);
+
+        if (($state['count'] ?? 0) !== $t || ($state['active'] ?? 0) !== $n) {
+            throw new ExpectationException(
+                'The banner shows slide ' . ($state['active'] ?? '?') . ' of ' . ($state['count'] ?? '?')
+                . " instead of slide $n of $t",
+                $this->getSession()
+            );
+        }
+        if (($state['title'] ?? '') !== $title) {
+            throw new ExpectationException(
+                'The title of the slide is "' . ($state['title'] ?? '') . "\" instead of \"$title\"",
+                $this->getSession()
+            );
+        }
+        if (($state['visible'] ?? []) !== [$n]) {
+            throw new ExpectationException(
+                'The slides that are visible are ' . json_encode($state['visible'] ?? []) . " instead of only $n",
+                $this->getSession()
+            );
+        }
+        if (($state['indicator'] ?? 0) !== $n) {
+            throw new ExpectationException(
+                'The indicator in use is ' . ($state['indicator'] ?? '?') . " instead of $n",
+                $this->getSession()
+            );
+        }
+    }
+
+    /**
+     * Checks that the banner does not move for some seconds, which is how a pause that sticks is told from one that does not.
+     *
+     * @Then /^the banner stays on slide (?P<number>\d+) for (?P<seconds>\d+) seconds$/
+     * @param int $number Slide number.
+     * @param int $seconds Time to watch.
+     */
+    public function the_banner_stays_on_slide(int $number, int $seconds): void {
+        $until = microtime(true) + $seconds;
+        do {
+            $state = $this->banner_state();
+            if (($state['active'] ?? 0) !== $number) {
+                throw new ExpectationException(
+                    'The banner moved to slide ' . ($state['active'] ?? '?') . " while it should stay on slide $number",
+                    $this->getSession()
+                );
+            }
+            usleep(500000);
+        } while (microtime(true) < $until);
+    }
+
+    /**
+     * Checks whether screen readers are told about slide changes: not while the slides change by themselves.
+     *
+     * @Then /^the banner announces slide changes "(?P<answer>yes|no)"$/
+     * @param string $answer yes for aria-live polite, no for off.
+     */
+    public function the_banner_announces_slide_changes(string $answer): void {
+        $live = $this->evaluate_script("return document.querySelector('#sf-hero .carousel-inner').getAttribute('aria-live');");
+        $expected = $answer === 'yes' ? 'polite' : 'off';
+        if ($live !== $expected) {
+            throw new ExpectationException("aria-live is \"$live\" instead of \"$expected\"", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that the arrows, indicators and pause button are at least 24 by 24 pixels, and each has a name.
+     *
+     * @Then /^the banner controls are at least 24 pixels wide and high$/
+     */
+    public function the_banner_controls_are_big_enough(): void {
+        $small = $this->evaluate_script(
+            "return Array.from(document.querySelectorAll('#sf-hero .sf-hero-controls button')).filter(function(b) {"
+            . " var r = b.getBoundingClientRect();"
+            . " return r.width < 24 || r.height < 24 || !b.getAttribute('aria-label'); }).length;"
+        );
+        $total = $this->evaluate_script("return document.querySelectorAll('#sf-hero .sf-hero-controls button').length;");
+        if ((int) $total < 5 || (int) $small !== 0) {
+            throw new ExpectationException("$small of $total banner controls are too small or have no name", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that the picture of the banner is only decoration (empty alt text) and that it loaded.
+     *
+     * @Then /^the banner image is decoration and loaded$/
+     */
+    public function the_banner_image_is_decoration_and_loaded(): void {
+        $image = $this->evaluate_script(
+            "return (function() { var i = document.querySelector('#sf-hero .sf-hero-image');"
+            . " return i ? JSON.stringify({alt: i.getAttribute('alt'), ok: i.complete && i.naturalWidth > 0,"
+            . " loading: i.getAttribute('loading')}) : ''; })();"
+        );
+        $image = json_decode((string) $image, true);
+        if (!$image || $image['alt'] !== '' || !$image['ok'] || $image['loading'] !== 'eager') {
+            throw new ExpectationException('The banner image is not a loaded, decorative, eager picture', $this->getSession());
+        }
+    }
 }

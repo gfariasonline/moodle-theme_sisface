@@ -17,8 +17,8 @@
 namespace theme_sisface\local;
 
 /**
- * Data of the front page sections that sit around the native content: introduction, resources, text with image and
- * call to action. The banner and the FAQ are added by later tasks and stay null until then.
+ * Data of the front page sections that sit around the native content: banner, introduction, resources, text with image
+ * and call to action. The FAQ is added by a later task and stays null until then.
  *
  * Every text goes through the Moodle filters. Short texts are escaped, long texts are cleaned HTML, so the templates
  * print the exported strings with triple braces and never escape twice. Every key is exported on every section and
@@ -38,6 +38,15 @@ class frontpage_sections {
         'intro' => [1 => 'fa-book-open', 2 => 'fa-clock', 3 => 'fa-list-check', 4 => 'fa-comments'],
         'resources' => [1 => 'fa-file-lines', 2 => 'fa-pen-to-square', 3 => 'fa-chart-line', 4 => 'fa-bell'],
     ];
+
+    /** @var int Slides the banner can have. */
+    public const SLIDES = 5;
+
+    /** @var int Seconds between slides when nothing valid is saved. */
+    private const DEFAULT_INTERVAL = 8;
+
+    /** @var int[] Shortest and longest time between slides, in seconds. */
+    private const INTERVAL_RANGE = [5, 30];
 
     /** @var string[] Sections that are switched on until an administrator saves the setting. */
     private const ENABLED_BY_DEFAULT = ['intro', 'resources', 'cta'];
@@ -79,13 +88,108 @@ class frontpage_sections {
     public function export(): array {
         $visible = $this->is_visible();
         return [
-            // The banner and the FAQ come with their own tasks.
-            'hero' => null,
+            // The FAQ comes with its own task.
+            'hero' => $visible ? $this->hero() : null,
             'intro' => $visible ? $this->intro() : null,
             'resources' => $visible ? $this->resources() : null,
             'split' => $visible ? $this->split() : null,
             'cta' => $visible ? $this->cta() : null,
             'faq' => null,
+        ];
+    }
+
+    /**
+     * Returns the banner: the slides that have something to show, and how they behave.
+     *
+     * The number of slides comes from the setting, slides above it are never read, and a slide with no text, no button and
+     * no uploaded picture is skipped. Controls and automatic change only exist when more than one slide is left.
+     *
+     * @return array|null Null when the banner has no slide to show.
+     */
+    public function hero(): ?array {
+        $count = $this->setting('slidercount');
+        $count = is_numeric($count) ? (int) $count : 1;
+        $count = max(0, min(self::SLIDES, $count));
+
+        $slides = [];
+        for ($number = 1; $number <= $count; $number++) {
+            $slide = $this->slide($number);
+            if ($slide !== null) {
+                $slides[] = $slide;
+            }
+        }
+        if (!$slides) {
+            return null;
+        }
+        $total = count($slides);
+        foreach ($slides as $index => $slide) {
+            $slides[$index] = [
+                'index' => $index,
+                'number' => $index + 1,
+                'total' => $total,
+                'first' => $index === 0,
+                'loading' => $index === 0 ? 'eager' : 'lazy',
+                'slideid' => 'sf-hero-slide-' . ($index + 1),
+            ] + $slide;
+        }
+
+        $seconds = $this->setting('sliderinterval');
+        $seconds = is_numeric($seconds) ? (int) $seconds : self::DEFAULT_INTERVAL;
+        $seconds = max(self::INTERVAL_RANGE[0], min(self::INTERVAL_RANGE[1], $seconds));
+        $multiple = $total > 1;
+        return [
+            'carouselid' => 'sf-hero',
+            'slides' => $slides,
+            'total' => $total,
+            'multiple' => $multiple,
+            'autoplay' => $multiple && (bool) $this->setting('sliderautoplay'),
+            'interval' => $seconds * 1000,
+        ];
+    }
+
+    /**
+     * Builds one slide from its settings.
+     *
+     * @param int $number Slide number in the settings, 1 to 5.
+     * @return array|null Null when the slide has nothing to show.
+     */
+    private function slide(int $number): ?array {
+        $name = 'slide' . $number;
+        $title = $this->short($this->setting($name . 'title'));
+        $text = $this->short($this->setting($name . 'text'));
+        $button1 = $this->button($name, 'btn1');
+        $button2 = $this->button($name, 'btn2');
+        $image = (string) $this->theme->setting_file_url($name . 'image', $name . 'image');
+        if ($title === '' && $text === '' && !$button1 && !$button2 && $image === '') {
+            return null;
+        }
+
+        $bgimage = (string) $this->theme->setting_file_url($name . 'bgimage', $name . 'bgimage');
+        // The colour is printed in a style attribute, so only a valid hex colour is ever passed on. Over a picture the
+        // text sits on a panel and the colour is not used.
+        $colour = $this->setting($name . 'bgcolor');
+        $hascolour = $bgimage === '' && palette::is_valid($colour);
+        $colour = $hascolour ? (string) $colour : '';
+        $buttons = [$button1, $button2];
+        return [
+            'title' => $title,
+            'hastitle' => $title !== '',
+            'text' => $text,
+            'hastext' => $text !== '',
+            'button1' => $button1,
+            'button2' => $button2,
+            'hasbuttons' => !empty(array_filter($buttons)),
+            'hascopy' => $title !== '' || $text !== '' || !empty(array_filter($buttons)),
+            // Without an upload the theme draws its own picture, which carries no information.
+            'imageurl' => $image !== '' ? $image : $this->output->image_url('hero', 'theme_sisface')->out(false),
+            'imagealt' => $image !== '' ? $this->short($this->setting($name . 'imagealt')) : '',
+            'imageisdefault' => $image === '',
+            'hasbgimage' => $bgimage !== '',
+            'bgimageurl' => $bgimage,
+            'hasbgcolor' => $hascolour,
+            'bgcolor' => $colour,
+            // A mid-tone can fit neither white nor dark grey; black or white always reads on it.
+            'textcolour' => $hascolour ? palette::readable(palette::text_on($colour), $colour) : '',
         ];
     }
 

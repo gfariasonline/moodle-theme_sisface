@@ -213,4 +213,58 @@ final class palette_test extends \advanced_testcase {
         $this->assertNotSame('#08265d', palette::readable('#08265d', '#0a0a14'));
         $this->assertSame('#4c6384', palette::readable(palette::MUTED, '#ffffff'));
     }
+    /**
+     * The banner button gradient holds AA contrast between its text and both ends, whatever the brand colour.
+     *
+     * @dataProvider cta_base_provider
+     * @param string $base Brand colour.
+     */
+    public function test_button_gradient_keeps_aa_contrast(string $base): void {
+        $gradient = palette::button_gradient($base);
+        $this->assertContains($gradient['text'], [palette::LIGHT_TEXT, palette::DARK_TEXT]);
+        foreach (['start', 'end'] as $end) {
+            $this->assertTrue(palette::is_valid($gradient[$end]), $gradient[$end]);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($gradient[$end], $gradient['text']), "$base $end");
+        }
+    }
+
+    /**
+     * The default brand colour gives the gradient of the design, and the SCSS carries it.
+     */
+    public function test_button_gradient_default_and_scss(): void {
+        $gradient = palette::button_gradient('#0d6efd');
+        $this->assertSame(['start' => '#0d6efd', 'end' => '#0053db', 'text' => '#ffffff'], $gradient);
+        $scss = palette::scss((object) []);
+        $this->assertStringContainsString('$sf-hero-btn-start: #0d6efd;', $scss);
+        $this->assertStringContainsString('$sf-hero-btn-end: #0053db;', $scss);
+        $this->assertStringContainsString('$sf-on-hero-btn: #ffffff;', $scss);
+
+        // A darker brand colour darkens further; a light one keeps dark text and ends lighter, never darker.
+        $dark = palette::button_gradient('#1e2e5c');
+        $this->assertSame('#ffffff', $dark['text']);
+        $this->assertGreaterThan(palette::contrast('#1e2e5c', '#ffffff') - 0.001, palette::contrast($dark['end'], '#ffffff'));
+        $light = palette::button_gradient('#ffd400');
+        $this->assertSame('#212529', $light['text']);
+    }
+
+    /**
+     * Title and text of the banner on its default light gradient, and on the panel behind a background image, hold 4.5:1
+     * even with an unlucky heading colour.
+     */
+    public function test_hero_text_colours(): void {
+        foreach (['#08265d', '#ffffff', '#0d6efd', '#000000', '#aaaaaa', '#f1f7ff'] as $heading) {
+            $scss = palette::scss((object) ['headingcolor' => $heading]);
+            foreach (['title', 'text'] as $name) {
+                $this->assertSame(1, preg_match('/\$sf-hero-' . $name . ': (#[0-9a-f]{6});/', $scss, $found), $name);
+                // The darkest stop of the gradient, and the darkest the panel can be over a black picture.
+                foreach (['#f7faff', '#eaf3ff', '#dceaff', '#f2f2f2'] as $background) {
+                    $ratio = palette::contrast($found[1], $background);
+                    $this->assertGreaterThanOrEqual(4.5, $ratio, "$name $heading on $background");
+                }
+            }
+        }
+        $scss = palette::scss((object) []);
+        $this->assertStringContainsString('$sf-hero-title: #08265d;', $scss);
+        $this->assertStringContainsString('$sf-hero-text: #4c6384;', $scss);
+    }
 }

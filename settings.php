@@ -31,6 +31,7 @@ defined('MOODLE_INTERNAL') || die();
 $tabs = [
     'general' => 'generalsettings',
     'login' => 'loginsettings',
+    'slider' => 'slidersettings',
     'frontpage' => 'frontpagesettings',
     'footer' => 'footersettings',
 ];

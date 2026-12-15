@@ -23,6 +23,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use theme_sisface\local\frontpage_sections;
 use theme_sisface\local\palette;
 
 /**
@@ -52,7 +53,7 @@ function theme_sisface_get_main_scss_content($theme): string {
 function theme_sisface_component_files(): array {
     return [
         '_buttons.scss', '_forms.scss', '_cards.scss', '_navbar.scss', '_footer.scss', '_login.scss',
-        '_frontpage.scss', '_sections.scss',
+        '_frontpage.scss', '_sections.scss', '_hero.scss',
     ];
 }
 
@@ -72,7 +73,11 @@ function theme_sisface_get_pre_scss($theme): string {
  * @return string[]
  */
 function theme_sisface_file_areas(): array {
-    return ['navbarlogo', 'footerlogo', 'loginlogo', 'loginbg_centre', 'loginbg_left', 'loginbg_split', 'splitimage'];
+    $areas = ['navbarlogo', 'footerlogo', 'loginlogo', 'loginbg_centre', 'loginbg_left', 'loginbg_split', 'splitimage'];
+    for ($number = 1; $number <= frontpage_sections::SLIDES; $number++) {
+        array_push($areas, 'slide' . $number . 'image', 'slide' . $number . 'bgimage');
+    }
+    return $areas;
 }
 
 /**

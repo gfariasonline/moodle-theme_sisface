@@ -36,6 +36,12 @@ class palette {
         'bottombarcolor' => '#18181b',
     ];
 
+    /** @var string Second end of the banner button gradient for the default brand colour, as in the design. */
+    public const DEFAULT_BUTTON_END = '#0053db';
+
+    /** @var string Darkest stop of the default banner gradient, which the banner text colours are checked against. */
+    public const HERO_BACKGROUND = '#dceaff';
+
     /** @var string Supporting text colour of the design: 5.9:1 on white. Not configurable. */
     public const MUTED = '#4c6384';
 
@@ -155,6 +161,30 @@ class palette {
     }
 
     /**
+     * Returns the two ends of the banner button gradient and the text colour that holds AA contrast on both.
+     *
+     * The gradient goes from the brand colour to a darker shade, which is the colour of the design for the default brand
+     * colour. A brand colour that fits neither text colour is darkened until white does. With dark text, which a light
+     * brand colour needs, the second end gets lighter instead, because a darker one would lose the contrast.
+     *
+     * @param string $base Brand colour, hex.
+     * @return array Keys start, end and text (hex colours).
+     */
+    public static function button_gradient(string $base): array {
+        $text = self::text_on($base);
+        if (self::contrast($base, $text) < self::MIN_CONTRAST) {
+            $base = self::link_on($base, self::LIGHT_TEXT);
+            $text = self::LIGHT_TEXT;
+        }
+        if (strtolower($base) === self::DEFAULTS['maincolor']) {
+            return ['start' => $base, 'end' => self::DEFAULT_BUTTON_END, 'text' => $text];
+        }
+        [$h, $s, $l] = self::rgb_to_hsl(self::rgb($base));
+        $end = self::hsl_to_hex($h, $s, $text === self::LIGHT_TEXT ? max(0.0, $l - 0.09) : min(1.0, $l + 0.09));
+        return ['start' => $base, 'end' => $end, 'text' => $text];
+    }
+
+    /**
      * Returns the SCSS variables that carry the palette into the stylesheet.
      *
      * @param \stdClass $settings Theme settings.
@@ -180,6 +210,14 @@ class palette {
         // Headings and supporting text on the section background fall back to its text colour when they would fail.
         $scss .= '$sf-heading-on-section: ' . self::readable($colours['headingcolor'], $colours['sectioncolor']) . ";\n";
         $scss .= '$sf-muted-on-section: ' . self::readable(self::MUTED, $colours['sectioncolor']) . ";\n";
+        $button = self::button_gradient($colours['maincolor']);
+        $scss .= '$sf-hero-btn-start: ' . $button['start'] . ";\n";
+        $scss .= '$sf-hero-btn-end: ' . $button['end'] . ";\n";
+        $scss .= '$sf-on-hero-btn: ' . $button['text'] . ";\n";
+        // Title and text of the banner sit on the light gradient or on the panel (95% white, so #f2f2f2 over a black
+        // picture); both are lighter than the darkest stop of the gradient, so what reads on that stop reads on them too.
+        $scss .= '$sf-hero-title: ' . self::readable($colours['headingcolor'], self::HERO_BACKGROUND) . ";\n";
+        $scss .= '$sf-hero-text: ' . self::readable(self::MUTED, self::HERO_BACKGROUND) . ";\n";
         $scss .= '$sf-link-on-section: ' . self::link_on($colours['maincolor'], $colours['sectioncolor']) . ";\n";
         $scss .= '$sf-link-on-light: ' . self::link_on($colours['maincolor'], '#ffffff') . ";\n";
         $scss .= '$primary: ' . $colours['maincolor'] . ";\n";

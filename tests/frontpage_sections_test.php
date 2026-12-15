@@ -108,7 +108,7 @@ final class frontpage_sections_test extends \advanced_testcase {
         $sections = $this->sections();
         $export = $sections->export();
         $this->assertSame(['hero', 'intro', 'resources', 'split', 'cta', 'faq'], array_keys($export));
-        $this->assertNull($export['hero']);
+        $this->assertNotNull($export['hero']);
         $this->assertNull($export['faq']);
         $this->assertNull($export['split']);
         $this->assertNull($sections->split());
@@ -534,5 +534,406 @@ final class frontpage_sections_test extends \advanced_testcase {
                 $this->assertSame($icon, frontpage_sections::icon_class($icon));
             }
         }
+    }
+    /**
+     * Saves the texts of a slide.
+     *
+     * @param int $number Slide number.
+     * @param array $values Field => value, for example title.
+     */
+    private function slide(int $number, array $values): void {
+        foreach ($values as $field => $value) {
+            set_config('slide' . $number . $field, $value, 'theme_sisface');
+        }
+    }
+
+    /**
+     * Saves three slides with a title each.
+     */
+    private function three_slides(): void {
+        $this->configure(['slidercount' => 3]);
+        foreach ([1, 2, 3] as $number) {
+            $this->slide($number, ['title' => "Title $number", 'text' => "Text $number"]);
+        }
+    }
+
+    /**
+     * The defaults give one slide with the learning text, a button to the course list, no controls and no autoplay.
+     */
+    public function test_hero_defaults(): void {
+        $this->resetAfterTest();
+        $hero = $this->sections()->hero();
+        $this->assertNotNull($hero);
+        $this->assertCount(1, $hero['slides']);
+        $this->assertFalse($hero['multiple']);
+        $this->assertFalse($hero['autoplay']);
+        $this->assertSame(8000, $hero['interval']);
+        $slide = $hero['slides'][0];
+        $this->assertTrue($slide['first']);
+        $this->assertTrue($slide['hastitle']);
+        $this->assertNotNull($slide['button1']);
+        $this->assertStringEndsWith('/course/index.php', $slide['button1']['url']);
+        $this->assertNull($slide['button2']);
+        // Without an upload the theme draws its own picture, which is decoration.
+        $this->assertStringContainsString('hero', $slide['imageurl']);
+        $this->assertSame('', $slide['imagealt']);
+        $this->assertFalse($slide['hasbgimage']);
+        $this->assertFalse($slide['hasbgcolor']);
+    }
+
+    /**
+     * Zero slides is no banner at all.
+     */
+    public function test_hero_without_slides_is_null(): void {
+        $this->resetAfterTest();
+        $this->configure(['slidercount' => 0]);
+        $this->assertNull($this->sections()->hero());
+        $this->assertNull($this->sections()->export()['hero']);
+    }
+
+    /**
+     * An unsaved count means one slide, a count out of range is clamped, and slides above the count are never read.
+     */
+    public function test_hero_count(): void {
+        $this->resetAfterTest();
+        unset_config('slidercount', 'theme_sisface');
+        $this->assertCount(1, $this->sections()->hero()['slides']);
+
+        $this->three_slides();
+        $this->configure(['slidercount' => 2]);
+        $this->assertCount(2, $this->sections()->hero()['slides']);
+
+        $this->slide(4, ['title' => 'Stale']);
+        $this->slide(5, ['title' => 'Stale']);
+        $this->configure(['slidercount' => 99]);
+        $this->assertCount(5, $this->sections()->hero()['slides']);
+        $this->configure(['slidercount' => -3]);
+        $this->assertNull($this->sections()->hero());
+        $this->configure(['slidercount' => 'abc']);
+        $this->assertCount(1, $this->sections()->hero()['slides']);
+    }
+
+    /**
+     * More than one slide gives controls; an empty slide is skipped, and the flags follow the slides that are shown.
+     */
+    public function test_hero_multiple_and_empty_slides(): void {
+        $this->resetAfterTest();
+        $this->three_slides();
+        $this->configure(['sliderautoplay' => 1]);
+        $hero = $this->sections()->hero();
+        $this->assertTrue($hero['multiple']);
+        $this->assertTrue($hero['autoplay']);
+        $this->assertSame([1, 2, 3], array_column($hero['slides'], 'number'));
+        $this->assertSame([true, false, false], array_column($hero['slides'], 'first'));
+
+        // Slide 2 is empty (a background does not count as content), so it is skipped and the numbers stay in order.
+        $this->slide(2, ['title' => '', 'text' => '', 'btn1text' => '', 'btn1url' => '', 'bgcolor' => '#112233']);
+        $hero = $this->sections()->hero();
+        $this->assertCount(2, $hero['slides']);
+        $this->assertSame([1, 2], array_column($hero['slides'], 'number'));
+        $this->assertSame('Title 3', $hero['slides'][1]['title']);
+
+        // One slide left: no controls and no autoplay, whatever the settings say.
+        $this->slide(3, ['title' => '', 'text' => '']);
+        $hero = $this->sections()->hero();
+        $this->assertCount(1, $hero['slides']);
+        $this->assertFalse($hero['multiple']);
+        $this->assertFalse($hero['autoplay']);
+
+        // Everything empty: no banner.
+        $this->slide(1, ['title' => '', 'text' => '', 'btn1text' => '', 'btn1url' => '']);
+        $this->assertNull($this->sections()->hero());
+    }
+
+    /**
+     * Autoplay is off by default.
+     */
+    public function test_hero_autoplay_is_off_by_default(): void {
+        $this->resetAfterTest();
+        $this->three_slides();
+        $this->assertFalse($this->sections()->hero()['autoplay']);
+    }
+
+    /**
+     * The interval is kept between 5 and 30 seconds and is given in milliseconds.
+     */
+    public function test_hero_interval(): void {
+        $this->resetAfterTest();
+        foreach ([[1, 5000], [0, 5000], [5, 5000], [12, 12000], [30, 30000], [31, 30000], [999, 30000], ['x', 8000]] as $case) {
+            $this->configure(['sliderinterval' => $case[0]]);
+            $this->assertSame($case[1], $this->sections()->hero()['interval'], 'Setting ' . $case[0]);
+        }
+        unset_config('sliderinterval', 'theme_sisface');
+        $this->assertSame(8000, $this->sections()->hero()['interval']);
+    }
+
+    /**
+     * A background colour must be a valid hex colour; the text colour on it is the one palette::text_on chooses.
+     */
+    public function test_hero_background_colour(): void {
+        $this->resetAfterTest();
+        foreach (['red', '#12', 'url(x)', '#fff; } body {', "#fff\n", 'javascript:1'] as $bad) {
+            $this->slide(1, ['bgcolor' => $bad]);
+            $slide = $this->sections()->hero()['slides'][0];
+            $this->assertFalse($slide['hasbgcolor'], $bad);
+            $this->assertSame('', $slide['bgcolor'], $bad);
+        }
+        $expected = ['#0b1b3a' => '#ffffff', '#ffffff' => '#212529', '#f7faff' => '#212529', '#0d6efd' => '#ffffff'];
+        foreach ($expected as $colour => $text) {
+            $this->slide(1, ['bgcolor' => $colour]);
+            $slide = $this->sections()->hero()['slides'][0];
+            $this->assertTrue($slide['hasbgcolor']);
+            $this->assertSame($colour, $slide['bgcolor']);
+            $this->assertSame($text, $slide['textcolour'], $colour);
+            $this->assertSame(\theme_sisface\local\palette::text_on($colour), $slide['textcolour']);
+        }
+        // A mid-tone that fits neither text colour still reads.
+        foreach (['#808080', '#7f7f7f', '#8a8a8a', '#767676', '#fe0'] as $colour) {
+            $this->slide(1, ['bgcolor' => $colour]);
+            $slide = $this->sections()->hero()['slides'][0];
+            $this->assertGreaterThanOrEqual(4.5, \theme_sisface\local\palette::contrast($slide['textcolour'], $colour), $colour);
+        }
+    }
+
+    /**
+     * Buttons need text and a safe address, and the second is secondary.
+     */
+    public function test_hero_buttons(): void {
+        $this->resetAfterTest();
+        $this->slide(1, [
+            'btn1text' => 'Go', 'btn1url' => 'javascript:alert(1)', 'btn2text' => 'More', 'btn2url' => '/mod/page/x.php',
+        ]);
+        $slide = $this->sections()->hero()['slides'][0];
+        $this->assertNull($slide['button1']);
+        $this->assertStringEndsWith('/mod/page/x.php', $slide['button2']['url']);
+        $this->assertTrue($slide['hasbuttons']);
+
+        $this->slide(1, ['btn1url' => 'https://example.com/a?b=1&amp;c=2', 'btn2text' => '']);
+        $slide = $this->sections()->hero()['slides'][0];
+        $this->assertSame('https://example.com/a?b=1&c=2', $slide['button1']['url']);
+        $this->assertNull($slide['button2']);
+
+        $this->slide(1, ['btn1text' => '', 'btn2text' => '']);
+        $this->assertFalse($this->sections()->hero()['slides'][0]['hasbuttons']);
+    }
+
+    /**
+     * An uploaded image and background replace the drawn picture and take over the alt text; only the first image is eager.
+     */
+    public function test_hero_images(): void {
+        $this->resetAfterTest();
+        $this->three_slides();
+        $this->store('slide1image', 'one.png');
+        $this->store('slide2image', 'two.png');
+        $this->store('slide2bgimage', 'bg.png');
+        $this->slide(1, ['imagealt' => 'A student at a desk']);
+        $this->slide(2, ['imagealt' => '']);
+        $slides = $this->sections()->hero()['slides'];
+
+        $this->assertStringContainsString('/slide1image/', $slides[0]['imageurl']);
+        $this->assertSame('A student at a desk', $slides[0]['imagealt']);
+        $this->assertSame('eager', $slides[0]['loading']);
+        $this->assertSame('lazy', $slides[1]['loading']);
+        $this->assertSame('lazy', $slides[2]['loading']);
+        $this->assertSame('', $slides[1]['imagealt']);
+        $this->assertTrue($slides[1]['hasbgimage']);
+        $this->assertStringContainsString('/slide2bgimage/', $slides[1]['bgimageurl']);
+        $this->assertFalse($slides[0]['hasbgimage']);
+        $this->assertFalse($slides[2]['hasbgimage']);
+        $this->assertStringContainsString('hero', $slides[2]['imageurl']);
+        // The picture of slide 1 is not read for slide 3.
+        $this->assertStringNotContainsString('slide1image', $slides[2]['imageurl']);
+
+        // A background image makes the text sit on a panel, so the colour is not used for the text.
+        $this->slide(2, ['bgcolor' => '#000000']);
+        $slides = $this->sections()->hero()['slides'];
+        $this->assertTrue($slides[1]['hasbgimage']);
+        $this->assertFalse($slides[1]['hasbgcolor']);
+    }
+
+    /**
+     * An image alone is content: the slide is not skipped.
+     */
+    public function test_hero_slide_with_only_an_image_is_kept(): void {
+        $this->resetAfterTest();
+        $this->slide(1, ['title' => '', 'text' => '', 'btn1text' => '', 'btn1url' => '']);
+        $this->assertNull($this->sections()->hero());
+        $this->store('slide1image', 'one.png');
+        $this->assertCount(1, $this->sections()->hero()['slides']);
+    }
+
+    /**
+     * The banner follows the audience setting.
+     */
+    public function test_hero_follows_the_audience(): void {
+        $this->resetAfterTest();
+        $this->configure(['sectionsaudience' => 'guests']);
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertNull($this->sections()->export()['hero']);
+        $this->setUser(0);
+        $this->assertNotNull($this->sections()->export()['hero']);
+    }
+
+    /**
+     * Every slide key is present on every slide, so the template never reads the banner's values.
+     */
+    public function test_hero_slides_have_the_same_keys(): void {
+        $this->resetAfterTest();
+        $this->three_slides();
+        $this->store('slide2image', 'two.png');
+        $this->slide(3, ['bgcolor' => '#112233', 'btn1text' => 'Go', 'btn1url' => '/x']);
+        $slides = $this->sections()->hero()['slides'];
+        $this->assertSame(array_keys($slides[0]), array_keys($slides[1]));
+        $this->assertSame(array_keys($slides[0]), array_keys($slides[2]));
+    }
+
+    /**
+     * One slide: a plain banner with the title as h2 and no carousel, controls, pause or script.
+     */
+    public function test_hero_template_single(): void {
+        $this->resetAfterTest();
+        $html = $this->render('section_hero', $this->sections()->hero());
+        $this->assertSame(1, substr_count($html, '<h2'));
+        $this->assertStringNotContainsString('<h1', $html);
+        $this->assertStringNotContainsString('data-bs-slide', $html);
+        $this->assertStringNotContainsString('data-bs-ride', $html);
+        $this->assertStringNotContainsString('carousel-indicators', $html);
+        $this->assertStringNotContainsString('sf-hero-pause', $html);
+        $this->assertStringNotContainsString('aria-roledescription', $html);
+        $this->assertStringContainsString('loading="eager"', $html);
+        $this->assertStringNotContainsString('style=', $html);
+        $this->assertStringContainsString('class="btn sf-hero-btn sf-hero-btn-primary"', $html);
+        // The picture is decoration.
+        $this->assertMatchesRegularExpression('~<img[^>]+alt=""~', $html);
+    }
+
+    /**
+     * Several slides: arrows and indicators with names, one active slide, the others hidden from assistive technology,
+     * live announcements on, and no pause button or autoplay attributes while autoplay is off.
+     */
+    public function test_hero_template_multiple(): void {
+        $this->resetAfterTest();
+        $this->three_slides();
+        $html = $this->render('section_hero', $this->sections()->hero());
+        $this->assertSame(3, substr_count($html, '<h2'));
+        $this->assertSame(1, substr_count($html, 'data-bs-slide="prev"'));
+        $this->assertSame(1, substr_count($html, 'data-bs-slide="next"'));
+        $this->assertSame(3, substr_count($html, 'data-bs-slide-to='));
+        $this->assertSame(3, substr_count($html, 'aria-roledescription="slide"'));
+        $this->assertSame(1, substr_count($html, 'aria-roledescription="carousel"'));
+        $this->assertSame(1, substr_count($html, 'carousel-item active'));
+        $this->assertSame(1, substr_count($html, 'aria-current="true"'));
+        $this->assertStringContainsString('aria-live="polite"', $html);
+        $this->assertStringNotContainsString('data-bs-ride', $html);
+        $this->assertStringNotContainsString('sf-hero-pause', $html);
+        $this->assertSame(1, substr_count($html, 'loading="eager"'));
+        $this->assertSame(2, substr_count($html, 'loading="lazy"'));
+        // Every control has an accessible name, none is empty.
+        $this->assertDoesNotMatchRegularExpression('~aria-label=""~', $html);
+        $this->assertSame(0, preg_match('~<button(?![^>]*aria-label)[^>]*>\s*</button>~', $html));
+    }
+
+    /**
+     * With autoplay: ride attribute, interval, a pause button that names its action, and announcements off.
+     */
+    public function test_hero_template_autoplay(): void {
+        $this->resetAfterTest();
+        $this->three_slides();
+        $this->configure(['sliderautoplay' => 1, 'sliderinterval' => 12]);
+        $html = $this->render('section_hero', $this->sections()->hero());
+        $this->assertStringContainsString('data-bs-ride="carousel"', $html);
+        $this->assertStringContainsString('data-bs-interval="12000"', $html);
+        $this->assertSame(1, substr_count($html, 'sf-hero-pause'));
+        $this->assertStringContainsString('aria-live="off"', $html);
+        $this->assertStringNotContainsString('aria-live="polite"', $html);
+        $this->assertStringContainsString('data-pause-label=', $html);
+        $this->assertStringContainsString('data-play-label=', $html);
+    }
+
+    /**
+     * Only validated colours reach the style attribute, and a text cannot break out of the markup.
+     */
+    public function test_hero_template_style_and_escaping(): void {
+        $this->resetAfterTest();
+        $this->slide(1, [
+            'title' => '<script>alert(1)</script>', 'text' => '"><img src=x onerror=alert(1)>', 'bgcolor' => 'red;} x{',
+            'imagealt' => '"><b>alt</b>',
+        ]);
+        $this->store('slide1image', 'one.png');
+        $html = $this->render('section_hero', $this->sections()->hero());
+        $this->assertStringNotContainsString('style=', $html);
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringNotContainsString('<img src=x', $html);
+        $this->assertStringNotContainsString('<b>alt</b>', $html);
+
+        $this->slide(1, ['bgcolor' => '#0b1b3a']);
+        $html = $this->render('section_hero', $this->sections()->hero());
+        $this->assertStringContainsString('style="background-color: #0b1b3a; --sf-hero-fg: #ffffff"', $html);
+        $this->assertSame(1, substr_count($html, 'style='));
+    }
+
+    /**
+     * A background image is an img element, not a style attribute, and its text sits on a panel.
+     */
+    public function test_hero_template_background_image(): void {
+        $this->resetAfterTest();
+        $this->store('slide1bgimage', 'bg.png');
+        $html = $this->render('section_hero', $this->sections()->hero());
+        $this->assertStringNotContainsString('style=', $html);
+        $this->assertStringContainsString('sf-hero-bgimage', $html);
+        $this->assertStringContainsString('sf-hero-panel', $html);
+        $this->assertMatchesRegularExpression('~<img[^>]+class="sf-hero-bgimage"[^>]+alt=""~', $html);
+    }
+
+    /**
+     * The images of the banner are public file areas, from slide 1 to 5 and no further.
+     */
+    public function test_hero_file_areas(): void {
+        $areas = theme_sisface_file_areas();
+        for ($number = 1; $number <= 5; $number++) {
+            $this->assertContains("slide{$number}image", $areas);
+            $this->assertContains("slide{$number}bgimage", $areas);
+        }
+        $this->assertNotContains('slide6image', $areas);
+        $this->assertNotContains('slide0image', $areas);
+    }
+
+    /**
+     * The slider settings tab exists and offers as many slide boxes as the saved count.
+     */
+    public function test_slider_settings_follow_the_count(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        require_once($CFG->libdir . '/adminlib.php');
+        foreach ([0 => 0, 1 => 1, 3 => 3, 5 => 5] as $count => $slides) {
+            set_config('slidercount', $count, 'theme_sisface');
+            $names = $this->slider_setting_names();
+            $this->assertContains('theme_sisface/slidercount', $names);
+            $this->assertContains('theme_sisface/sliderautoplay', $names);
+            $this->assertContains('theme_sisface/sliderinterval', $names);
+            for ($number = 1; $number <= 5; $number++) {
+                $this->assertSame($number <= $slides, in_array("theme_sisface/slide{$number}title", $names), "$count/$number");
+            }
+        }
+    }
+
+    /**
+     * Names of the settings the slider tab offers.
+     *
+     * @return string[]
+     */
+    private function slider_setting_names(): array {
+        $settings = new \theme_boost_admin_settingspage_tabs('x', 'x');
+        (function () use ($settings) {
+            require(__DIR__ . '/../settings/slider.php');
+        })();
+        $names = [];
+        foreach ($settings->get_tabs() as $tab) {
+            foreach ($tab->settings as $setting) {
+                $names[] = ($setting->plugin ?? '') . '/' . $setting->name;
+            }
+        }
+        return $names;
     }
 }

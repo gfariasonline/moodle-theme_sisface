@@ -1,0 +1,145 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/section_hero
+
+    Banner of the front page: one slide as a plain banner, or several as a Bootstrap carousel (data-bs-* attributes, started
+    by theme_boost/loader, which only creates a carousel that rides or that has been clicked: sliderpause.js creates it at
+    once, so the keyboard and swipe work from the start). With one slide there are no controls. With several there are
+    arrows, indicators and, only when the slides change by themselves, a pause button (WCAG 2.2.2) that
+    amd/src/sliderpause.js drives. The slides are laid
+    out in one grid cell, so the banner is as high as the tallest slide and nothing jumps when the slide changes; the
+    inactive ones are visibility: hidden, which also keeps them out of the tab order and away from screen readers.
+
+    Texts arrive escaped, so they are printed with triple braces; addresses and colours arrive validated. The only style
+    attribute is the validated background colour and its text colour. A background image is an img element, not a style.
+    The slide titles are h2, because the h1 of the page is the site name.
+
+    Every key is present on every slide, so a slide never reads a value from the banner around it.
+
+    Example context (json):
+    {
+        "carouselid": "sf-hero",
+        "total": 2,
+        "multiple": true,
+        "autoplay": true,
+        "interval": 8000,
+        "slides": [
+            {
+                "index": 0,
+                "number": 1,
+                "total": 2,
+                "first": true,
+                "loading": "eager",
+                "slideid": "sf-hero-slide-1",
+                "hastitle": true,
+                "title": "Learn at your own pace",
+                "hastext": true,
+                "text": "Courses with clear steps.",
+                "hasbuttons": true,
+                "hascopy": true,
+                "button1": {"text": "Browse courses", "url": "https://example.com/course/index.php"},
+                "button2": {"text": "Sign in", "url": "https://example.com/login/index.php"},
+                "imageurl": "https://example.com/hero.svg",
+                "imagealt": "",
+                "imageisdefault": true,
+                "hasbgimage": false,
+                "bgimageurl": "",
+                "hasbgcolor": true,
+                "bgcolor": "#0b1b3a",
+                "textcolour": "#ffffff"
+            },
+            {
+                "index": 1,
+                "number": 2,
+                "total": 2,
+                "first": false,
+                "loading": "lazy",
+                "slideid": "sf-hero-slide-2",
+                "hastitle": true,
+                "title": "Second slide",
+                "hastext": false,
+                "text": "",
+                "hasbuttons": false,
+                "hascopy": true,
+                "button1": null,
+                "button2": null,
+                "imageurl": "https://example.com/hero.svg",
+                "imagealt": "",
+                "imageisdefault": true,
+                "hasbgimage": false,
+                "bgimageurl": "",
+                "hasbgcolor": false,
+                "bgcolor": "",
+                "textcolour": ""
+            }
+        ]
+    }
+}}
+<section class="sf-section sf-hero{{#multiple}} carousel slide{{/multiple}}" id="{{carouselid}}" data-bs-theme="light" aria-label="{{#str}}herolabel, theme_sisface{{/str}}"{{#multiple}} aria-roledescription="carousel"{{/multiple}}{{#autoplay}} data-bs-ride="carousel" data-bs-interval="{{interval}}"{{/autoplay}}>
+    <div class="sf-hero-slides{{#multiple}} carousel-inner{{/multiple}}"{{#multiple}} aria-live="{{#autoplay}}off{{/autoplay}}{{^autoplay}}polite{{/autoplay}}"{{/multiple}}>
+        {{#slides}}
+            <div class="sf-hero-slide{{#hasbgimage}} sf-hero-slide-image{{/hasbgimage}}{{#hasbgcolor}} sf-hero-slide-colour{{/hasbgcolor}}{{#multiple}} carousel-item{{#first}} active{{/first}}{{/multiple}}" id="{{slideid}}"{{#multiple}} role="group" aria-roledescription="slide" aria-label="{{#str}}heroslide, theme_sisface, { "number": {{number}}, "total": {{total}} }{{/str}}"{{/multiple}}{{#hasbgcolor}} style="background-color: {{bgcolor}}; --sf-hero-fg: {{textcolour}}"{{/hasbgcolor}}>
+                {{#hasbgimage}}<img class="sf-hero-bgimage" src="{{bgimageurl}}" alt="" loading="{{loading}}" decoding="async">{{/hasbgimage}}
+                <div class="sf-section-inner sf-hero-inner{{^hascopy}} sf-hero-inner-single{{/hascopy}}">
+                    {{#hascopy}}
+                    <div class="sf-hero-copy{{#hasbgimage}} sf-hero-panel{{/hasbgimage}}">
+                        {{#hastitle}}<h2 class="sf-hero-title">{{{title}}}</h2>{{/hastitle}}
+                        {{#hastext}}<p class="sf-hero-text">{{{text}}}</p>{{/hastext}}
+                        {{#hasbuttons}}
+                            <div class="sf-hero-actions">
+                                {{#button1}}<a class="btn sf-hero-btn sf-hero-btn-primary" href="{{url}}">{{{text}}}</a>{{/button1}}
+                                {{#button2}}<a class="btn sf-hero-btn sf-hero-btn-secondary" href="{{url}}">{{{text}}}</a>{{/button2}}
+                            </div>
+                        {{/hasbuttons}}
+                    </div>
+                    {{/hascopy}}
+                    <div class="sf-hero-media">
+                        <img class="sf-hero-image{{#imageisdefault}} sf-hero-image-default{{/imageisdefault}}" src="{{imageurl}}" alt="{{{imagealt}}}" width="640" height="520" loading="{{loading}}"{{#first}} fetchpriority="high"{{/first}} decoding="async">
+                    </div>
+                </div>
+            </div>
+        {{/slides}}
+    </div>
+    {{#multiple}}
+        <div class="sf-hero-controls">
+            <button type="button" class="sf-hero-arrow" data-bs-target="#{{carouselid}}" data-bs-slide="prev" aria-label="{{#str}}heroprevious, theme_sisface{{/str}}">
+                <span class="fa-solid fa-chevron-left" aria-hidden="true"></span>
+            </button>
+            <div class="carousel-indicators sf-hero-indicators">
+                {{#slides}}
+                    <button type="button" data-bs-target="#{{carouselid}}" data-bs-slide-to="{{index}}"{{#first}} class="active" aria-current="true"{{/first}} aria-label="{{#str}}heroslideto, theme_sisface, { "number": {{number}}, "total": {{total}} }{{/str}}"></button>
+                {{/slides}}
+            </div>
+            <button type="button" class="sf-hero-arrow" data-bs-target="#{{carouselid}}" data-bs-slide="next" aria-label="{{#str}}heronext, theme_sisface{{/str}}">
+                <span class="fa-solid fa-chevron-right" aria-hidden="true"></span>
+            </button>
+            {{#autoplay}}
+                <button type="button" class="sf-hero-pause" aria-label="{{#str}}heropause, theme_sisface{{/str}}" data-pause-label="{{#str}}heropause, theme_sisface{{/str}}" data-play-label="{{#str}}heroplay, theme_sisface{{/str}}">
+                    <span class="fa-solid fa-pause" aria-hidden="true"></span>
+                </button>
+            {{/autoplay}}
+        </div>
+    {{/multiple}}
+</section>
+{{#multiple}}
+{{#js}}
+require(['theme_sisface/sliderpause'], function(SliderPause) {
+    SliderPause.init('{{carouselid}}');
+});
+{{/js}}
+{{/multiple}}
