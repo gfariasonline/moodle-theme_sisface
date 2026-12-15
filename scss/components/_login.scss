@@ -66,6 +66,12 @@
     }
 }
 
+// Centred card: wider than the left one, with room around the form.
+#page.sf-login-centre .sf-login-card {
+    max-width: 540px;
+    padding: 3rem 3.5rem 2.5rem;
+}
+
 #page.sf-login.is-signup .sf-login-card {
     max-width: 860px;
 }
