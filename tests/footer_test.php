@@ -92,7 +92,7 @@ final class footer_test extends \advanced_testcase {
     }
 
     /**
-     * The footer follows the selected layouts; none are selected until the setting is saved.
+     * Until the setting is saved the footer shows on the default layouts; once saved, only on the selected ones.
      */
     public function test_footer_layouts(): void {
         $this->resetAfterTest();
@@ -177,5 +177,89 @@ final class footer_test extends \advanced_testcase {
         $html = $this->get_renderer()->render_from_template('theme_sisface/sitefooter', ['bottombartext' => 'Only strip']);
         $this->assertStringContainsString('Only strip', $html);
         $this->assertStringNotContainsString('sf-footer-main', $html);
+    }
+
+    /**
+     * An uploaded footer logo renders as an image with the site name as alternative text.
+     */
+    public function test_footer_logo(): void {
+        $this->resetAfterTest();
+        $file = get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'theme_sisface',
+            'filearea' => 'footerlogo',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'logo.png',
+        ], 'png-bytes');
+        set_config('footerlogo', $file->get_filepath() . $file->get_filename(), 'theme_sisface');
+        $renderer = $this->get_renderer();
+
+        $context = $renderer->sisface_footer();
+        $this->assertNotNull($context);
+        $this->assertTrue($context['haslogo']);
+        $this->assertStringContainsString('/theme_sisface/footerlogo/', $context['logo']);
+        $html = $renderer->standard_after_main_region_html();
+        $pattern = '~<img class="sf-footer-logo" src="[^"]+/theme_sisface/footerlogo/[^"]+/logo\.png"~';
+        $this->assertMatchesRegularExpression($pattern, $html);
+    }
+
+    /**
+     * A quote or tag in the site short name cannot break out of the alt attribute.
+     */
+    public function test_logo_alt_is_escaped_once(): void {
+        global $SITE;
+        $this->resetAfterTest();
+        $file = get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'theme_sisface',
+            'filearea' => 'footerlogo',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'logo.png',
+        ], 'png-bytes');
+        set_config('footerlogo', '/logo.png', 'theme_sisface');
+        $SITE->shortname = 'A" onx="1 & B';
+        $html = $this->get_renderer()->standard_after_main_region_html();
+        $this->assertStringContainsString('alt="A&quot; onx=&quot;1 &amp; B"', $html);
+        $this->assertStringNotContainsString('" onx="1', $html);
+    }
+
+    /**
+     * With tag stripping off in format_string, markup in any footer text is still escaped.
+     */
+    public function test_markup_is_neutralised_without_tag_stripping(): void {
+        $this->resetAfterTest();
+        set_config('formatstringstriptags', 0);
+        $evil = '<script>alert(1)</script><img src=x onerror=alert(2)>';
+        foreach (['footertagline', 'footercol1title', 'footercopyright', 'bottombartext'] as $name) {
+            set_config($name, $evil, 'theme_sisface');
+        }
+        set_config('footercol1links', 'Link ' . $evil . '|https://example.com', 'theme_sisface');
+        $html = $this->get_renderer()->standard_after_main_region_html();
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+    }
+
+    /**
+     * The text may contain a pipe: the address is what follows the last one.
+     */
+    public function test_parse_splits_on_last_pipe(): void {
+        $expected = [['text' => 'News | Events', 'url' => 'https://example.com/n']];
+        $this->assertSame($expected, footer_columns::parse('News | Events|https://example.com/n'));
+    }
+
+    /**
+     * An address typed with &amp; is stored decoded, so the template escapes it only once.
+     */
+    public function test_parse_decodes_ampersands(): void {
+        $this->resetAfterTest();
+        $expected = [['text' => 'Q', 'url' => 'https://example.com/?a=1&b=2']];
+        $this->assertSame($expected, footer_columns::parse('Q|https://example.com/?a=1&amp;b=2'));
+        set_config('footercol1links', 'Q|https://example.com/?a=1&amp;b=2', 'theme_sisface');
+        $html = $this->get_renderer()->standard_after_main_region_html();
+        $this->assertStringContainsString('href="https://example.com/?a=1&amp;b=2"', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
     }
 }

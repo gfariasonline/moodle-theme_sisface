@@ -28,9 +28,10 @@ class footer_columns {
     /**
      * Turns the text of a links setting into a list of links.
      *
-     * One link per line, as "text|address". Lines without a text, without the separator or with an address that is
-     * not allowed are dropped. Allowed addresses are http, https, mailto, tel and site paths starting with a single
-     * slash. Text is returned as typed; escape it when displaying.
+     * One link per line, as "text|address"; the address is what follows the last pipe. Lines without a text,
+     * without the separator or with an address that is not allowed are dropped. Allowed addresses are http, https,
+     * mailto, tel and site paths starting with a single slash. An address typed with &amp; is decoded. Text is
+     * returned as typed; escape it when displaying.
      *
      * @param string $raw Setting value.
      * @return array[] List of ['text' => string, 'url' => string].
@@ -38,10 +39,13 @@ class footer_columns {
     public static function parse(string $raw): array {
         $links = [];
         foreach (preg_split('/\R/u', $raw) ?: [] as $line) {
-            if (strpos($line, '|') === false) {
+            $cut = strrpos($line, '|');
+            if ($cut === false) {
                 continue;
             }
-            [$text, $url] = array_map('trim', explode('|', $line, 2));
+            $text = trim(substr($line, 0, $cut));
+            // An address typed as in HTML (&amp;) is stored decoded; the template escapes it when printing.
+            $url = html_entity_decode(trim(substr($line, $cut + 1)), ENT_QUOTES | ENT_HTML5);
             if ($text === '' || !self::is_allowed_url($url)) {
                 continue;
             }

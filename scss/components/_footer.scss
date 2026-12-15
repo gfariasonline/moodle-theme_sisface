@@ -141,15 +141,17 @@
 .sf-footer-copyright {
     font-size: 0.875rem;
     margin: 1.5rem 0 0;
+    // Keeps a long line clear of the floating help button on narrow screens.
+    padding-inline: 3.5rem;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 .sf-footer-bottom {
     background-color: $sf-bottombar;
     color: $sf-on-bottombar;
     font-size: 0.8125rem;
-    // Wide side padding keeps the text clear of the floating help button.
-    padding: 0.75rem 4.5rem;
+    padding: 0.75rem 1.5rem;
     text-align: center;
 
     p {
@@ -164,6 +166,21 @@
             outline: 3px solid $sf-on-bottombar;
             outline-offset: 2px;
         }
+    }
+}
+
+// The floating help button (fixed, 2rem from the corner) can sit on the strip when the page is scrolled to
+// the end. Keep the text clear of it: only on the button's side on narrow screens, both sides (so the text stays
+// centred) from 576px.
+.sf-footer-bottom {
+    padding-inline-end: 4.25rem;
+
+    p {
+        overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 576px) {
+        padding-inline: 4.25rem;
     }
 }
 

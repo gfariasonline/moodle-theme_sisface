@@ -88,8 +88,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return null;
         }
         $config = get_config('theme_sisface');
-        $options = ['context' => \context_system::instance()];
-        $text = static fn(string $name): string => trim(format_string((string) ($config->{$name} ?? ''), true, $options));
+        // Multi-language filters run, then the result is escaped here whatever formatstringstriptags says.
+        // The template prints these values with triple braces.
+        $options = ['context' => \context_system::instance(), 'escape' => false];
+        $format = static fn(string $value): string => s(trim(format_string($value, true, $options)));
+        $text = static fn(string $name): string => $format((string) ($config->{$name} ?? ''));
 
         $columns = [];
         foreach ([1, 2, 3] as $number) {
@@ -97,7 +100,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             foreach (footer_columns::parse((string) ($config->{'footercol' . $number . 'links'} ?? '')) as $link) {
                 $url = $link['url'];
                 $links[] = [
-                    'text' => format_string($link['text'], true, $options),
+                    'text' => $format($link['text']),
                     'url' => $url[0] === '/' ? $CFG->wwwroot . $url : $url,
                 ];
             }
@@ -125,6 +128,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             }
         }
 
+        // A protocol-relative URL string, or null without a file.
         $logo = $this->page->theme->setting_file_url('footerlogo', 'footerlogo');
         $tagline = $text('footertagline');
         $copyright = $text('footercopyright');
@@ -137,8 +141,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
             'hasmain' => $logo || $tagline !== '' || $columns || $social || $copyright !== '',
             'hasbrand' => $logo || $tagline !== '',
             'haslogo' => (bool) $logo,
-            'logo' => $logo ? $logo->out() : '',
-            'logoalt' => format_string(get_site()->shortname, true, $options),
+            'logo' => (string) $logo,
+            // Plain text: the template escapes it as an attribute value.
+            'logoalt' => trim(strip_tags(format_string(get_site()->shortname, true, $options))),
             'tagline' => $tagline,
             'columns' => $columns,
             'hascolumns' => !empty($columns),
