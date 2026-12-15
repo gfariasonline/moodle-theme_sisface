@@ -50,7 +50,7 @@ function theme_sisface_get_main_scss_content($theme): string {
  * @return string[] File names inside scss/components.
  */
 function theme_sisface_component_files(): array {
-    return ['_buttons.scss', '_forms.scss', '_cards.scss', '_navbar.scss'];
+    return ['_buttons.scss', '_forms.scss', '_cards.scss', '_navbar.scss', '_footer.scss'];
 }
 
 /**
@@ -69,7 +69,7 @@ function theme_sisface_get_pre_scss($theme): string {
  * @return string[]
  */
 function theme_sisface_file_areas(): array {
-    return ['navbarlogo'];
+    return ['navbarlogo', 'footerlogo'];
 }
 
 /**

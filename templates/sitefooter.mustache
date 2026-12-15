@@ -1,0 +1,96 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/sitefooter
+
+    Site footer: brand block, link columns, social links, copyright and the bottom strip.
+    Every part is optional, so the login page can render it with only the bottom strip.
+    Text values arrive already escaped (format_string), hence the triple braces.
+
+    Example context (json):
+    {
+        "hasmain": true,
+        "hasbrand": true,
+        "haslogo": false,
+        "logo": "",
+        "logoalt": "Example site",
+        "tagline": "Learn at your own pace",
+        "hascolumns": true,
+        "columns": [
+            {
+                "id": "sf-footer-col1",
+                "title": "Help",
+                "hastitle": true,
+                "haslinks": true,
+                "links": [{"text": "Support", "url": "https://example.com/support"}]
+            }
+        ],
+        "hassocial": true,
+        "social": [{"name": "Facebook", "icon": "fa-brands fa-facebook-f", "url": "https://example.com/facebook"}],
+        "copyright": "2026 Example",
+        "bottombartext": "Made with care"
+    }
+}}
+<div class="sf-footer d-print-none" data-region="sf-footer">
+    {{#hasmain}}
+        <div class="sf-footer-main">
+            <div class="sf-footer-inner">
+                {{#hasbrand}}
+                    <div class="sf-footer-brand">
+                        {{#haslogo}}<img class="sf-footer-logo" src="{{logo}}" alt="{{{logoalt}}}">{{/haslogo}}
+                        {{#tagline}}<p class="sf-footer-tagline">{{{tagline}}}</p>{{/tagline}}
+                    </div>
+                {{/hasbrand}}
+                {{#columns}}
+                    <div class="sf-footer-col">
+                        {{#hastitle}}<h2 class="sf-footer-title" id="{{id}}">{{{title}}}</h2>{{/hastitle}}
+                        {{#haslinks}}
+                            <nav{{#hastitle}} aria-labelledby="{{id}}"{{/hastitle}}{{^hastitle}} aria-label="{{#str}}footerlinks, theme_sisface{{/str}}"{{/hastitle}}>
+                                <ul class="sf-footer-links list-unstyled">
+                                    {{#links}}
+                                        <li><a href="{{url}}">{{{text}}}</a></li>
+                                    {{/links}}
+                                </ul>
+                            </nav>
+                        {{/haslinks}}
+                    </div>
+                {{/columns}}
+            </div>
+            {{#hassocial}}
+                <ul class="sf-footer-social list-unstyled">
+                    {{#social}}
+                        <li>
+                            <a href="{{url}}">
+                                <i class="{{icon}}" aria-hidden="true"></i>
+                                <span class="visually-hidden">{{name}}</span>
+                            </a>
+                        </li>
+                    {{/social}}
+                </ul>
+            {{/hassocial}}
+            {{#copyright}}<p class="sf-footer-copyright">{{{copyright}}}</p>{{/copyright}}
+        </div>
+    {{/hasmain}}
+    {{#bottombartext}}
+        <div class="sf-footer-bottom"><p>{{{bottombartext}}}</p></div>
+    {{/bottombartext}}
+</div>
+{{#js}}
+require(['theme_sisface/footeroverlap'], function(FooterOverlap) {
+    FooterOverlap.init();
+});
+{{/js}}

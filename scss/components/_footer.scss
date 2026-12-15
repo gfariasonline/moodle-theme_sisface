@@ -1,0 +1,174 @@
+// Site footer (templates/sitefooter.mustache), rendered after #page by the core renderer.
+// Always the light scheme: the colours come from the palette, so Boost's dark mode cannot change them.
+// Text uses $sf-on-footer and $sf-on-bottombar, picked to keep 4.5:1 against their backgrounds.
+
+// The drawers layout renders the footer as a sibling of #page inside the flex column #page-wrapper
+// (height: 100%); without this #page would shrink and the footer would sit under the content.
+#page-wrapper > #page.drawers {
+    flex: 1 0 auto;
+}
+
+// Fixed drawers stop above the footer (--sf-footer-overlap is set by amd/src/footeroverlap.js).
+// Below 992px the drawers are modal and cover the whole page on purpose.
+@media (min-width: 992px) {
+    .drawer.drawer-left,
+    .drawer.drawer-right {
+        height: calc(100vh - #{$navbar-height} - var(--sf-footer-overlap, 0px));
+    }
+
+    .pagelayout-standard,
+    body.limitedwidth {
+        .drawer.drawer-left,
+        .drawer.drawer-right {
+            height: auto;
+            max-height: calc(100vh - #{$drawer-anchored-vertical-offset} - var(--sticky-footer-total-height, 0px) - var(--sf-footer-overlap, 0px));
+        }
+    }
+}
+
+// The messaging drawer is fixed at every width.
+[data-region="right-hand-drawer"].drawer {
+    height: calc(100vh - #{$navbar-height} - var(--sf-footer-overlap, 0px));
+}
+
+.sf-footer {
+    flex-shrink: 0;
+    color-scheme: light;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.sf-footer-main {
+    background-color: $sf-footer;
+    color: $sf-on-footer;
+    padding: 3rem 1.5rem 1.5rem;
+
+    a {
+        color: $sf-on-footer;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            color: $sf-on-footer;
+            text-decoration: underline;
+        }
+
+        &:focus-visible {
+            outline: 3px solid $sf-on-footer;
+            outline-offset: 3px;
+            border-radius: 4px;
+        }
+    }
+}
+
+.sf-footer-inner {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+    margin: 0 auto;
+    max-width: 1140px;
+
+    @media (min-width: 576px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 992px) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.sf-footer-logo {
+    display: block;
+    height: auto;
+    margin-bottom: 1rem;
+    max-height: 4rem;
+    max-width: 100%;
+}
+
+.sf-footer-tagline {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.sf-footer-title {
+    color: $sf-on-footer;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin: 0 0 0.75rem;
+}
+
+.sf-footer-links {
+    margin: 0;
+    padding: 0;
+
+    li {
+        padding: 0.25rem 0;
+    }
+
+    a {
+        overflow-wrap: anywhere;
+    }
+}
+
+.sf-footer-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin: 2rem 0 0;
+    padding: 0;
+
+    a {
+        align-items: center;
+        border: 2px solid $sf-on-footer;
+        border-radius: 50%;
+        display: flex;
+        font-size: 1.125rem;
+        height: 2.5rem;
+        justify-content: center;
+        width: 2.5rem;
+
+        &:hover,
+        &:focus {
+            background-color: $sf-on-footer;
+            color: $sf-footer;
+            text-decoration: none;
+        }
+    }
+}
+
+.sf-footer-copyright {
+    font-size: 0.875rem;
+    margin: 1.5rem 0 0;
+    text-align: center;
+}
+
+.sf-footer-bottom {
+    background-color: $sf-bottombar;
+    color: $sf-on-bottombar;
+    font-size: 0.8125rem;
+    // Wide side padding keeps the text clear of the floating help button.
+    padding: 0.75rem 4.5rem;
+    text-align: center;
+
+    p {
+        margin: 0;
+    }
+
+    a {
+        color: $sf-on-bottombar;
+        text-decoration: underline;
+
+        &:focus-visible {
+            outline: 3px solid $sf-on-bottombar;
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Leave room for the sticky bulk-actions bar, which covers the bottom of the page.
+.hasstickyfooter .sf-footer-bottom,
+.hasstickyfooter .sf-footer-main:last-child {
+    margin-bottom: var(--sticky-footer-total-height, 0px);
+}

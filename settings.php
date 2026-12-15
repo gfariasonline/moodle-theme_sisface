@@ -30,6 +30,7 @@ defined('MOODLE_INTERNAL') || die();
 // Tab name => lang string of its title. Order is the order of the tabs.
 $tabs = [
     'general' => 'generalsettings',
+    'footer' => 'footersettings',
 ];
 
 // Shortcut category under Site administration > Appearance, with one link per settings tab. Boost's tab loader
