@@ -1,0 +1,206 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace theme_sisface\local;
+
+/**
+ * Colour settings of the theme: defaults, validation, WCAG contrast and the SCSS they produce.
+ *
+ * @package    theme_sisface
+ * @author     Thiago Serrao
+ * @copyright  2026 GFARIAS
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class palette {
+    /** @var string[] Default colour of every colour setting. */
+    public const DEFAULTS = [
+        'brandcolor' => '#0d6efd',
+        'navbarcolor' => '#0d6efd',
+        'headingcolor' => '#08265d',
+        'sectioncolor' => '#f1f7ff',
+        'ctacolor' => '#1e2e5c',
+        'footercolor' => '#0d6efd',
+        'bottombarcolor' => '#18181b',
+    ];
+
+    /** @var string Text colour used on light backgrounds. */
+    public const DARK_TEXT = '#212529';
+
+    /** @var string Text colour used on dark backgrounds. */
+    public const LIGHT_TEXT = '#ffffff';
+
+    /** @var float Minimum contrast ratio for text (WCAG 2.1 AA). */
+    public const MIN_CONTRAST = 4.5;
+
+    /**
+     * Whether a value is a hex colour, #rgb or #rrggbb.
+     *
+     * @param mixed $value
+     * @return bool
+     */
+    public static function is_valid(mixed $value): bool {
+        return is_string($value) && preg_match('/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value) === 1;
+    }
+
+    /**
+     * Returns the configured colour for a setting, or its default when missing or invalid.
+     *
+     * @param \stdClass $settings Theme settings.
+     * @param string $key Setting name, a key of {@see self::DEFAULTS}.
+     * @return string Hex colour.
+     */
+    public static function value(\stdClass $settings, string $key): string {
+        $value = $settings->{$key} ?? null;
+        return self::is_valid($value) ? $value : self::DEFAULTS[$key];
+    }
+
+    /**
+     * Returns the text colour that keeps AA contrast on a background.
+     *
+     * @param string $hex Background colour.
+     * @return string White when its contrast with the background is at least 4.5:1, otherwise dark grey.
+     */
+    public static function text_on(string $hex): string {
+        $white = self::contrast($hex, self::LIGHT_TEXT);
+        return $white >= self::MIN_CONTRAST ? self::LIGHT_TEXT : self::DARK_TEXT;
+    }
+
+    /**
+     * Returns a link colour that reads on a background, darkening the colour in 5% steps if needed.
+     *
+     * @param string $hex Wanted link colour.
+     * @param string $background Background colour.
+     * @return string The colour itself when it passes, otherwise the first darker colour that does.
+     */
+    public static function link_on(string $hex, string $background): string {
+        if (self::contrast($hex, $background) >= self::MIN_CONTRAST) {
+            return $hex;
+        }
+        [$h, $s, $l] = self::rgb_to_hsl(self::rgb($hex));
+        while ($l > 0) {
+            $l = max(0, $l - 0.05);
+            $candidate = self::hsl_to_hex($h, $s, $l);
+            if (self::contrast($candidate, $background) >= self::MIN_CONTRAST) {
+                return $candidate;
+            }
+        }
+        return self::hsl_to_hex($h, $s, 0);
+    }
+
+    /**
+     * Returns the SCSS variables that carry the palette into the stylesheet.
+     *
+     * @param \stdClass $settings Theme settings.
+     * @return string
+     */
+    public static function scss(\stdClass $settings): string {
+        $scss = '';
+        $colours = [];
+        foreach (array_keys(self::DEFAULTS) as $key) {
+            $colours[$key] = self::value($settings, $key);
+            $name = str_replace('color', '', $key);
+            $scss .= '$sf-' . $name . ': ' . $colours[$key] . ";\n";
+            $scss .= '$sf-on-' . $name . ': ' . self::text_on($colours[$key]) . ";\n";
+        }
+        $scss .= '$sf-link-on-section: ' . self::link_on($colours['brandcolor'], $colours['sectioncolor']) . ";\n";
+        $scss .= '$primary: ' . $colours['brandcolor'] . ";\n";
+        return $scss;
+    }
+
+    /**
+     * Returns the WCAG contrast ratio between two colours.
+     *
+     * @param string $first Hex colour.
+     * @param string $second Hex colour.
+     * @return float Ratio from 1 to 21.
+     */
+    public static function contrast(string $first, string $second): float {
+        $a = self::luminance($first);
+        $b = self::luminance($second);
+        return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
+    }
+
+    /**
+     * Returns the WCAG relative luminance of a colour.
+     *
+     * @param string $hex Hex colour.
+     * @return float
+     */
+    private static function luminance(string $hex): float {
+        $channels = array_map(function (int $value): float {
+            $value /= 255;
+            return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+        }, self::rgb($hex));
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    }
+
+    /**
+     * Splits a hex colour into its channels.
+     *
+     * @param string $hex #rgb or #rrggbb.
+     * @return int[] Red, green and blue from 0 to 255.
+     */
+    private static function rgb(string $hex): array {
+        $hex = ltrim($hex, '#');
+        if (strlen($hex) === 3) {
+            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+        }
+        return [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
+    }
+
+    /**
+     * Converts channels to hue, saturation and lightness.
+     *
+     * @param int[] $rgb Red, green and blue from 0 to 255.
+     * @return float[] Hue 0 to 360, saturation and lightness 0 to 1.
+     */
+    private static function rgb_to_hsl(array $rgb): array {
+        [$r, $g, $b] = array_map(fn($v) => $v / 255, $rgb);
+        $max = max($r, $g, $b);
+        $min = min($r, $g, $b);
+        $l = ($max + $min) / 2;
+        if ($max === $min) {
+            return [0.0, 0.0, $l];
+        }
+        $d = $max - $min;
+        $s = $l > 0.5 ? $d / (2 - $max - $min) : $d / ($max + $min);
+        if ($max === $r) {
+            $h = ($g - $b) / $d + ($g < $b ? 6 : 0);
+        } else if ($max === $g) {
+            $h = ($b - $r) / $d + 2;
+        } else {
+            $h = ($r - $g) / $d + 4;
+        }
+        return [$h * 60, $s, $l];
+    }
+
+    /**
+     * Converts hue, saturation and lightness to a #rrggbb colour.
+     *
+     * @param float $h Hue 0 to 360.
+     * @param float $s Saturation 0 to 1.
+     * @param float $l Lightness 0 to 1.
+     * @return string
+     */
+    private static function hsl_to_hex(float $h, float $s, float $l): string {
+        $c = (1 - abs(2 * $l - 1)) * $s;
+        $x = $c * (1 - abs(fmod($h / 60, 2) - 1));
+        $m = $l - $c / 2;
+        $sector = (int) floor($h / 60) % 6;
+        $rgb = [[$c, $x, 0], [$x, $c, 0], [0, $c, $x], [0, $x, $c], [$x, 0, $c], [$c, 0, $x]][$sector];
+        return sprintf('#%02x%02x%02x', ...array_map(fn($v) => (int) round(($v + $m) * 255), $rgb));
+    }
+}

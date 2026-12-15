@@ -1,0 +1,19 @@
+// Design tokens of theme_sisface. Injected before Boost, so the Bootstrap variables set here take effect.
+// The $sf-* palette variables come first, emitted by theme_sisface\local\palette.
+// Surfaces with their own colours (top bar, footer, login, home sections) stay in the light scheme;
+// the rest of the page follows the Boost variables and the colour mode.
+
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
+
+// Supporting text: 5.9:1 on white.
+$sf-muted: #4c6384 !default;
+
+$sf-radius-card: 16px !default;
+$sf-radius-button: 10px !default;
+
+$card-border-radius: $sf-radius-card !default;
+$btn-border-radius: $sf-radius-button !default;
+$btn-border-radius-sm: $sf-radius-button !default;
+$btn-border-radius-lg: $sf-radius-button !default;
+
+$navbar-height: 60px !default;
