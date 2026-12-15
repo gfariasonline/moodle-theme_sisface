@@ -255,4 +255,38 @@ class behat_theme_sisface extends behat_base {
             throw new ExpectationException('The banner image is not a loaded, decorative, eager picture', $this->getSession());
         }
     }
+
+    /**
+     * Adds a paid enrolment instance (enrol_fee) to a course, straight in the table.
+     *
+     * @Given /^I set the paid enrolment "(?P<cost_string>[^"]*)" "(?P<currency_string>[A-Z]{3})" in "(?P<shortname_string>[^"]*)"$/
+     * @param string $cost Cost.
+     * @param string $currency Currency code.
+     * @param string $shortname Course short name.
+     */
+    public function i_set_the_paid_enrolment_in_the_course(string $cost, string $currency, string $shortname): void {
+        global $DB;
+        $course = $DB->get_record('course', ['shortname' => $shortname], '*', MUST_EXIST);
+        $DB->insert_record('enrol', (object) [
+            'enrol' => 'fee', 'courseid' => $course->id, 'status' => ENROL_INSTANCE_ENABLED, 'cost' => $cost,
+            'currency' => $currency, 'enrolstartdate' => 0, 'enrolenddate' => 0, 'sortorder' => 10,
+            'timecreated' => time(), 'timemodified' => time(),
+        ]);
+    }
+
+    /**
+     * Checks that the browser is on the enrolment page of a course (a visitor is sent there by the course address).
+     *
+     * @Then /^the current page is the enrolment page of the course "(?P<shortname_string>[^"]*)"$/
+     * @param string $shortname Course short name.
+     */
+    public function the_current_page_is_the_enrolment_page_of_the_course(string $shortname): void {
+        global $DB;
+        $course = $DB->get_record('course', ['shortname' => $shortname], '*', MUST_EXIST);
+        $url = $this->getSession()->getCurrentUrl();
+        $pattern = '~/(enrol/index|course/view)\.php\?id=' . $course->id . '$~';
+        if (!preg_match($pattern, $url)) {
+            throw new ExpectationException('Unexpected page: ' . $url, $this->getSession());
+        }
+    }
 }

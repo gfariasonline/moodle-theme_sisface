@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/course_card
+
+    One course of the front page lists ("available courses" and "my courses") as a card.
+    The h3 title is the real link, stretched over the whole card; the "view course" text is a second link that only
+    mouse users meet (it is out of the tab order and hidden from screen readers), so keyboard and screen reader
+    users find one link per course. The class and data attributes of core's course box are kept for core's scripts.
+
+    The name (filtered) and the summary (plain text) arrive already escaped and are printed with triple braces; the
+    price texts are plain text and are escaped here. The image has no description: the title follows it.
+
+    Example context (json):
+    {
+        "id": 3,
+        "type": 1,
+        "classes": "coursebox sf-course-card odd first",
+        "url": "https://example.com/course/view.php?id=3",
+        "name": "Introduction to learning",
+        "plainname": "Introduction to learning",
+        "image": "https://example.com/pluginfile.php/1/course/overviewfiles/cover.png",
+        "hidden": true,
+        "hiddentext": "Hidden from students",
+        "hassummary": true,
+        "summary": "Short summary of the course.",
+        "hasprice": true,
+        "prices": ["R$ 100,00", "$15.00"],
+        "pricelabel": "Price",
+        "viewcourse": "View course"
+    }
+}}
+<div class="{{classes}}" data-courseid="{{id}}" data-type="{{type}}">
+    <div class="sf-course-media">
+        <img class="sf-course-image" src="{{{image}}}" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="sf-course-body">
+        {{#hidden}}<span class="sf-course-badge">{{hiddentext}}</span>{{/hidden}}
+        <h3 class="sf-course-title coursename"><a class="sf-course-link aalink stretched-link" href="{{url}}">{{{name}}}</a></h3>
+        {{#hassummary}}<p class="sf-course-summary">{{{summary}}}</p>{{/hassummary}}
+        <div class="sf-course-foot">
+            {{#hasprice}}<p class="sf-course-price"><span class="visually-hidden">{{pricelabel}}: </span>{{#prices}}<span class="sf-course-amount">{{.}}</span>{{/prices}}</p>{{/hasprice}}
+            <a class="sf-course-more" href="{{url}}" tabindex="-1" aria-hidden="true">{{viewcourse}}<span class="visually-hidden"> {{{plainname}}}</span></a>
+        </div>
+    </div>
+</div>
