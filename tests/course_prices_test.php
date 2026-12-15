@@ -99,14 +99,82 @@ final class course_prices_test extends \advanced_testcase {
     }
 
     /**
-     * The text uses the language of the user.
+     * The text is the one of the payment helper, in English.
      */
-    public function test_price_is_formatted_in_the_user_language(): void {
+    public function test_price_is_formatted_in_english(): void {
         $this->resetAfterTest();
         $course = $this->setup_course();
         $this->add_instance($course, ['cost' => '1234.5']);
         $english = course_prices::for_courses([$course->id])[$course->id][0];
         $this->assertStringContainsString('1,234.50', $english);
+    }
+
+    /**
+     * The text follows the language of the user: reais with the Brazilian separators.
+     */
+    public function test_price_is_formatted_in_brazilian_portuguese(): void {
+        $this->resetAfterTest();
+        if (!get_string_manager()->translation_exists('pt_br')) {
+            $this->markTestSkipped('The pt_br language pack is not installed.');
+        }
+        $course = $this->setup_course();
+        $this->add_instance($course, ['cost' => '1234.5']);
+        force_current_language('pt_br');
+        $text = course_prices::for_courses([$course->id])[$course->id][0];
+        $this->assertSame(\core_payment\helper::get_cost_as_string(1234.5, 'BRL'), $text);
+        $this->assertStringContainsString('R$', $text);
+        $this->assertStringContainsString('1.234,50', $text);
+    }
+
+    /**
+     * A NULL enrolment window means no limit, as in the enrolment pages of the paid methods.
+     */
+    public function test_null_dates_mean_no_limit(): void {
+        $this->resetAfterTest();
+        $course = $this->setup_course();
+        $this->add_instance($course, ['enrolstartdate' => null, 'enrolenddate' => null]);
+        $this->assertCount(1, course_prices::for_courses([$course->id]));
+    }
+
+    /**
+     * Below one cent the paid methods say "no cost", so there is no price; a cent is one.
+     */
+    public function test_cost_under_one_cent_is_no_price(): void {
+        $this->resetAfterTest();
+        $course = $this->setup_course();
+        $this->add_instance($course, ['cost' => '0.004']);
+        $this->assertSame([], course_prices::for_courses([$course->id]));
+        $this->add_instance($course, ['cost' => '0.01']);
+        $this->assertSame(
+            [$course->id => [\core_payment\helper::get_cost_as_string(0.01, 'BRL')]],
+            course_prices::for_courses([$course->id])
+        );
+    }
+
+    /**
+     * A NULL or empty cost takes the default of the method, like a cost of zero does.
+     *
+     * @dataProvider empty_cost_provider
+     * @param string|null $cost Stored cost.
+     */
+    public function test_null_or_empty_cost_uses_the_default(?string $cost): void {
+        $this->resetAfterTest();
+        $course = $this->setup_course();
+        set_config('cost', '25', 'enrol_fee');
+        $this->add_instance($course, ['cost' => $cost]);
+        $this->assertSame(
+            [$course->id => [\core_payment\helper::get_cost_as_string(25, 'BRL')]],
+            course_prices::for_courses([$course->id])
+        );
+    }
+
+    /**
+     * Empty costs.
+     *
+     * @return array
+     */
+    public static function empty_cost_provider(): array {
+        return ['null' => [null], 'empty' => ['']];
     }
 
     /**

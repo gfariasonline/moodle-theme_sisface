@@ -275,7 +275,7 @@ class behat_theme_sisface extends behat_base {
     }
 
     /**
-     * Checks that the browser is on the enrolment page of a course (a visitor is sent there by the course address).
+     * Checks that the browser is on the enrolment page of a course (a student is sent there by the course address).
      *
      * @Then /^the current page is the enrolment page of the course "(?P<shortname_string>[^"]*)"$/
      * @param string $shortname Course short name.
@@ -284,8 +284,7 @@ class behat_theme_sisface extends behat_base {
         global $DB;
         $course = $DB->get_record('course', ['shortname' => $shortname], '*', MUST_EXIST);
         $url = $this->getSession()->getCurrentUrl();
-        $pattern = '~/(enrol/index|course/view)\.php\?id=' . $course->id . '$~';
-        if (!preg_match($pattern, $url)) {
+        if (!preg_match('~/enrol/index\.php\?id=' . $course->id . '$~', $url)) {
             throw new ExpectationException('Unexpected page: ' . $url, $this->getSession());
         }
     }

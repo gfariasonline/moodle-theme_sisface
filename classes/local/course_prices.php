@@ -21,8 +21,10 @@ namespace theme_sisface\local;
  *
  * The enrolment table is read once for all the courses of a list. An instance counts as a price when, together:
  * - it is enabled and its method is enabled in the site;
- * - today is inside its enrolment window (enrolstartdate and enrolenddate, 0 meaning no limit);
- * - its cost is a finite number above zero and its currency is a 3 letter ISO code known to Moodle.
+ * - today is inside its enrolment window (enrolstartdate and enrolenddate, 0 or NULL meaning no limit, as in the
+ *   enrolment pages of fee and paypal);
+ * - its cost is a finite number of at least 0.01 (below that the pages of fee and paypal show "no cost") and its
+ *   currency is a 3 letter ISO code known to Moodle.
  *
  * The `cost` column is shared by every method and not every method means money by it, so no method is trusted by
  * name: the cost is accepted only together with a currency Moodle knows, which is what Moodle's own payment code and
@@ -39,6 +41,9 @@ namespace theme_sisface\local;
 class course_prices {
     /** @var string[] Methods whose own code uses the configured default cost when the instance has none. */
     private const FALLBACK_METHODS = ['fee', 'paypal'];
+
+    /** @var float Smallest cost that is a price: the enrolment pages of fee and paypal treat less as no cost. */
+    private const MINIMUM = 0.01;
 
     /** @var int Course ids per query, below the limit of the IN list of the strictest database. */
     private const CHUNK = 500;
@@ -70,7 +75,8 @@ class course_prices {
             $instances = $DB->get_recordset_select(
                 'enrol',
                 "courseid $coursesql AND enrol $methodsql AND status = :enabled
-                    AND currency IS NOT NULL AND enrolstartdate <= :now1 AND (enrolenddate = 0 OR enrolenddate >= :now2)",
+                    AND currency IS NOT NULL AND COALESCE(enrolstartdate, 0) <= :now1
+                    AND (COALESCE(enrolenddate, 0) = 0 OR enrolenddate >= :now2)",
                 $params,
                 '',
                 'id, courseid, enrol, cost, currency'
@@ -115,11 +121,13 @@ class course_prices {
         if (!preg_match('/^[A-Z]{3}$/', (string) $instance->currency) || !isset($currencies[$instance->currency])) {
             return null;
         }
-        $amount = self::number($instance->cost);
-        if (($amount === null || $amount <= 0) && in_array($instance->enrol, self::FALLBACK_METHODS, true)) {
-            $amount = self::number(get_config('enrol_' . $instance->enrol, 'cost'));
+        // Same order as the enrolment page of fee and paypal: a cost of zero or less (or text, which reads as zero)
+        // takes the default of the method, then a cost under one cent is no cost.
+        $amount = self::number($instance->cost) ?? 0.0;
+        if ($amount <= 0 && in_array($instance->enrol, self::FALLBACK_METHODS, true)) {
+            $amount = self::number(get_config('enrol_' . $instance->enrol, 'cost')) ?? 0.0;
         }
-        return $amount !== null && $amount > 0 ? $amount : null;
+        return $amount >= self::MINIMUM ? $amount : null;
     }
 
     /**

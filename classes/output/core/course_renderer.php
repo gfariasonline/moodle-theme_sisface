@@ -102,13 +102,14 @@ class course_renderer extends \core_course_renderer {
      * @param string $skipdivid Id of the skip link target.
      * @param string $contentsdivid Id of the part.
      * @param string $header Heading text.
-     * @param string $contents Content of the part; an empty one still prints nothing.
+     * @param string $contents Content of the part; an empty one still prints nothing. Heading and text change only
+     *     when it holds cards, not for the lone "add a new course" button.
      * @return string
      */
     protected function frontpage_part($skipdivid, $contentsdivid, $header, $contents) {
         if (
-            $contentsdivid === 'frontpage-available-course-list' && strval($contents) !== ''
-            && $this->page->pagelayout === self::LAYOUT
+            $contentsdivid === 'frontpage-available-course-list' && $this->page->pagelayout === self::LAYOUT
+            && str_contains((string) $contents, 'sf-course-card')
         ) {
             $title = $this->setting('coursestitle');
             if ($title !== '') {
@@ -179,7 +180,6 @@ class course_renderer extends \core_course_renderer {
             'classes' => trim('coursebox sf-course-card ' . $additionalclasses . ($hidden ? ' sf-course-card-hidden' : '')),
             'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
             'name' => $name,
-            'plainname' => s(trim(html_entity_decode(strip_tags($name), ENT_QUOTES | ENT_HTML5))),
             'image' => $image,
             'hidden' => $hidden,
             'hiddentext' => get_string('hiddenfromstudents'),

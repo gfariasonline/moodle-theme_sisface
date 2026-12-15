@@ -18,9 +18,9 @@
     @template theme_sisface/course_card
 
     One course of the front page lists ("available courses" and "my courses") as a card.
-    The h3 title is the real link, stretched over the whole card; the "view course" text is a second link that only
-    mouse users meet (it is out of the tab order and hidden from screen readers), so keyboard and screen reader
-    users find one link per course. The class and data attributes of core's course box are kept for core's scripts.
+    The h3 title is the real link, stretched over the whole card, and its text is the course name; the "view course"
+    text is a second link that only mouse users meet (it is out of the tab order and hidden from screen readers), so
+    keyboard and screen reader users find one link per course, named after the course. The class and data attributes of core's course box are kept for core's scripts.
 
     The name (filtered) and the summary (plain text) arrive already escaped and are printed with triple braces; the
     price texts are plain text and are escaped here. The image has no description: the title follows it.
@@ -32,7 +32,6 @@
         "classes": "coursebox sf-course-card odd first",
         "url": "https://example.com/course/view.php?id=3",
         "name": "Introduction to learning",
-        "plainname": "Introduction to learning",
         "image": "https://example.com/pluginfile.php/1/course/overviewfiles/cover.png",
         "hidden": true,
         "hiddentext": "Hidden from students",
@@ -54,7 +53,7 @@
         {{#hassummary}}<p class="sf-course-summary">{{{summary}}}</p>{{/hassummary}}
         <div class="sf-course-foot">
             {{#hasprice}}<p class="sf-course-price"><span class="visually-hidden">{{pricelabel}}: </span>{{#prices}}<span class="sf-course-amount">{{.}}</span>{{/prices}}</p>{{/hasprice}}
-            <a class="sf-course-more" href="{{url}}" tabindex="-1" aria-hidden="true">{{viewcourse}}<span class="visually-hidden"> {{{plainname}}}</span></a>
+            <a class="sf-course-more" href="{{url}}" tabindex="-1" aria-hidden="true">{{viewcourse}}</a>
         </div>
     </div>
 </div>

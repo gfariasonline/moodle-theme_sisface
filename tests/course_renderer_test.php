@@ -250,9 +250,14 @@ final class course_renderer_test extends \advanced_testcase {
         $this->setAdminUser();
         $html = $this->get_renderer()->frontpage_available_courses();
         $this->assertStringNotContainsString('<i>Jerry', $html);
+        // One real link per course, named after it; the "view course" copy is out of the tab order and the tree.
         $this->assertMatchesRegularExpression(
-            '~sf-course-more[^>]*>' . preg_quote(get_string('viewcourse', 'theme_sisface'), '~')
-                . '<span class="visually-hidden">[^<]*Tom~',
+            '~<h3[^>]*><a [^>]*href="[^"]*course/view\.php\?id=\d+">Tom &amp; Jerry</a></h3>~',
+            $html
+        );
+        $this->assertMatchesRegularExpression(
+            '~<a class="sf-course-more"[^>]* tabindex="-1" aria-hidden="true">'
+                . preg_quote(get_string('viewcourse', 'theme_sisface'), '~') . '</a>~',
             $html
         );
     }
@@ -282,6 +287,39 @@ final class course_renderer_test extends \advanced_testcase {
         $html = $this->get_renderer()->frontpage();
         $this->assertStringContainsString(get_string('availablecourses'), $html);
         $this->assertStringNotContainsString('sf-courses-text', $html);
+    }
+
+    /**
+     * The labels follow the language of the user.
+     */
+    public function test_labels_in_brazilian_portuguese(): void {
+        $course = $this->getDataGenerator()->create_course();
+        $this->make_paid($course);
+        $this->setAdminUser();
+        if (!get_string_manager()->translation_exists('pt_br')) {
+            $this->markTestSkipped('The pt_br language pack is not installed.');
+        }
+        force_current_language('pt_br');
+        $html = $this->get_renderer()->frontpage_available_courses();
+        $this->assertStringContainsString('Preço', $html);
+        $this->assertStringContainsString('Saiba mais', $html);
+        $this->assertStringContainsString('R$', $html);
+    }
+
+    /**
+     * The text under the heading is printed only with cards: not for the lone "add a new course" button.
+     */
+    public function test_text_is_not_printed_without_cards(): void {
+        global $CFG, $PAGE;
+        $CFG->frontpage = (string) FRONTPAGEALLCOURSELIST;
+        $PAGE->theme->settings->coursestitle = 'Our courses';
+        $PAGE->theme->settings->coursestext = 'Pick one';
+        $this->setAdminUser();
+        $html = $this->get_renderer()->frontpage();
+        $this->assertStringContainsString(get_string('addnewcourse'), $html);
+        $this->assertStringNotContainsString('Pick one', $html);
+        $this->assertStringNotContainsString('sf-courses-text', $html);
+        $this->assertStringNotContainsString('Our courses', $html);
     }
 
     /**
