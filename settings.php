@@ -30,6 +30,7 @@ defined('MOODLE_INTERNAL') || die();
 // Tab name => lang string of its title. Order is the order of the tabs.
 $tabs = [
     'general' => 'generalsettings',
+    'login' => 'loginsettings',
     'footer' => 'footersettings',
 ];
 

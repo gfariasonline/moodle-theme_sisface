@@ -3,7 +3,12 @@
 // Surfaces with their own colours (top bar, footer, login, home sections) stay in the light scheme;
 // the rest of the page follows the Boost variables and the colour mode.
 
-$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
+$sf-font-stack: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-sans-serif: $sf-font-stack !default;
+
+// The Moodle design system sets its own typeface (Noto Sans) through --mds-font-family-base, which the navigation
+// links and some buttons read. Pointing it at the same stack keeps the whole interface in the system font.
+$mds-font-family-base: $sf-font-stack !default;
 
 // Supporting text: 5.9:1 on white.
 $sf-muted: #4c6384 !default;

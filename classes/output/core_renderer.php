@@ -42,6 +42,56 @@ class core_renderer extends \theme_boost\output\core_renderer {
         return $url ?: parent::get_compact_logo_url($maxwidth, $maxheight);
     }
 
+    /**
+     * Returns the logo of the login frame: the one uploaded in the theme settings, otherwise the site logo.
+     *
+     * @return \moodle_url|null Null when neither exists, so the frame prints the site name instead.
+     */
+    public function login_logo_url(): ?\moodle_url {
+        global $CFG;
+
+        $file = (string) ($this->page->theme->settings->loginlogo ?? '');
+        if ($file !== '') {
+            // Same address as theme_config::setting_file_url(), which cannot return a moodle_url.
+            return \moodle_url::make_file_url(
+                $CFG->wwwroot . '/pluginfile.php',
+                '/' . \context_system::instance()->id . '/theme_sisface/loginlogo/' . theme_get_revision() . $file
+            );
+        }
+        $logo = parent::get_logo_url();
+        return $logo ?: null;
+    }
+
+    /**
+     * Returns the site logo, except on the login layout.
+     *
+     * The native login, sign up and OAuth2 templates print this logo on their own, while the recovery and two-step
+     * verification pages do not. Hiding it here lets the login frame print the logo once, on every one of them.
+     *
+     * @param int $maxwidth The maximum width, or null when the maximum width does not matter.
+     * @param int $maxheight The maximum height, or null when the maximum height does not matter.
+     * @return \moodle_url|false|null Null on the login layout, otherwise the parent's value.
+     */
+    public function get_logo_url($maxwidth = null, $maxheight = 200) {
+        if ($this->page->pagelayout === 'login') {
+            return null;
+        }
+        return parent::get_logo_url($maxwidth, $maxheight);
+    }
+
+    /**
+     * Returns the final strip for the login layout: the bottom text of the footer, whatever the footer layouts say.
+     *
+     * @return string HTML, empty without text.
+     */
+    public function login_strip(): string {
+        $text = self::format_footer_text((string) (get_config('theme_sisface', 'bottombartext') ?: ''));
+        if ($text === '') {
+            return '';
+        }
+        return $this->render_from_template('theme_sisface/sitefooter', ['bottombartext' => $text]);
+    }
+
     /** @var string[] Page layouts that show the footer until the setting is saved: those of Boost that print it. */
     public const FOOTER_LAYOUTS = ['base', 'standard', 'course', 'coursecategory', 'incourse', 'frontpage', 'admin',
         'mydashboard', 'mycourses', 'mypublic', 'report'];
@@ -91,7 +141,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
         // Multi-language filters run, then the result is escaped here whatever formatstringstriptags says.
         // The template prints these values with triple braces.
         $options = ['context' => \context_system::instance(), 'escape' => false];
-        $format = static fn(string $value): string => s(trim(format_string($value, true, $options)));
+        $format = static fn(string $value): string => self::format_footer_text($value);
         $text = static fn(string $name): string => $format((string) ($config->{$name} ?? ''));
 
         $columns = [];
@@ -152,6 +202,16 @@ class core_renderer extends \theme_boost\output\core_renderer {
             'copyright' => $copyright,
             'bottombartext' => $bottombar,
         ];
+    }
+
+    /**
+     * Formats one footer text: multi-language filters run, then the result is escaped whatever formatstringstriptags says.
+     *
+     * @param string $value Stored text.
+     * @return string Escaped text, ready for triple braces.
+     */
+    private static function format_footer_text(string $value): string {
+        return s(trim(format_string($value, true, ['context' => \context_system::instance(), 'escape' => false])));
     }
 
     /**

@@ -1,0 +1,244 @@
+// Login frame (templates/login.mustache): three models around the native forms.
+//   centre: white card in the middle over the background,
+//   left:   the same card near the left edge,
+//   split:  the form on a white half and the image on the other half (one column below 768px, without the image).
+// The card is always in the light scheme (data-bs-theme="light" in the template), so Boost's dark mode does not touch it.
+// The background comes from --sf-login-bg (an image or the theme's SVG) over --sf-login-bgcolor, set in the template.
+
+// Boost makes #page white, 100vh high and its #region-main transparent on this layout. The frame is a flex column so the
+// final strip, rendered after #page, always sits at the bottom of the window and below long pages.
+.pagelayout-login {
+    #page-wrapper {
+        height: auto;
+        min-height: 100vh;
+    }
+
+    #page.sf-login {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background-color: var(--sf-login-bgcolor, #a6cbf7);
+    }
+
+    #page.sf-login-split {
+        background-color: #fff;
+    }
+}
+
+.sf-login-stage {
+    position: relative;
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1rem;
+}
+
+.sf-login-art {
+    position: absolute;
+    inset: 0;
+    background: var(--sf-login-bg) center / cover no-repeat;
+    pointer-events: none;
+}
+
+#page.sf-login .sf-login-card {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+    padding: 2.5rem 2.25rem 2rem;
+    border: 0;
+    border-radius: 20px;
+    background-color: #fff;
+    color: #212529;
+    color-scheme: light;
+    box-shadow: 0 24px 64px rgba(8, 38, 93, 0.18), 0 2px 8px rgba(8, 38, 93, 0.08);
+
+    a:not(.btn) {
+        color: var(--sf-card-link, #{$sf-main});
+    }
+
+    // The same blue as the buttons can fall under 4.5:1 on white; links use the darker shade of the palette.
+    .text-muted {
+        color: $sf-muted !important;
+    }
+}
+
+#page.sf-login.is-signup .sf-login-card {
+    max-width: 860px;
+}
+
+.sf-login-box {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.sf-login-logo {
+    margin-bottom: 1.5rem;
+    text-align: center;
+
+    img {
+        display: inline-block;
+        max-width: 100%;
+        max-height: 72px;
+        width: auto;
+        height: auto;
+    }
+}
+
+.sf-login-sitename {
+    display: block;
+    color: $sf-heading;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.sf-login-title {
+    margin-bottom: 1rem;
+    color: $sf-heading;
+    font-weight: 700;
+    text-align: center;
+}
+
+.sf-login-instructions {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #dee4ee;
+    color: $sf-muted;
+}
+
+// Native pieces: title and subtitle centred, a roomier submit button, readable provider buttons.
+#page.sf-login .sf-login-card {
+    .loginform > h1,
+    .signupform > h1,
+    .tool-mfa-verify-container h1,
+    .login-container h1 {
+        color: $sf-heading;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .loginform > p.text-muted {
+        text-align: center;
+    }
+
+    .form-control {
+        min-height: 46px;
+    }
+
+    .btn-primary {
+        min-height: 46px;
+        font-weight: 600;
+    }
+
+    // Provider and guest buttons keep the light look whatever the page colour mode.
+    .login-identityprovider-btn {
+        background-color: #fff;
+        border-color: #7b8ea9;
+        color: #3d4f6b;
+
+        &:hover,
+        &:focus {
+            background-color: #eef3fa;
+            border-color: #5a6f8c;
+            color: #1d2b44;
+        }
+    }
+
+    .login-separator {
+        color: $sf-muted;
+    }
+
+    .login-cookiesnotice .btn-link {
+        color: $sf-muted;
+    }
+
+    // The native error stays at the top of the card, under the title.
+    .alert {
+        margin-bottom: 1rem;
+    }
+}
+
+// Left card.
+#page.sf-login-left .sf-login-stage {
+    justify-content: flex-start;
+    padding-inline-start: 6vw;
+}
+
+// Split screen: two halves from 768px, form only below. Selectors repeat #page to beat the card rules above.
+#page.sf-login-split {
+    .sf-login-art {
+        display: none;
+    }
+
+    .sf-login-stage {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    .sf-login-card {
+        display: flex;
+        align-items: center;
+        max-width: none;
+        padding: 2.5rem 1.25rem;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .sf-login-box {
+        max-width: 420px;
+    }
+
+    &.is-signup .sf-login-box {
+        max-width: 860px;
+    }
+}
+
+@media (min-width: 768px) {
+    #page.sf-login-split {
+        .sf-login-stage {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+
+        .sf-login-card {
+            grid-column: 1;
+            grid-row: 1;
+            padding: 3rem 2rem;
+        }
+
+        .sf-login-art {
+            display: block;
+            position: static;
+            grid-column: 2;
+            grid-row: 1;
+            min-height: 100%;
+        }
+    }
+}
+
+@media (max-width: 575.98px) {
+    .sf-login-stage {
+        padding: 1.5rem 0.75rem;
+    }
+
+    #page.sf-login .sf-login-card {
+        padding: 2rem 1.25rem 1.5rem;
+        border-radius: 16px;
+    }
+
+    #page.sf-login-left .sf-login-stage {
+        padding-inline-start: 0.75rem;
+    }
+
+    #page.sf-login-split .sf-login-stage {
+        padding: 0;
+    }
+
+    #page.sf-login-split .sf-login-card {
+        border-radius: 0;
+    }
+}

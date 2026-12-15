@@ -1,0 +1,104 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/login
+
+    Login frame, adapted from theme_boost/login. It carries the native forms in one of three models:
+    centre (card in the middle), left (card on the left) and split (form and image in two halves).
+    The left panel of Boost is not used. The logo is printed here, once, and the native templates print none.
+
+    Context variables:
+    * output - The core renderer; main_content holds the native form.
+    * bodyattributes - Attributes of the body tag.
+    * variant - centre, left or split.
+    * backgroundurl - Address of the background image: the uploaded one or the SVG of the theme.
+    * backgroundcss - The same address as a CSS url() value, safe for a style attribute.
+    * bgcolor - Background colour behind the image.
+    * logourl - Address of the logo, empty without one.
+    * sitename - Site name as plain text.
+    * issignup - True on the sign up page, which gets a wider card.
+    * recoverytitle - Visible heading of the recovery page, empty elsewhere.
+    * instructions - Authentication instructions as HTML, empty when there are none or on the sign up page.
+    * instructionsnative - True when the native form already prints the instructions below 992px.
+    * strip - HTML of the final strip, empty without text.
+
+    Example context (json):
+    {
+        "output": {
+            "doctype": "<!DOCTYPE html>",
+            "page_title": "Log in",
+            "favicon": "favicon.ico",
+            "main_content": "<div role=\"main\"><h1>Welcome back</h1></div>"
+        },
+        "bodyattributes": "class=\"pagelayout-login\"",
+        "variant": "centre",
+        "backgroundurl": "https://example.com/login_centre.svg",
+        "backgroundcss": "url(\"https://example.com/login_centre.svg\")",
+        "bgcolor": "#a6cbf7",
+        "logourl": "",
+        "sitename": "Example site",
+        "issignup": false,
+        "recoverytitle": "",
+        "instructions": "",
+        "instructionsnative": true,
+        "strip": ""
+    }
+}}
+{{> theme_boost/head }}
+
+<body {{{ bodyattributes }}}>
+{{> core/local/toast/wrapper}}
+
+<div id="page-wrapper">
+
+    {{{ output.standard_top_of_body_html }}}
+
+    <div id="page" class="mt-0 sf-login sf-login-{{variant}}{{#issignup}} is-signup{{/issignup}}"
+        style="--sf-login-bg: {{backgroundcss}}; --sf-login-bgcolor: {{bgcolor}};">
+        <div id="page-content" class="sf-login-stage">
+            <div class="sf-login-art" aria-hidden="true"></div>
+            <div id="region-main" class="sf-login-card" data-bs-theme="light">
+                <div id="region-main-box" class="sf-login-box">
+                    <div class="sf-login-logo">
+                        {{#logourl}}<img src="{{logourl}}" alt="{{sitename}}">{{/logourl}}
+                        {{^logourl}}<span class="sf-login-sitename">{{sitename}}</span>{{/logourl}}
+                    </div>
+                    {{#recoverytitle}}<h1 class="h2 sf-login-title">{{recoverytitle}}</h1>{{/recoverytitle}}
+                    <div class="login-container">
+                        {{{ output.main_content }}}
+                    </div>
+                    {{#instructions}}
+                        <div class="sf-login-instructions small{{#instructionsnative}} d-none d-lg-block{{/instructionsnative}}">
+                            {{{instructions}}}
+                        </div>
+                    {{/instructions}}
+                </div>
+            </div>
+        </div>
+    </div>
+    {{{strip}}}
+    {{> theme_boost/footer }}
+</div>
+
+</body>
+</html>
+{{#js}}
+M.util.js_pending('theme_boost/loader');
+require(['theme_boost/loader'], function() {
+  M.util.js_complete('theme_boost/loader');
+});
+{{/js}}
