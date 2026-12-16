@@ -33,6 +33,35 @@ use theme_sisface\local\vlibras;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class core_renderer extends \theme_boost\output\core_renderer {
+    /** @var array|null Context of the side menu, read once for the rail and the drawer. */
+    private ?array $sfsidemenu = null;
+
+    /**
+     * Returns the context of the side menu.
+     *
+     * @return array
+     */
+    private function sf_side_menu(): array {
+        return $this->sfsidemenu ??= side_rail::export($this->page, $this);
+    }
+
+    /**
+     * Returns the menu of the drawer of small screens: the entries and courses of the side menu.
+     *
+     * Called by the theme's copy of theme_boost/primary-drawer-mobile.
+     *
+     * @return string HTML, empty without the side menu, so that the drawer keeps Boost's list.
+     */
+    public function sf_drawer_menu(): string {
+        if (!side_rail::uses_side_menu($this->page->theme)) {
+            return '';
+        }
+        return $this->render_from_template(
+            'theme_sisface/drawer_menu',
+            ['headingid' => 'sf-drawer-courses-title'] + $this->sf_side_menu()
+        );
+    }
+
     /**
      * Returns the logo shown in the navbar: the one uploaded in the theme settings, if any.
      *
@@ -279,7 +308,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function standard_top_of_body_html() {
         $html = parent::standard_top_of_body_html() . renderer_support::bootstrap_html($this->page, $this);
         if (side_rail::is_enabled($this->page, $this->page->theme)) {
-            $context = side_rail::export($this->page, $this);
+            $context = ['headingid' => 'sf-rail-courses-title'] + $this->sf_side_menu();
             $context['expanded'] = !$context['collapsed'];
             $html .= $this->render_from_template('theme_sisface/side_rail', $context);
             $this->page->requires->js_call_amd('theme_sisface/siderail', 'init');

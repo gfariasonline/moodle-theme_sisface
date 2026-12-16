@@ -1,0 +1,116 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/side_rail_menu
+
+    The entries and the course list of the side menu, shown by the side rail and by the drawer of small screens.
+
+    @author    Thiago Serrao
+    @copyright 2026 GFARIAS
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * items - Menu entries: text, url, icon (Font Awesome classes), isactive, haschildren, isopen and children.
+    * hascourses, courses - Courses in progress: name, initial, url, colour, oncolour, hasprogress, progress (0 to
+      100), iscurrent and ariacurrent.
+    * allcoursesurl - Address of My courses, empty when the page is off.
+    * headingid - Id of the heading of the course list, one for each place the menu is shown in.
+
+    Example context (json):
+    {
+        "items": [
+            {"text": "Dashboard", "url": "/my/", "icon": "fa-solid fa-gauge", "isactive": true}
+        ],
+        "hascourses": true,
+        "courses": [
+            {"name": "Biology", "initial": "B", "url": "/course/view.php?id=2", "colour": "#81ecec",
+                "oncolour": "#212529", "hasprogress": true, "progress": 40, "iscurrent": false, "ariacurrent": ""}
+        ],
+        "allcoursesurl": "/my/courses.php",
+        "headingid": "sf-rail-courses-title"
+    }
+}}
+<ul class="sf-rail-list">
+    {{#items}}
+        <li>
+            {{#haschildren}}
+                <details class="sf-rail-group" {{#isopen}}open{{/isopen}}>
+                    <summary class="sf-rail-link{{#isactive}} active{{/isactive}}">
+                        <i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>
+                        <span class="sf-rail-text">{{text}}</span>
+                    </summary>
+                    <ul class="sf-rail-children">
+                        {{#children}}
+                            <li>
+                                {{#url}}
+                                    <a class="sf-rail-child{{#isactive}} active{{/isactive}}" href="{{url}}" {{#isactive}}aria-current="page"{{/isactive}}>{{text}}</a>
+                                {{/url}}
+                                {{^url}}
+                                    <span class="sf-rail-child">{{text}}</span>
+                                {{/url}}
+                            </li>
+                        {{/children}}
+                    </ul>
+                </details>
+            {{/haschildren}}
+            {{^haschildren}}
+                {{#url}}
+                    <a class="sf-rail-link{{#isactive}} active{{/isactive}}" href="{{url}}" {{#isactive}}aria-current="page"{{/isactive}}>
+                        <i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>
+                        <span class="sf-rail-text">{{text}}</span>
+                    </a>
+                {{/url}}
+                {{^url}}
+                    <span class="sf-rail-link">
+                        <i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>
+                        <span class="sf-rail-text">{{text}}</span>
+                    </span>
+                {{/url}}
+            {{/haschildren}}
+        </li>
+    {{/items}}
+</ul>
+{{#hascourses}}
+    <div class="sf-rail-courses">
+        <h2 class="sf-rail-heading" id="{{headingid}}">{{#str}}railcoursesheading, theme_sisface{{/str}}</h2>
+        <ul class="sf-rail-list" aria-labelledby="{{headingid}}">
+            {{#courses}}
+                <li>
+                    <a class="sf-rail-link sf-rail-course{{#iscurrent}} active{{/iscurrent}}" href="{{url}}"
+                            {{#iscurrent}}aria-current="{{ariacurrent}}"{{/iscurrent}}>
+                        <span class="sf-rail-icon" aria-hidden="true">
+                            <span class="sf-rail-tile" style="background-color: {{colour}}; color: {{oncolour}}">{{initial}}</span>
+                        </span>
+                        <span class="sf-rail-text">
+                            <span class="sf-rail-name">{{name}}</span>
+                            {{#hasprogress}}
+                                <span class="sf-rail-progress" aria-hidden="true"><span style="width: {{progress}}%"></span></span>
+                                <span class="visually-hidden">{{#str}}railprogress, theme_sisface, {{progress}}{{/str}}</span>
+                            {{/hasprogress}}
+                        </span>
+                    </a>
+                </li>
+            {{/courses}}
+        </ul>
+        {{#allcoursesurl}}
+            <a class="sf-rail-link sf-rail-all" href="{{allcoursesurl}}">
+                <i class="fa-solid fa-table-cells-large sf-rail-icon" aria-hidden="true"></i>
+                <span class="sf-rail-text">{{#str}}railallcourses, theme_sisface{{/str}}</span>
+            </a>
+        {{/allcoursesurl}}
+    </div>
+{{/hascourses}}

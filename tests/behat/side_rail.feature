@@ -115,6 +115,27 @@ Feature: Side rail menu
     Then "body.sf-side-menu #theme_boost-drawers-primary" "css_element" should be visible
     And the drawer of the primary menu has the background "rgb(8, 38, 93)"
 
+  Scenario: On a small screen the drawer has the entries, icons and courses of the side menu
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And the custom menu items are:
+      """
+      More help
+      -Guide|/help.php
+      """
+    And I change window size to "mobile"
+    And I log in as "student1"
+    And I visit "/my/"
+    When I click on "Side panel" "button"
+    Then ".drawer-primary .sf-drawer-menu" "css_element" should be visible
+    And ".drawer-primary .sf-drawer-menu i.fa-gauge" "css_element" should exist
+    And ".drawer-primary .list-group" "css_element" should not exist
+    And I should see "My courses" in the ".sf-drawer-menu .sf-rail-heading" "css_element"
+    And I click on ".sf-drawer-menu summary" "css_element"
+    And I should see "Guide" in the ".sf-drawer-menu" "css_element"
+    And I click on "Course one" "link" in the ".sf-drawer-menu" "css_element"
+    And I should see "Course one" in the ".page-header-headings" "css_element"
+
   Scenario: With the menu on top the drawer stays native
     Given I change window size to "mobile"
     And the following config values are set as admin:
@@ -122,6 +143,7 @@ Feature: Side rail menu
     And I log in as "student1"
     When I visit "/my/"
     Then "body.sf-side-menu" "css_element" should not exist
+    And ".sf-drawer-menu" "css_element" should not exist
 
   Scenario: The panel names the site once and lists the courses of the student
     Given the following config values are set as admin:

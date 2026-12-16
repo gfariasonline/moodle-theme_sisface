@@ -138,4 +138,33 @@ final class core_renderer_test extends \advanced_testcase {
         $this->assertStringNotContainsString('sf-courseband-photo', $html);
         $this->assertStringNotContainsString('class="sf-courseband-image"', $html);
     }
+
+    /**
+     * The menu of the drawer of small screens is that of the side menu, and nothing while the menu is on top.
+     */
+    public function test_drawer_menu(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        set_config('enablemycourses', 1);
+        $course = $this->getDataGenerator()->create_course(['fullname' => 'Course one']);
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        $drawer = function (): string {
+            global $PAGE;
+            $PAGE = new \moodle_page();
+            return $this->get_renderer()->sf_drawer_menu();
+        };
+
+        $html = $drawer();
+        $this->assertStringContainsString('class="sf-drawer-menu"', $html);
+        $this->assertStringContainsString('fa-gauge', $html);
+        $this->assertStringContainsString('Course one', $html);
+        $this->assertStringContainsString('id="sf-drawer-courses-title"', $html);
+        $this->assertStringNotContainsString('sf-rail-toggle', $html);
+
+        set_config('railcourses', 0, 'theme_sisface');
+        $this->assertStringNotContainsString('Course one', $drawer());
+
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->assertSame('', $drawer());
+    }
 }

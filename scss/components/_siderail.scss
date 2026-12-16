@@ -228,64 +228,6 @@ body.sf-side-menu .drawer.drawer-primary {
             font-size: 15px;
         }
 
-        .sf-rail-list,
-        .sf-rail-children {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-
-        .sf-rail-link,
-        .sf-rail-child {
-            display: flex;
-            align-items: center;
-            width: calc(100% - #{2 * $sf-rail-inset});
-            min-height: 44px;
-            margin: 2px $sf-rail-inset;
-            padding: 0;
-            border: 0;
-            border-radius: $sf-radius-button;
-            background: transparent;
-            color: var(--sf-panel-text);
-            text-align: start;
-            text-decoration: none;
-        }
-
-        a.sf-rail-link,
-        a.sf-rail-child,
-        summary.sf-rail-link,
-        button.sf-rail-link {
-            cursor: pointer;
-
-            &:hover,
-            &:focus {
-                color: var(--sf-panel-text);
-                text-decoration: none;
-                background-color: var(--sf-panel-hover);
-            }
-
-            &:focus-visible {
-                outline: 3px solid var(--sf-panel-text);
-                outline-offset: -3px;
-                box-shadow: none;
-            }
-        }
-
-        // The bar is the cue that does not depend on colour, also in the narrow rail, where the name is hidden.
-        .sf-rail-link.active,
-        .sf-rail-child.active {
-            background-color: var(--sf-panel-activebg);
-            color: var(--sf-panel-activetext);
-            box-shadow: inset 4px 0 0 var(--sf-panel-activetext);
-            font-weight: 600;
-
-            &:hover,
-            &:focus {
-                background-color: var(--sf-panel-activebg);
-                color: var(--sf-panel-activetext);
-            }
-        }
-
         .sf-rail-header {
             display: flex;
             align-items: center;
@@ -375,34 +317,6 @@ body.sf-side-menu .drawer.drawer-primary {
             font-weight: 700;
         }
 
-        summary.sf-rail-link {
-            list-style: none;
-
-            &::-webkit-details-marker {
-                display: none;
-            }
-
-            .sf-rail-text {
-                flex: 1 1 0;
-                min-width: 0;
-            }
-
-            &::after {
-                content: "";
-                flex-shrink: 0;
-                width: 0.5rem;
-                height: 0.5rem;
-                margin: 0 1rem 0 auto;
-                border: solid currentcolor;
-                border-width: 0 2px 2px 0;
-                transform: rotate(45deg);
-            }
-        }
-
-        details[open] > summary.sf-rail-link::after {
-            transform: rotate(225deg);
-        }
-
         // One icon and one name for each state of the toggle.
         .sf-rail-toggle[data-expanded="true"] .sf-rail-when-collapsed,
         .sf-rail-toggle[data-expanded="false"] .sf-rail-when-expanded {
@@ -412,81 +326,6 @@ body.sf-side-menu .drawer.drawer-primary {
         // The arrows point the other way on right-to-left pages.
         .dir-rtl & .sf-rail-toggle .sf-rail-icon {
             transform: scaleX(-1);
-        }
-
-        .sf-rail-icon {
-            flex: 0 0 $sf-rail-icon-box;
-            text-align: center;
-            font-size: 1.125rem;
-        }
-
-        // Names and groups keep the width of the open rail, so that nothing wraps again while it opens: the rail
-        // clips them until it is wide enough.
-        .sf-rail-text {
-            flex: 0 0 $sf-rail-width - $sf-rail-narrow;
-            padding-right: 0.75rem;
-            overflow-wrap: anywhere;
-        }
-
-        .sf-rail-children {
-            width: $sf-rail-width - 2px;
-        }
-
-        .sf-rail-child {
-            padding: 0.25rem 0.75rem 0.25rem $sf-rail-icon-box;
-        }
-
-        .sf-rail-courses {
-            margin-top: $sf-rail-inset;
-            border-top: 1px solid var(--sf-panel-border);
-        }
-
-        .sf-rail-heading {
-            width: $sf-rail-width - 2px;
-            margin: 0;
-            padding: 0.75rem 1rem 0.25rem;
-            color: inherit;
-            font-size: 0.8125rem;
-            font-weight: 600;
-        }
-
-        .sf-rail-course {
-            padding: 0.25rem 0;
-            line-height: 1.3;
-        }
-
-        .sf-rail-tile {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            font-size: 0.875rem;
-            font-weight: 700;
-        }
-
-        .sf-rail-name {
-            display: -webkit-box;
-            overflow: hidden;
-            -webkit-box-orient: vertical;
-            -webkit-line-clamp: 2;
-        }
-
-        .sf-rail-progress {
-            display: block;
-            height: 4px;
-            margin-top: 0.3rem;
-            overflow: hidden;
-            border-radius: 2px;
-            // Strong enough to show where 100% is.
-            background-color: color-mix(in srgb, var(--sf-panel-text) 22%, transparent);
-
-            > span {
-                display: block;
-                height: 100%;
-                background-color: var(--sf-panel-progress);
-            }
         }
 
         // Narrow: the preference of the user, until opened over the page by one of its groups.
@@ -581,6 +420,186 @@ body.sf-side-menu .drawer.drawer-primary {
     }
 }
 
+// The entries and the course list, shared by the rail and by the drawer of small screens.
+@media screen {
+    .sf-rail-list,
+    .sf-rail-children {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .sf-rail-link,
+    .sf-rail-child {
+        display: flex;
+        align-items: center;
+        width: calc(100% - #{2 * $sf-rail-inset});
+        min-height: 44px;
+        margin: 2px $sf-rail-inset;
+        padding: 0;
+        border: 0;
+        border-radius: $sf-radius-button;
+        background: transparent;
+        color: var(--sf-panel-text);
+        text-align: start;
+        text-decoration: none;
+    }
+
+    a.sf-rail-link,
+    a.sf-rail-child,
+    summary.sf-rail-link,
+    button.sf-rail-link {
+        cursor: pointer;
+
+        &:hover,
+        &:focus {
+            color: var(--sf-panel-text);
+            text-decoration: none;
+            background-color: var(--sf-panel-hover);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--sf-panel-text);
+            outline-offset: -3px;
+            box-shadow: none;
+        }
+    }
+
+    // The bar is the cue that does not depend on colour, also in the narrow rail, where the name is hidden.
+    .sf-rail-link.active,
+    .sf-rail-child.active {
+        background-color: var(--sf-panel-activebg);
+        color: var(--sf-panel-activetext);
+        box-shadow: inset 4px 0 0 var(--sf-panel-activetext);
+        font-weight: 600;
+
+        &:hover,
+        &:focus {
+            background-color: var(--sf-panel-activebg);
+            color: var(--sf-panel-activetext);
+        }
+    }
+
+    summary.sf-rail-link {
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        .sf-rail-text {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        &::after {
+            content: "";
+            flex-shrink: 0;
+            width: 0.5rem;
+            height: 0.5rem;
+            margin: 0 1rem 0 auto;
+            border: solid currentcolor;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+    }
+
+    details[open] > summary.sf-rail-link::after {
+        transform: rotate(225deg);
+    }
+
+    .sf-rail-icon {
+        flex: 0 0 $sf-rail-icon-box;
+        text-align: center;
+        font-size: 1.125rem;
+    }
+
+    // Names and groups keep the width of the open rail, so that nothing wraps again while it opens: the rail
+    // clips them until it is wide enough.
+    .sf-rail-text {
+        flex: 0 0 $sf-rail-width - $sf-rail-narrow;
+        padding-right: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .sf-rail-children {
+        width: $sf-rail-width - 2px;
+    }
+
+    .sf-rail-child {
+        padding: 0.25rem 0.75rem 0.25rem $sf-rail-icon-box;
+    }
+
+    .sf-rail-courses {
+        margin-top: $sf-rail-inset;
+        border-top: 1px solid var(--sf-panel-border);
+    }
+
+    .sf-rail-heading {
+        width: $sf-rail-width - 2px;
+        margin: 0;
+        padding: 0.75rem 1rem 0.25rem;
+        color: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+    }
+
+    .sf-rail-course {
+        padding: 0.25rem 0;
+        line-height: 1.3;
+    }
+
+    .sf-rail-tile {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .sf-rail-name {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    .sf-rail-progress {
+        display: block;
+        height: 4px;
+        margin-top: 0.3rem;
+        overflow: hidden;
+        border-radius: 2px;
+        // Strong enough to show where 100% is.
+        background-color: color-mix(in srgb, var(--sf-panel-text) 22%, transparent);
+
+        > span {
+            display: block;
+            height: 100%;
+            background-color: var(--sf-panel-progress);
+        }
+    }
+
+    // The drawer is as wide as Boost makes it: the names take the room there is.
+    .sf-drawer-menu {
+        padding-bottom: $sf-rail-inset;
+        font-size: 15px;
+
+        .sf-rail-text {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .sf-rail-children,
+        .sf-rail-heading {
+            width: auto;
+        }
+    }
+}
+
 // Below the lg breakpoint the native drawer takes the place of the rail: same colours, same marks. Without the body
 // class (menu on top, guest, visitor) the drawer stays native. Utilities of core such as bg-light are !important.
 @media screen {
@@ -616,46 +635,13 @@ body.sf-side-menu .drawer.drawer-primary {
                 }
             }
 
-            .drawercontent .list-group {
-                --bs-list-group-bg: transparent;
-                --bs-list-group-color: var(--sf-panel-text);
-                --bs-list-group-action-color: var(--sf-panel-text);
-                --bs-list-group-action-hover-color: var(--sf-panel-text);
-                --bs-list-group-action-hover-bg: var(--sf-panel-hover);
-                --bs-list-group-action-active-color: var(--sf-panel-activetext);
-                --bs-list-group-action-active-bg: var(--sf-panel-activebg);
-                --bs-list-group-active-color: var(--sf-panel-activetext);
-                --bs-list-group-active-bg: var(--sf-panel-activebg);
-                --bs-list-group-active-border-color: var(--sf-panel-border);
-                --bs-list-group-border-color: var(--sf-panel-border);
+            .drawercontent {
+                padding-inline: 0;
+            }
 
-                .list-group-item {
-                    min-height: 44px;
-                }
-
-                // The box of a submenu is an item too; its entries are not highlighted one by one by core.
-                div.list-group-item {
-                    min-height: 0;
-                }
-
-                .list-group-item.bg-light {
-                    background-color: transparent !important;
-
-                    &:hover,
-                    &:focus {
-                        background-color: var(--sf-panel-hover) !important;
-                    }
-                }
-
-                // A bar and weight, not only the tint.
-                a.list-group-item.active {
-                    box-shadow: inset 4px 0 0 var(--sf-panel-activetext);
-                    font-weight: 700;
-                }
-
-                .icon {
-                    color: inherit;
-                }
+            summary:focus-visible {
+                outline: 3px solid var(--sf-panel-text);
+                outline-offset: -3px;
             }
         }
     }
