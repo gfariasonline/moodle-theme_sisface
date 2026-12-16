@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * General settings tab of theme_sisface: colours, top bar logo and extra SCSS.
+ * General settings tab of theme_sisface: colours, top bar logo, favicon and extra SCSS.
  *
  * Included by settings.php, which provides $settings.
  *
@@ -54,6 +54,17 @@ $setting = new admin_setting_configstoredfile(
     'navbarlogo',
     0,
     ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.webp']]
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$setting = new admin_setting_configstoredfile(
+    'theme_sisface/favicon',
+    get_string('themefavicon', 'theme_sisface'),
+    get_string('themefavicon_desc', 'theme_sisface'),
+    'favicon',
+    0,
+    ['maxfiles' => 1, 'accepted_types' => ['.ico', '.png']]
 );
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);

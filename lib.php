@@ -138,7 +138,7 @@ function theme_sisface_process_css_tree(\Sabberworm\CSS\CSSList\CSSBlockList $li
  * @return string[]
  */
 function theme_sisface_file_areas(): array {
-    $areas = ['navbarlogo', 'footerlogo', 'loginlogo', 'loginbg_centre', 'loginbg_left', 'loginbg_split', 'splitimage'];
+    $areas = ['navbarlogo', 'favicon', 'footerlogo', 'loginlogo', 'loginbg_centre', 'loginbg_left', 'loginbg_split', 'splitimage'];
     for ($number = 1; $number <= frontpage_sections::SLIDES; $number++) {
         array_push($areas, 'slide' . $number . 'image', 'slide' . $number . 'bgimage');
     }

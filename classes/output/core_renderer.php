@@ -66,6 +66,27 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
+     * The favicon sent in the theme settings, else the one of the site, else the one of the theme.
+     *
+     * @return \moodle_url|\core\url
+     */
+    public function favicon() {
+        $file = get_config('theme_sisface', 'favicon');
+        if (empty($file)) {
+            return parent::favicon();
+        }
+        // The revision in the address makes browsers ask again when the file changes.
+        return \moodle_url::make_pluginfile_url(
+            \context_system::instance()->id,
+            'theme_sisface',
+            'favicon',
+            theme_get_revision(),
+            '/',
+            ltrim($file, '/')
+        );
+    }
+
+    /**
      * Returns the site logo, except on the login layout.
      *
      * The native login, sign up and OAuth2 templates print this logo on their own, while the recovery and two-step

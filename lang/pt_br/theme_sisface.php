@@ -283,4 +283,6 @@ $string['splitsection'] = 'Texto com imagem';
 $string['splitside'] = 'Lado da imagem';
 $string['splitside_desc'] = 'A imagem pode ficar à direita ou à esquerda do texto. Em telas estreitas, ela fica abaixo do texto.';
 $string['studentsettings'] = 'Área do aluno';
+$string['themefavicon'] = 'Favicon';
+$string['themefavicon_desc'] = 'Ícone da aba do navegador, .ico ou .png, de preferência quadrado. Vale no lugar do favicon do site (Aparência, Logotipos); deixe vazio para usar aquele.';
 $string['viewcourse'] = 'Saiba mais';

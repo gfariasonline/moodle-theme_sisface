@@ -489,6 +489,12 @@ final class frontpage_sections_test extends \advanced_testcase {
 
         set_config('favicon', '/mine.png', 'core_admin');
         $this->assertStringContainsString('/core_admin/favicon/', (string) $renderer->favicon());
+
+        // The one sent in the theme settings wins over both, and is a file the theme serves.
+        set_config('favicon', '/theme.ico', 'theme_sisface');
+        $url = (string) $renderer->favicon();
+        $this->assertMatchesRegularExpression('~/theme_sisface/favicon/\d+/theme\.ico$~', $url);
+        $this->assertContains('favicon', theme_sisface_file_areas());
     }
 
     /**

@@ -283,4 +283,6 @@ $string['splitsection'] = 'Text with image';
 $string['splitside'] = 'Side of the image';
 $string['splitside_desc'] = 'The image can sit on the right or on the left of the text. On narrow screens it goes below the text.';
 $string['studentsettings'] = 'Student area';
+$string['themefavicon'] = 'Favicon';
+$string['themefavicon_desc'] = 'Icon of the browser tab, .ico or .png, preferably square. It replaces the favicon of the site (Appearance, Logos); leave empty to use that one.';
 $string['viewcourse'] = 'View course';
