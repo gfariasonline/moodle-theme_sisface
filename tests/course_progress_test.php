@@ -16,6 +16,11 @@
 
 namespace theme_sisface;
 
+defined('MOODLE_INTERNAL') || die();
+
+global $CFG;
+require_once($CFG->libdir . '/completionlib.php');
+
 use theme_sisface\local\course_progress;
 
 /**
