@@ -281,3 +281,45 @@
         color: var(--bs-body-bg);
     }
 }
+
+// The "All courses" button under the cards: Boost draws it as a grey secondary button. Only here on the front page, it
+// takes the look of "View course" (an outline that fills on hover) at the normal button size. The colours are the
+// Bootstrap button variables, so hover, focus and active states follow.
+.pagelayout-frontpage {
+    #frontpage-available-course-list,
+    #frontpage-course-list {
+        .paging-morelink .btn.btn-secondary {
+            --bs-btn-color: #{$sf-link-on-light};
+            --bs-btn-bg: transparent;
+            --bs-btn-border-width: 2px;
+            --bs-btn-border-color: #{$sf-link-on-light};
+            --bs-btn-border-radius: #{$sf-radius-button};
+            --bs-btn-hover-color: #fff;
+            --bs-btn-hover-bg: #{$sf-link-on-light};
+            --bs-btn-hover-border-color: #{$sf-link-on-light};
+            --bs-btn-active-color: #fff;
+            --bs-btn-active-bg: #{$sf-link-on-light};
+            --bs-btn-active-border-color: #{$sf-link-on-light};
+            --bs-btn-focus-shadow-rgb: 8, 38, 93;
+            font-weight: 600;
+            text-decoration: none;
+        }
+    }
+}
+
+[data-bs-theme="dark"] .pagelayout-frontpage {
+    #frontpage-available-course-list,
+    #frontpage-course-list {
+        .paging-morelink .btn.btn-secondary {
+            --bs-btn-color: var(--bs-link-color);
+            --bs-btn-border-color: var(--bs-link-color);
+            --bs-btn-hover-color: var(--bs-body-bg);
+            --bs-btn-hover-bg: var(--bs-link-color);
+            --bs-btn-hover-border-color: var(--bs-link-color);
+            --bs-btn-active-color: var(--bs-body-bg);
+            --bs-btn-active-bg: var(--bs-link-color);
+            --bs-btn-active-border-color: var(--bs-link-color);
+            --bs-btn-focus-shadow-rgb: 255, 255, 255;
+        }
+    }
+}

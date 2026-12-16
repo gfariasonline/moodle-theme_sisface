@@ -353,6 +353,111 @@
     }
 }
 
+// FAQ: the last section. Native details elements as white cards in a column of at most 800px. The section keeps to the
+// light scheme like the others, so every colour is explicit. The summary draws its focus ring in the open, outside the
+// card, and a chevron marks the state; wide content in an answer scrolls inside the answer, never the page.
+.sf-section-faq {
+    background-color: $sf-section;
+
+    .sf-section-head {
+        margin-bottom: 2rem;
+    }
+}
+
+.sf-faq-list {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.sf-faq-item {
+    border: 1px solid rgba(8, 38, 93, 0.07);
+    border-radius: $sf-radius-card;
+    background-color: #fff;
+    box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+}
+
+.sf-faq-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.75rem;
+    padding: 0.875rem 1.25rem;
+    border-radius: $sf-radius-card;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &:hover {
+        background-color: rgba(13, 110, 253, 0.04);
+    }
+
+    &:focus-visible {
+        outline: 3px solid $sf-heading;
+        outline-offset: 3px;
+    }
+}
+
+.sf-faq-question {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: $sf-heading;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.sf-faq-icon {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.25rem;
+    border-right: 2px solid $sf-link-on-light;
+    border-bottom: 2px solid $sf-link-on-light;
+    transform: rotate(45deg);
+    transition: transform 0.2s ease;
+
+    .sf-faq-item[open] > .sf-faq-summary > & {
+        transform: rotate(-135deg);
+    }
+}
+
+.sf-faq-answer {
+    padding: 0 1.25rem 1.25rem;
+    color: $sf-muted;
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+    // Tables and long lines scroll inside the answer; images and frames shrink to it.
+    overflow-x: auto;
+
+    img,
+    video,
+    iframe,
+    svg {
+        max-width: 100%;
+        height: auto;
+    }
+
+    iframe {
+        aspect-ratio: 16 / 9;
+    }
+
+    a {
+        text-decoration: underline;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .btn.sf-btn {
         transition: none;
@@ -360,5 +465,9 @@
         &:hover {
             transform: none;
         }
+    }
+
+    .sf-faq-icon {
+        transition: none;
     }
 }

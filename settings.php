@@ -33,6 +33,7 @@ $tabs = [
     'login' => 'loginsettings',
     'slider' => 'slidersettings',
     'frontpage' => 'frontpagesettings',
+    'faq' => 'faqsettings',
     'footer' => 'footersettings',
 ];
 

@@ -18,7 +18,7 @@ namespace theme_sisface\local;
 
 /**
  * Data of the front page sections that sit around the native content: banner, introduction, resources, text with image
- * and call to action. The FAQ is added by a later task and stays null until then.
+ * call to action and FAQ.
  *
  * Every text goes through the Moodle filters. Short texts are escaped, long texts are cleaned HTML, so the templates
  * print the exported strings with triple braces and never escape twice. Every key is exported on every section and
@@ -42,6 +42,12 @@ class frontpage_sections {
     /** @var int Slides the banner can have. */
     public const SLIDES = 5;
 
+    /** @var int Questions the FAQ can have. */
+    public const FAQ_ITEMS = 10;
+
+    /** @var int Questions shown when no number was ever saved; the same as the default of the setting. */
+    private const DEFAULT_FAQ_ITEMS = 3;
+
     /** @var int Seconds between slides when nothing valid is saved. */
     private const DEFAULT_INTERVAL = 8;
 
@@ -49,7 +55,7 @@ class frontpage_sections {
     private const INTERVAL_RANGE = [5, 30];
 
     /** @var string[] Sections that are switched on until an administrator saves the setting. */
-    private const ENABLED_BY_DEFAULT = ['intro', 'resources', 'cta'];
+    private const ENABLED_BY_DEFAULT = ['intro', 'resources', 'cta', 'faq'];
 
     /** @var \theme_config Theme configuration, for the settings and the uploaded files. */
     private \theme_config $theme;
@@ -88,13 +94,12 @@ class frontpage_sections {
     public function export(): array {
         $visible = $this->is_visible();
         return [
-            // The FAQ comes with its own task.
             'hero' => $visible ? $this->hero() : null,
             'intro' => $visible ? $this->intro() : null,
             'resources' => $visible ? $this->resources() : null,
             'split' => $visible ? $this->split() : null,
             'cta' => $visible ? $this->cta() : null,
-            'faq' => null,
+            'faq' => $visible ? $this->faq() : null,
         ];
     }
 
@@ -258,6 +263,43 @@ class frontpage_sections {
             'button' => null,
         ];
         return $this->section('cta', $extra, []);
+    }
+
+    /**
+     * Returns the FAQ: a title and the questions that have both a text and an answer.
+     *
+     * The number of questions comes from the setting and the ones above it are never read. The question is escaped
+     * text; the answer is cleaned HTML, and an answer holding only empty markup counts as no answer.
+     *
+     * @return array|null Null when the section is off, the number is 0 or no question is complete.
+     */
+    public function faq(): ?array {
+        if (!$this->enabled('faq')) {
+            return null;
+        }
+        $count = $this->setting('faqcount');
+        $count = is_numeric($count) ? (int) $count : self::DEFAULT_FAQ_ITEMS;
+        $count = max(0, min(self::FAQ_ITEMS, $count));
+
+        $items = [];
+        for ($number = 1; $number <= $count; $number++) {
+            $question = $this->short($this->setting('faqquestion' . $number));
+            $answer = $this->long($this->setting('faqanswer' . $number));
+            if ($question === '' || $answer === '') {
+                continue;
+            }
+            $items[] = ['question' => $question, 'answer' => $answer];
+        }
+        if (!$items) {
+            return null;
+        }
+        $title = $this->short($this->setting('faqtitle'));
+        return [
+            'id' => 'sf-faq',
+            'title' => $title,
+            'hastitle' => $title !== '',
+            'items' => $items,
+        ];
     }
 
     /**

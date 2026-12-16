@@ -288,4 +288,67 @@ class behat_theme_sisface extends behat_base {
             throw new ExpectationException('Unexpected page: ' . $url, $this->getSession());
         }
     }
+
+    /**
+     * Checks whether a question of the FAQ is open: the native open state of its details element.
+     *
+     * @Then /^FAQ question (?P<number>\d+) should be (?P<state>open|closed)$/
+     * @param int $number Position of the question, from 1.
+     * @param string $state Open or closed.
+     */
+    public function faq_question_should_be(int $number, string $state): void {
+        $open = $this->evaluate_script(
+            "return (function() { var d = document.querySelectorAll('#sf-faq details.sf-faq-item')[" . ($number - 1) . "];"
+            . " return d ? d.open : null; })();"
+        );
+        if ($open === null) {
+            throw new ExpectationException("There is no FAQ question $number", $this->getSession());
+        }
+        if ((bool) $open !== ($state === 'open')) {
+            throw new ExpectationException("FAQ question $number is not $state", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that a question of the FAQ shows its answer: the answer is rendered and has a size when open.
+     *
+     * @Then /^FAQ question (?P<number>\d+) should show the answer "(?P<text_string>[^"]*)"$/
+     * @param int $number Position of the question, from 1.
+     * @param string $text Text of the answer.
+     */
+    public function faq_question_should_show_the_answer(int $number, string $text): void {
+        $json = $this->evaluate_script(
+            "return (function() { var a = document.querySelectorAll('#sf-faq details.sf-faq-item')[" . ($number - 1) . "];"
+            . " a = a ? a.querySelector('.sf-faq-answer') : null;"
+            . " return JSON.stringify(a ? {text: a.textContent, height: a.getBoundingClientRect().height} : null); })();"
+        );
+        $answer = json_decode((string) $json, true);
+        if (!$answer || strpos($answer['text'], $text) === false || $answer['height'] <= 0) {
+            throw new ExpectationException("FAQ question $number does not show \"$text\"", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that every question of the FAQ is a target of at least 44 pixels high and wide, and that the whole
+     * section stays inside the window.
+     *
+     * @Then /^the FAQ questions are at least 44 pixels high and stay inside the window$/
+     */
+    public function the_faq_questions_are_big_enough(): void {
+        $json = $this->evaluate_script(
+            "return JSON.stringify(Array.from(document.querySelectorAll('#sf-faq summary')).map(function(s) {"
+            . " var r = s.getBoundingClientRect(); var d = s.closest('details').getBoundingClientRect();"
+            . " return {h: r.height, w: r.width, right: d.right, left: d.left, view: document.documentElement.clientWidth};"
+            . "}));"
+        );
+        $summaries = json_decode((string) $json, true);
+        if (!$summaries) {
+            throw new ExpectationException('There are no FAQ questions', $this->getSession());
+        }
+        foreach ($summaries as $summary) {
+            if ($summary['h'] < 44 || $summary['w'] < 44 || $summary['left'] < 0 || $summary['right'] > $summary['view']) {
+                throw new ExpectationException('A FAQ question is too small or sticks out: ' . $json, $this->getSession());
+            }
+        }
+    }
 }

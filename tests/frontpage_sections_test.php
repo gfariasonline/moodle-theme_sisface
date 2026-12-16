@@ -109,7 +109,8 @@ final class frontpage_sections_test extends \advanced_testcase {
         $export = $sections->export();
         $this->assertSame(['hero', 'intro', 'resources', 'split', 'cta', 'faq'], array_keys($export));
         $this->assertNotNull($export['hero']);
-        $this->assertNull($export['faq']);
+        $this->assertNotNull($export['faq']);
+        $this->assertCount(3, $export['faq']['items']);
         $this->assertNull($export['split']);
         $this->assertNull($sections->split());
 
@@ -929,9 +930,19 @@ final class frontpage_sections_test extends \advanced_testcase {
      * @return string[]
      */
     private function slider_setting_names(): array {
+        return $this->tab_setting_names('slider');
+    }
+
+    /**
+     * Names of the settings a tab of the theme offers.
+     *
+     * @param string $tab Tab file name in settings/, without the extension.
+     * @return string[]
+     */
+    private function tab_setting_names(string $tab): array {
         $settings = new \theme_boost_admin_settingspage_tabs('x', 'x');
-        (function () use ($settings) {
-            require(__DIR__ . '/../settings/slider.php');
+        (function () use ($settings, $tab) {
+            require(__DIR__ . '/../settings/' . $tab . '.php');
         })();
         $names = [];
         foreach ($settings->get_tabs() as $tab) {
@@ -940,5 +951,211 @@ final class frontpage_sections_test extends \advanced_testcase {
             }
         }
         return $names;
+    }
+
+    /**
+     * Saves a number of questions and answers.
+     *
+     * @param array[] $pairs Question and answer, numbered from 1.
+     * @param int|null $count Saved count; the number of pairs when null.
+     */
+    private function faq(array $pairs, ?int $count = null): void {
+        $values = ['faqcount' => $count ?? count($pairs)];
+        foreach (array_values($pairs) as $index => [$question, $answer]) {
+            $values['faqquestion' . ($index + 1)] = $question;
+            $values['faqanswer' . ($index + 1)] = $answer;
+        }
+        $this->configure($values);
+    }
+
+    /**
+     * The three default questions come with answers, and the section has the keys the template reads.
+     */
+    public function test_faq_defaults(): void {
+        $this->resetAfterTest();
+        $faq = $this->sections()->faq();
+        $this->assertNotNull($faq);
+        $this->assertSame('sf-faq', $faq['id']);
+        $this->assertTrue($faq['hastitle']);
+        $this->assertCount(3, $faq['items']);
+        foreach ($faq['items'] as $item) {
+            $this->assertSame(['question', 'answer'], array_keys($item));
+            $this->assertNotSame('', $item['question']);
+            $this->assertNotSame('', trim(strip_tags($item['answer'])));
+        }
+        $this->assertSame($faq, $this->sections()->export()['faq']);
+    }
+
+    /**
+     * A question without an answer, or an answer without a question, is skipped; none valid gives null.
+     */
+    public function test_faq_skips_incomplete_items(): void {
+        $this->resetAfterTest();
+        $this->faq([
+            ['No answer', ''],
+            ['', '<p>No question</p>'],
+            ['Blank answer', '<p>&nbsp;</p>'],
+            ['Good one', '<p>Fine</p>'],
+        ]);
+        $faq = $this->sections()->faq();
+        $this->assertCount(1, $faq['items']);
+        $this->assertSame('Good one', $faq['items'][0]['question']);
+
+        $this->faq([['No answer', ''], ['', '<p>No question</p>']]);
+        $this->assertNull($this->sections()->faq());
+        $this->assertNull($this->sections()->export()['faq']);
+    }
+
+    /**
+     * An answer with only empty markup is empty; one with only a picture or a video is not.
+     *
+     * @dataProvider faq_answer_provider
+     * @param string $answer What the editor stored.
+     * @param bool $kept Whether the question stays.
+     */
+    public function test_faq_answer_content(string $answer, bool $kept): void {
+        $this->resetAfterTest();
+        $this->faq([['Question', $answer]]);
+        $this->assertSame($kept, $this->sections()->faq() !== null);
+    }
+
+    /**
+     * Answers to try.
+     *
+     * @return array[]
+     */
+    public static function faq_answer_provider(): array {
+        return [
+            'empty paragraph' => ['<p></p>', false],
+            'nbsp' => ['<p>&nbsp;</p>', false],
+            'break' => ['<p><br></p>', false],
+            'nested' => ['<div><p>&nbsp; <br /></p></div>', false],
+            'spaces' => [" \n ", false],
+            'image only' => ['<p><img src="https://example.com/a.png" alt="A picture"></p>', true],
+            'video only' => ['<video src="https://example.com/a.mp4" controls></video>', true],
+            'text' => ['<p>Text</p>', true],
+        ];
+    }
+
+    /**
+     * Zero questions or a switched off section gives null, and questions above the saved count are never read.
+     */
+    public function test_faq_count_and_switch(): void {
+        $this->resetAfterTest();
+        $this->faq([['One', '<p>1</p>'], ['Two', '<p>2</p>'], ['Three', '<p>3</p>']], 2);
+        $items = $this->sections()->faq()['items'];
+        $this->assertSame(['One', 'Two'], array_column($items, 'question'));
+
+        $this->faq([['One', '<p>1</p>']], 0);
+        $this->assertNull($this->sections()->faq());
+
+        $this->faq([['One', '<p>1</p>']], 1);
+        $this->configure(['faqenabled' => 0]);
+        $this->assertNull($this->sections()->faq());
+
+        $this->configure(['faqenabled' => 1, 'faqcount' => 99]);
+        $pairs = [];
+        for ($number = 1; $number <= 12; $number++) {
+            $pairs[] = ['Q' . $number, '<p>A' . $number . '</p>'];
+        }
+        $this->faq($pairs, 99);
+        $this->assertCount(frontpage_sections::FAQ_ITEMS, $this->sections()->faq()['items']);
+    }
+
+    /**
+     * The audience setting hides the FAQ like the other sections.
+     */
+    public function test_faq_follows_the_audience(): void {
+        $this->resetAfterTest();
+        $this->configure(['sectionsaudience' => 'guests']);
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertNull($this->sections()->export()['faq']);
+        $this->setUser(0);
+        $this->assertNotNull($this->sections()->export()['faq']);
+    }
+
+    /**
+     * The question is escaped text, the answer is cleaned HTML, and the multi-language filter runs on both.
+     */
+    public function test_faq_escaping_cleaning_and_filter(): void {
+        $this->resetAfterTest();
+        filter_set_global_state('multilang', TEXTFILTER_ON);
+        filter_set_applies_to_strings('multilang', 1);
+        $this->faq([
+            ['<script>alert(1)</script><b>Bold?</b>', '<p>Safe</p><script>alert(2)</script><img src=x onerror=alert(3)>'],
+            [
+                '<span lang="en" class="multilang">English question</span><span lang="pt_br" class="multilang">Pergunta</span>',
+                '<p><span lang="en" class="multilang">English answer</span>'
+                    . '<span lang="pt_br" class="multilang">Resposta</span></p>',
+            ],
+        ]);
+        $this->configure(['faqtitle' => '<script>alert(4)</script>']);
+        $faq = $this->sections()->faq();
+        $html = $this->render('section_faq', $faq);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringNotContainsString('<b>', $html);
+        $this->assertStringContainsString('Safe', $html);
+        $this->assertSame('English question', $faq['items'][1]['question']);
+        $this->assertStringContainsString('English answer', $faq['items'][1]['answer']);
+        $this->assertStringNotContainsString('Resposta', $html);
+        $this->assertStringNotContainsString('multilang', $html);
+    }
+
+    /**
+     * The template: native details and summary, a heading in each summary, no script and no id clash.
+     */
+    public function test_faq_template(): void {
+        $this->resetAfterTest();
+        $html = $this->render('section_faq', $this->sections()->faq());
+        $this->assertSame(1, substr_count($html, '<h2'));
+        $this->assertSame(3, substr_count($html, '<details'));
+        $this->assertSame(3, substr_count($html, '<summary'));
+        $this->assertSame(3, substr_count($html, '<h3'));
+        $this->assertSame(0, substr_count($html, ' open'));
+        $this->assertStringNotContainsString('<h1', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringContainsString('id="sf-faq"', $html);
+        $this->assertStringContainsString('data-bs-theme="light"', $html);
+    }
+
+    /**
+     * The FAQ tab offers fields for the saved number of questions only.
+     */
+    public function test_faq_settings_follow_the_count(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        require_once($CFG->libdir . '/adminlib.php');
+        foreach ([0 => 0, 3 => 3, 10 => 10] as $count => $questions) {
+            set_config('faqcount', $count, 'theme_sisface');
+            $names = $this->tab_setting_names('faq');
+            foreach (['faqenabled', 'faqtitle', 'faqcount'] as $name) {
+                $this->assertContains('theme_sisface/' . $name, $names);
+            }
+            for ($number = 1; $number <= 10; $number++) {
+                $this->assertSame($number <= $questions, in_array("theme_sisface/faqquestion{$number}", $names), "$count/$number");
+                $this->assertSame($number <= $questions, in_array("theme_sisface/faqanswer{$number}", $names), "$count/$number");
+            }
+        }
+    }
+
+    /**
+     * The FAQ tab is registered between the front page and the footer.
+     */
+    public function test_faq_tab_is_registered(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        require_once($CFG->libdir . '/adminlib.php');
+        $ADMIN = admin_get_root(true, true);
+        $page = $ADMIN->locate('themesettingsisface');
+        $this->assertNotNull($page);
+        $labels = array_map(static fn($tab) => $tab->visiblename, $page->get_tabs());
+        $this->assertSame(
+            array_map(fn($id) => get_string($id, 'theme_sisface'), [
+                'generalsettings', 'loginsettings', 'slidersettings', 'frontpagesettings', 'faqsettings', 'footersettings',
+            ]),
+            array_values($labels)
+        );
     }
 }
