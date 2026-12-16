@@ -359,6 +359,10 @@
 .sf-section-faq {
     background-color: $sf-section;
 
+    .sf-section-title {
+        color: $sf-heading-on-section;
+    }
+
     .sf-section-head {
         margin-bottom: 2rem;
     }
@@ -398,7 +402,7 @@
     }
 
     &:focus-visible {
-        outline: 3px solid $sf-heading;
+        outline: 3px solid $sf-heading-on-section;
         outline-offset: 3px;
     }
 }

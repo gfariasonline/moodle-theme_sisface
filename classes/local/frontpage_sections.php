@@ -17,7 +17,7 @@
 namespace theme_sisface\local;
 
 /**
- * Data of the front page sections that sit around the native content: banner, introduction, resources, text with image
+ * Data of the front page sections that sit around the native content: banner, introduction, resources, text with image,
  * call to action and FAQ.
  *
  * Every text goes through the Moodle filters. Short texts are escaped, long texts are cleaned HTML, so the templates
