@@ -16,11 +16,12 @@
 
 namespace theme_sisface\output;
 
+use theme_sisface\local\dashboard_band;
 use theme_sisface\local\footer_columns;
 use theme_sisface\local\side_rail;
 
 /**
- * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo, side rail and site footer.
+ * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo, side rail, dashboard band and site footer.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -91,6 +92,23 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return '';
         }
         return $this->render_from_template('theme_sisface/sitefooter', ['bottombartext' => $text]);
+    }
+
+    /**
+     * Returns the header of the page, followed on the dashboard by the band with the greeting and the last course.
+     *
+     * The data is read first: it may take the welcome message of the session, which the native header then leaves out.
+     *
+     * @return string HTML.
+     */
+    public function full_header() {
+        global $USER;
+
+        if (!dashboard_band::is_enabled($this->page)) {
+            return parent::full_header();
+        }
+        $band = dashboard_band::export((int) $USER->id);
+        return parent::full_header() . $this->render_from_template('theme_sisface/dashboard_band', $band);
     }
 
     /**

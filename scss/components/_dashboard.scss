@@ -1,0 +1,273 @@
+// Dashboard: the band under the header (templates/dashboard_band.mustache) and the native blocks, changed by style only.
+// The default dashboard editor shares the layout: the width and the columns apply there too.
+
+$sf-dashboard-width: 1200px;
+
+.sf-dashband {
+    margin-bottom: 1rem;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid rgba(8, 38, 93, 0.07);
+    border-radius: $sf-radius-card;
+    background-color: #fff;
+    box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+
+    // Line up with the blocks under it, which the content area insets.
+    @include media-breakpoint-up(md) {
+        margin-inline: 15px;
+    }
+}
+
+.sf-dashband-greeting {
+    margin: 0 0 0.75rem;
+    color: var(--bs-heading-color);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.sf-dashband-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+}
+
+.sf-dashband-course {
+    flex: 1 1 16rem;
+    min-width: 0;
+    margin: 0;
+}
+
+.sf-dashband-label {
+    margin: 0;
+    color: $sf-muted;
+    font-size: 0.875rem;
+}
+
+.sf-dashband-name {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.sf-dashband-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin-top: 0.5rem;
+
+    .progress {
+        flex: 1 1 10rem;
+        max-width: 24rem;
+        height: 0.625rem;
+        // An edge of its own: the empty track is pale on the white band.
+        border: 1px solid $sf-muted;
+    }
+
+    .progress-bar {
+        background-color: $sf-link-on-light;
+    }
+}
+
+.sf-dashband-percent {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.sf-dashband-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+}
+
+[data-bs-theme="dark"] {
+    .sf-dashband {
+        border-color: var(--bs-border-color);
+        background-color: var(--bs-secondary-bg);
+        box-shadow: none;
+    }
+
+    .sf-dashband-label {
+        color: var(--bs-secondary-color);
+    }
+
+    .sf-dashband-progress {
+        .progress {
+            border-color: var(--bs-secondary-color);
+        }
+
+        .progress-bar {
+            background-color: var(--bs-link-color);
+        }
+    }
+}
+
+// Course cards of the course overview block, in the look of the front page cards. No lift on hover and no clipping:
+// each card holds a menu that must be able to hang over its neighbours.
+.pagelayout-mydashboard .block_myoverview {
+    [data-region="courses-view"] {
+        container: sf-overview / inline-size;
+    }
+
+    .course-card {
+        border: 1px solid rgba(8, 38, 93, 0.07);
+        border-radius: $sf-radius-card;
+        box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+        transition: box-shadow 0.15s ease;
+
+        &:hover {
+            box-shadow: 0 12px 32px rgba(24, 52, 97, 0.12);
+        }
+
+        .card-img-top {
+            border-radius: $sf-radius-card $sf-radius-card 0 0;
+        }
+
+        .card-footer:last-child {
+            border-radius: 0 0 $sf-radius-card $sf-radius-card;
+        }
+    }
+}
+
+[data-bs-theme="dark"] .pagelayout-mydashboard .block_myoverview .course-card {
+    border-color: var(--bs-border-color);
+    box-shadow: none;
+}
+
+// The content area measures itself for the two columns (at the end of this file).
+.pagelayout-mydashboard #region-main {
+    container: sf-dashboard / inline-size;
+}
+
+// Width of the dashboard: the one of the structural proof of the side rail. My courses has its own layout and keeps
+// Boost's width.
+@media screen {
+    @include media-breakpoint-up(md) {
+        body.pagelayout-mydashboard.limitedwidth {
+            #page.drawers .main-inner,
+            #page.drawers .footer-popover,
+            .header-maxwidth,
+            .sticky-footer-content {
+                max-width: $sf-dashboard-width;
+            }
+        }
+    }
+
+    // The drawers and their buttons anchor to the wider column, with or without the rail (its room is then zero).
+    @include media-breakpoint-up(lg) {
+        body.pagelayout-mydashboard.limitedwidth {
+            @include sf-rail-anchors($sf-dashboard-width);
+        }
+    }
+}
+
+// Everything below answers to the width of a container, and must stay at the end of this file.
+// Right-to-left pages are compiled through a CSS parser of core that does not know @container: it drops what is inside
+// and eats the rule that follows. So each query holds one rule only, and a rule with no effect follows it, to be eaten.
+// Right-to-left pages then keep core's stacked blocks and card columns, and lose nothing else.
+@mixin sf-container($query) {
+    @container #{$query} {
+        @content;
+    }
+
+    .sf-rtl-guard {
+        top: auto;
+    }
+}
+
+// The number of cards in a row follows the width of the block, not of the window: the block may share the row with the
+// timeline.
+$sf-card: ".pagelayout-mydashboard .block_myoverview .card-grid > .col";
+
+@include sf-container("sf-overview (max-width: 459.98px)") {
+    #{$sf-card} {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+@include sf-container("sf-overview (min-width: 460px) and (max-width: 699.98px)") {
+    #{$sf-card} {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+}
+
+@include sf-container("sf-overview (min-width: 700px) and (max-width: 991.98px)") {
+    #{$sf-card} {
+        flex: 0 0 33.3333%;
+        max-width: 33.3333%;
+    }
+}
+
+@include sf-container("sf-overview (min-width: 992px)") {
+    #{$sf-card} {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
+}
+
+// Course overview and timeline side by side when the content area, not the window, is 900px wide, and only while the
+// two follow each other: the columns take the blocks in their own order, so nothing is moved against the reading order.
+// Never while editing.
+$sf-region: "body.pagelayout-mydashboard:not(.editing) #block-region-content";
+$sf-overviewfirst: "#{$sf-region}:has(> .block_myoverview + span + a + .block_timeline)";
+$sf-timelinefirst: "#{$sf-region}:has(> .block_timeline + span + a + .block_myoverview)";
+$sf-wide: "sf-dashboard (min-width: 900px)";
+
+@include sf-container($sf-wide) {
+    #{$sf-overviewfirst},
+    #{$sf-timelinefirst} {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        column-gap: 1rem;
+        align-items: start;
+    }
+}
+
+@include sf-container($sf-wide) {
+    #{$sf-timelinefirst} {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+}
+
+@include sf-container($sf-wide) {
+    #{$sf-overviewfirst} > *,
+    #{$sf-timelinefirst} > * {
+        grid-column: 1 / -1;
+    }
+}
+
+@include sf-container($sf-wide) {
+    #{$sf-overviewfirst} > .block_myoverview,
+    #{$sf-overviewfirst} > .block_timeline,
+    #{$sf-timelinefirst} > .block_myoverview,
+    #{$sf-timelinefirst} > .block_timeline {
+        grid-column: auto;
+        min-width: 0;
+    }
+}
+
+// The target of the first block's skip link would otherwise take a row between the two.
+@include sf-container($sf-wide) {
+    #{$sf-overviewfirst} > .block_myoverview:has(+ span + a + .block_timeline) + span,
+    #{$sf-timelinefirst} > .block_timeline:has(+ span + a + .block_myoverview) + span {
+        position: absolute;
+    }
+}
+
+// A focused skip link stays over the blocks instead of becoming a cell.
+@include sf-container($sf-wide) {
+    #{$sf-overviewfirst} > .visually-hidden-focusable:focus,
+    #{$sf-timelinefirst} > .visually-hidden-focusable:focus {
+        position: absolute;
+        z-index: 2;
+        background-color: var(--bs-body-bg);
+    }
+}

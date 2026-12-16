@@ -1,0 +1,73 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/dashboard_band
+
+    Band under the header of the dashboard: greeting and the course to continue.
+
+    @author    Thiago Serrao
+    @copyright 2026 GFARIAS
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * greeting - plain text
+    * course - null, or: name (HTML from format_string), url, progress (whole number), hasprogress
+    * mycoursesurl - null when the site has no courses page
+
+    Example context (json):
+    {
+        "greeting": "Hello, Ana!",
+        "course": {
+            "name": "Introduction to learning",
+            "url": "https://example.com/course/view.php?id=3",
+            "progress": 40,
+            "hasprogress": true
+        },
+        "mycoursesurl": "https://example.com/my/courses.php"
+    }
+}}
+<section class="sf-dashband d-print-none" aria-labelledby="sf-dashband-greeting">
+    <h2 class="sf-dashband-greeting" id="sf-dashband-greeting">{{greeting}}</h2>
+    <div class="sf-dashband-body">
+        {{#course}}
+            <div class="sf-dashband-course">
+                <p class="sf-dashband-label">{{#str}}dashboardcontinuelabel, theme_sisface{{/str}}</p>
+                <h3 class="sf-dashband-name" id="sf-dashband-name">{{{name}}}</h3>
+                {{#hasprogress}}
+                    <div class="sf-dashband-progress">
+                        <div class="progress" role="progressbar" aria-labelledby="sf-dashband-percent"
+                                aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" style="width: {{progress}}%"></div>
+                        </div>
+                        <span class="sf-dashband-percent" id="sf-dashband-percent">{{#str}}dashboardprogress, theme_sisface, {{progress}}{{/str}}</span>
+                    </div>
+                {{/hasprogress}}
+            </div>
+        {{/course}}
+        {{^course}}
+            <p class="sf-dashband-course">{{#str}}dashboardnocourse, theme_sisface{{/str}}</p>
+        {{/course}}
+        <div class="sf-dashband-actions">
+            {{#course}}
+                <a class="btn btn-primary" href="{{url}}" aria-describedby="sf-dashband-name">{{#str}}dashboardcontinue, theme_sisface{{/str}}</a>
+            {{/course}}
+            {{#mycoursesurl}}
+                <a class="sf-dashband-all" href="{{.}}">{{#str}}mycourses, moodle{{/str}}</a>
+            {{/mycoursesurl}}
+        </div>
+    </div>
+</section>

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Student area settings tab of theme_sisface: position and colour of the menu.
+ * Student area settings tab of theme_sisface: position and colour of the menu, and the dashboard band.
  *
  * Included by settings.php, which provides $settings.
  *
@@ -51,6 +51,15 @@ $setting = new admin_setting_colour(
     get_string('railcolor', 'theme_sisface'),
     get_string('railcolor_desc', 'theme_sisface', $default),
     $default
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$setting = new admin_setting_configcheckbox(
+    'theme_sisface/dashboardband',
+    get_string('dashboardband', 'theme_sisface'),
+    get_string('dashboardband_desc', 'theme_sisface'),
+    1
 );
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
