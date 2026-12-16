@@ -31,5 +31,7 @@ $definitions = [
         'mode' => cache_store::MODE_SESSION,
         'simplekeys' => true,
         'ttl' => 300,
+        // Enrolments and courses that changed: see db/events.php.
+        'invalidationevents' => ['theme_sisface_courses'],
     ],
 ];

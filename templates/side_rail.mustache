@@ -20,7 +20,7 @@
     Side rail menu, shown on large screens instead of the menu of the top bar.
 
     Context variables:
-    * items - Menu entries: text, url, icon (Font Awesome classes, may be empty), initial, isactive, haschildren,
+    * items - Menu entries: text, url, icon (Font Awesome classes), isactive, haschildren,
       isopen and children.
     * expanded - Whether the names are shown when the page loads.
     * compactpage - Whether the rail opens over the page instead of pushing it.
@@ -45,9 +45,9 @@
                 "oncolour": "#212529", "hasprogress": true, "progress": 40, "iscurrent": false, "ariacurrent": ""}
         ],
         "items": [
-            {"text": "Dashboard", "url": "/my/", "icon": "fa-solid fa-gauge", "initial": "D", "isactive": true},
-            {"text": "Help", "url": "", "icon": "", "initial": "H", "haschildren": true, "isopen": false,
-                "children": [{"text": "Manual", "url": "/manual", "icon": "", "initial": "M", "isactive": false}]}
+            {"text": "Dashboard", "url": "/my/", "icon": "fa-solid fa-gauge", "isactive": true},
+            {"text": "Help", "url": "", "icon": "fa-solid fa-folder", "haschildren": true, "isopen": false,
+                "children": [{"text": "Manual", "url": "/manual", "icon": "fa-solid fa-link", "isactive": false}]}
         ]
     }
 }}
@@ -81,8 +81,7 @@
                 {{#haschildren}}
                     <details class="sf-rail-group" {{#isopen}}open{{/isopen}}>
                         <summary class="sf-rail-link{{#isactive}} active{{/isactive}}">
-                            {{#icon}}<i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>{{/icon}}
-                            {{^icon}}<span class="sf-rail-icon sf-rail-initial" aria-hidden="true">{{initial}}</span>{{/icon}}
+                            <i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>
                             <span class="sf-rail-text">{{text}}</span>
                         </summary>
                         <ul class="sf-rail-children">
@@ -102,15 +101,13 @@
                 {{^haschildren}}
                     {{#url}}
                         <a class="sf-rail-link{{#isactive}} active{{/isactive}}" href="{{url}}" {{#isactive}}aria-current="page"{{/isactive}}>
-                            {{#icon}}<i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>{{/icon}}
-                            {{^icon}}<span class="sf-rail-icon sf-rail-initial" aria-hidden="true">{{initial}}</span>{{/icon}}
+                            <i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>
                             <span class="sf-rail-text">{{text}}</span>
                         </a>
                     {{/url}}
                     {{^url}}
                         <span class="sf-rail-link">
-                            {{#icon}}<i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>{{/icon}}
-                            {{^icon}}<span class="sf-rail-icon sf-rail-initial" aria-hidden="true">{{initial}}</span>{{/icon}}
+                            <i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>
                             <span class="sf-rail-text">{{text}}</span>
                         </span>
                     {{/url}}

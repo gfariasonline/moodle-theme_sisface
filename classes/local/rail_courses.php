@@ -19,7 +19,8 @@ namespace theme_sisface\local;
 /**
  * The "My courses" list of the side rail: the courses in progress of the current user.
  *
- * The rail is on every page, so the list and its progress are kept in the session cache for a few minutes.
+ * The rail is on every page, so the list and its progress are kept in the session cache for a few minutes. Changes of
+ * enrolments and courses empty it (db/events.php).
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -96,17 +97,22 @@ class rail_courses {
     }
 
     /**
-     * The list from the cache, built again when the user moved to another course.
+     * The list from the cache, built again when the user moved to another course, or removed one from the course
+     * overview block or put it back.
      *
      * @param int $userid User.
      * @param int $current Course of the page, 0 outside courses.
      * @return array[] Keys id, fullname, shortname and progress.
      */
     private static function cached(int $userid, int $current): array {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        // A preference of the user, which raises no event.
+        $hidden = implode(',', get_hidden_courses_on_timeline($userid));
         $cache = \cache::make('theme_sisface', 'railcourses');
         $entry = $cache->get($userid);
-        if ($entry === false || ($current && $entry['visited'] !== $current)) {
-            $entry = ['visited' => $current, 'courses' => self::load($userid)];
+        if ($entry === false || $entry['hidden'] !== $hidden || ($current && $entry['visited'] !== $current)) {
+            $entry = ['visited' => $current, 'hidden' => $hidden, 'courses' => self::load($userid)];
             $cache->set($userid, $entry);
         }
         return $entry['courses'];

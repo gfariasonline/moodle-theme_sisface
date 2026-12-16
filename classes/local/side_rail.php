@@ -37,7 +37,7 @@ class side_rail {
     /** @var string[] Layouts of pages that need the width: the rail is narrow on them and opens over the page. */
     private const COMPACT_LAYOUTS = ['course', 'incourse'];
 
-    /** @var string[] Font Awesome icon of each primary navigation key; other items show their initial. */
+    /** @var string[] Font Awesome icon of each primary navigation key. */
     private const ICONS = [
         'home' => 'fa-solid fa-house',
         'myhome' => 'fa-solid fa-gauge',
@@ -45,6 +45,12 @@ class side_rail {
         'calendar' => 'fa-solid fa-calendar-days',
         'siteadminnode' => 'fa-solid fa-screwdriver-wrench',
     ];
+
+    /** @var string Icon of any other entry, such as those of the custom menu, which has no field for one. */
+    private const ICON_LINK = 'fa-solid fa-link';
+
+    /** @var string Icon of any other entry that holds entries of its own. */
+    private const ICON_GROUP = 'fa-solid fa-folder';
 
     /**
      * Whether the page shows the side rail.
@@ -132,6 +138,9 @@ class side_rail {
             // One level of children, as in the menu of small screens; deeper entries are listed with them.
             $item['children'] = self::descendants((array) ($node['children'] ?? []));
             $item['haschildren'] = !empty($item['children']);
+            if ($item['haschildren'] && $item['icon'] === self::ICON_LINK) {
+                $item['icon'] = self::ICON_GROUP;
+            }
             // Open the group that holds the current page.
             $item['isopen'] = !empty($node['isopen']) || in_array(true, array_column($item['children'], 'isactive'), true);
             $items[] = $item;
@@ -164,7 +173,7 @@ class side_rail {
      * and the template escapes every value once.
      *
      * @param array $node Menu node.
-     * @return array Keys key, text, url, icon, initial, isactive and children.
+     * @return array Keys key, text, url, icon, isactive and children.
      */
     private static function item(array $node): array {
         $decode = static fn($value): string => html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -175,8 +184,7 @@ class side_rail {
             'key' => $key,
             'text' => $text,
             'url' => $url instanceof \core\url ? $url->out(false) : $decode($url),
-            'icon' => self::ICONS[$key] ?? '',
-            'initial' => self::initial($text),
+            'icon' => self::ICONS[$key] ?? self::ICON_LINK,
             'isactive' => !empty($node['isactive']),
             'children' => [],
         ];

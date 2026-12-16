@@ -154,21 +154,23 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
-     * A custom menu item keeps its children and uses its initial, and addresses and ampersands are not double escaped.
+     * A custom menu item keeps its children and gets an icon, a folder with children and a link without, and addresses
+     * and ampersands are not double escaped.
      */
-    public function test_custom_menu_children_and_initial(): void {
+    public function test_custom_menu_children_and_icons(): void {
         $this->resetAfterTest();
         set_config('custommenuitems', "édition & more\n-Manual|/local/manual.php?a=1&b=2\n-###\n-Help|/help.php");
         $this->setUser($this->getDataGenerator()->create_user());
         $items = $this->items();
         $item = $items['édition & more'];
-        $this->assertSame('', $item['icon']);
-        $this->assertSame('É', $item['initial']);
+        $this->assertSame('fa-solid fa-folder', $item['icon']);
+        $this->assertSame('fa-solid fa-link', $item['children'][0]['icon']);
         $this->assertSame(['Manual', 'Help'], array_column($item['children'], 'text'));
         $this->assertStringEndsWith('/local/manual.php?a=1&b=2', $item['children'][0]['url']);
 
         $renderer = $this->get_renderer();
         $html = $renderer->standard_top_of_body_html();
+        $this->assertStringNotContainsString('sf-rail-initial', $html);
         $this->assertStringContainsString('<details', $html);
         $this->assertStringContainsString('a=1&amp;b=2', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
@@ -461,16 +463,73 @@ final class side_rail_test extends \advanced_testcase {
      * The list is kept for the session and built again when the user moves to another course.
      */
     public function test_courses_cache(): void {
+        global $DB;
         $this->resetAfterTest();
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
-        $this->enrolled_course($user, ['fullname' => 'First'], 100);
+        $first = $this->enrolled_course($user, ['fullname' => 'First'], 100);
         $this->assertCount(1, $this->export()['courses']);
-        $second = $this->enrolled_course($user, ['fullname' => 'Second'], 200);
-        $this->assertCount(1, $this->export(null, false)['courses']);
-        $this->assertCount(2, $this->export($second, false)['courses']);
+        // A change that raises no event of those watched stays out of the list until it is built again.
+        $DB->set_field('course', 'fullname', 'Renamed quietly', ['id' => $first->id]);
+        $this->assertSame('First', $this->export(null, false)['courses'][0]['name']);
         $definition = \cache::make('theme_sisface', 'railcourses');
         $this->assertInstanceOf(\cache_session::class, $definition);
+    }
+
+    /**
+     * Enrolling, suspending, unenrolling, renaming, hiding and deleting a course show in the list at once.
+     */
+    public function test_courses_cache_follows_changes(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/course/lib.php');
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $names = fn(): array => array_column($this->export(null, false)['courses'], 'name');
+        $this->enrolled_course($user, ['fullname' => 'First'], 100);
+        $this->assertSame(['First'], array_column($this->export()['courses'], 'name'));
+
+        $second = $this->enrolled_course($user, ['fullname' => 'Second'], 200);
+        $this->assertSame(['Second', 'First'], $names());
+
+        update_course((object) ['id' => $second->id, 'fullname' => 'Renamed']);
+        $this->assertSame(['Renamed', 'First'], $names());
+
+        course_change_visibility($second->id, false);
+        $this->assertSame(['First'], $names());
+        course_change_visibility($second->id, true);
+        $this->assertSame(['Renamed', 'First'], $names());
+
+        $manual = enrol_get_plugin('manual');
+        $instances = array_filter(enrol_get_instances($second->id, true), fn($i) => $i->enrol === 'manual');
+        $instance = reset($instances);
+        $manual->update_user_enrol($instance, $user->id, ENROL_USER_SUSPENDED);
+        $this->assertSame(['First'], $names());
+        $manual->update_user_enrol($instance, $user->id, ENROL_USER_ACTIVE);
+        $this->assertSame(['Renamed', 'First'], $names());
+
+        $manual->unenrol_user($instance, $user->id);
+        $this->assertSame(['First'], $names());
+
+        $third = $this->enrolled_course($user, ['fullname' => 'Third'], 300);
+        $this->assertSame(['Third', 'First'], $names());
+        delete_course($third, false);
+        $this->assertSame(['First'], $names());
+    }
+
+    /**
+     * A course removed from, or put back in, the course overview block shows at once.
+     */
+    public function test_courses_cache_follows_hidden_courses(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $course = $this->enrolled_course($user, ['fullname' => 'First'], 100);
+        $this->assertCount(1, $this->export()['courses']);
+        set_user_preference('block_myoverview_hidden_course_' . $course->id, 1);
+        $this->assertCount(0, $this->export(null, false)['courses']);
+        unset_user_preference('block_myoverview_hidden_course_' . $course->id);
+        $this->assertCount(1, $this->export(null, false)['courses']);
     }
 
     /**
