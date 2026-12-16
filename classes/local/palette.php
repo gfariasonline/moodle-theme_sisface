@@ -34,6 +34,7 @@ class palette {
         'ctacolor' => '#1e2e5c',
         'footercolor' => '#0d6efd',
         'bottombarcolor' => '#18181b',
+        'railcolor' => '#08265d',
     ];
 
     /** @var string Second end of the banner button gradient for the default brand colour, as in the design. */

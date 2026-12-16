@@ -33,6 +33,10 @@ defined('MOODLE_INTERNAL') || die();
 $page = new admin_settingpage('theme_sisface_general', get_string('generalsettings', 'theme_sisface'));
 
 foreach (palette::DEFAULTS as $key => $default) {
+    if ($key === 'railcolor') {
+        // The menu colour sits with the menu position, on the student area tab.
+        continue;
+    }
     $setting = new admin_setting_colour(
         'theme_sisface/' . $key,
         get_string($key, 'theme_sisface'),

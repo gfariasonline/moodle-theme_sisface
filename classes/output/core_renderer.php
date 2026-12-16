@@ -17,9 +17,10 @@
 namespace theme_sisface\output;
 
 use theme_sisface\local\footer_columns;
+use theme_sisface\local\side_rail;
 
 /**
- * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo and site footer.
+ * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo, side rail and site footer.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -107,7 +108,32 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if ($this->page->pagelayout === 'frontpage') {
             $classes = implode(' ', array_diff(explode(' ', $classes), ['limitedwidth']));
         }
+        if (side_rail::is_enabled($this->page, $this->page->theme)) {
+            $classes .= ' sf-has-rail';
+            if (get_user_preferences(side_rail::PREFERENCE, false)) {
+                $classes .= ' sf-rail-collapsed';
+            }
+            if (side_rail::is_compact_page($this->page)) {
+                $classes .= ' sf-rail-compact';
+            }
+        }
         return $classes;
+    }
+
+    /**
+     * Returns Boost's output followed by the side rail, on the pages that have it.
+     *
+     * @return string HTML fragment.
+     */
+    public function standard_top_of_body_html() {
+        $html = parent::standard_top_of_body_html();
+        if (side_rail::is_enabled($this->page, $this->page->theme)) {
+            $context = side_rail::export($this->page, $this);
+            $context['expanded'] = !$context['compactpage'] && !$context['collapsed'];
+            $html .= $this->render_from_template('theme_sisface/side_rail', $context);
+            $this->page->requires->js_call_amd('theme_sisface/siderail', 'init');
+        }
+        return $html;
     }
 
     /** @var string[] Page layouts that show the footer until the setting is saved: those of Boost that print it. */

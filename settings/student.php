@@ -1,0 +1,58 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Student area settings tab of theme_sisface: position and colour of the menu.
+ *
+ * Included by settings.php, which provides $settings.
+ *
+ * @package    theme_sisface
+ * @author     Thiago Serrao
+ * @copyright  2026 GFARIAS
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+use theme_sisface\local\admin_setting_colour;
+use theme_sisface\local\palette;
+
+defined('MOODLE_INTERNAL') || die();
+
+$page = new admin_settingpage('theme_sisface_student', get_string('studentsettings', 'theme_sisface'));
+
+$setting = new admin_setting_configselect(
+    'theme_sisface/navposition',
+    get_string('navposition', 'theme_sisface'),
+    get_string('navposition_desc', 'theme_sisface'),
+    'side',
+    [
+        'side' => get_string('navposition_side', 'theme_sisface'),
+        'top' => get_string('navposition_top', 'theme_sisface'),
+    ]
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$default = palette::DEFAULTS['railcolor'];
+$setting = new admin_setting_colour(
+    'theme_sisface/railcolor',
+    get_string('railcolor', 'theme_sisface'),
+    get_string('railcolor_desc', 'theme_sisface', $default),
+    $default
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$settings->add($page);

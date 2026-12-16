@@ -1,0 +1,322 @@
+// Side rail menu: from the lg breakpoint it takes the place of the top bar menu. Below it the native menu stays.
+// Everything that moves the page is limited to body.sf-has-rail. Right-to-left pages are flipped by the compiler.
+
+$sf-rail-width: 232px;
+$sf-rail-narrow: 72px;
+// Room the rail takes from the page. Zero without a rail.
+// The unit is needed inside calc().
+/* stylelint-disable-next-line length-zero-no-unit */
+$sf-rail-offset: var(--sf-rail-offset, 0px);
+$sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
+
+.sf-rail {
+    display: none;
+}
+
+// Boost anchors the drawers and their buttons beside a centred column, measuring from the window edges. The rail
+// moves that centre by half its width, and the left edge of the window by all of it. These mirror the rules of
+// drawer.scss and layout.scss for .pagelayout-standard and body.limitedwidth; $content is the width of the column.
+@mixin sf-rail-anchors($content) {
+    $half: $content * 0.5;
+    $left: $drawer-left-width;
+    $right: $drawer-right-width;
+    $gap: $drawer-main-gap;
+    $shift: #{"calc(#{$sf-rail-offset} * 0.5)"};
+    // Room for a closed drawer button, 16px margins included.
+    $button: calc(100% - #{$icon-medium-width} - 2 * 16px);
+    $button-left-clamp: calc(100% - #{$icon-medium-width} - 2 * 16px - #{$sf-rail-offset});
+    $left-clamp: calc(100% - #{$left} - #{$sf-rail-offset});
+    $right-clamp: calc(100% - #{$right});
+
+    // Distances from the right edge, used by the left drawer.
+    $l-none: calc(50% + #{$half} + #{$gap} - #{$shift});
+    $l-solo: calc(50% + #{$half - $left * 0.5} + #{$gap} - #{$shift});
+    $l-right-open: calc(50% + #{$half + $right * 0.5} + #{$gap} - #{$shift});
+    $l-both: calc(50% + #{$half + ($right - $left) * 0.5} + #{$gap} - #{$shift});
+    // Distances from the left edge, used by the right drawer.
+    $r-none: calc(50% + #{$half} + #{$gap} + #{$shift});
+    $r-left-open: calc(50% + #{$half + $left * 0.5} + #{$gap} + #{$shift});
+    $r-solo: calc(50% + #{$half - $right * 0.5} + #{$gap} + #{$shift});
+    $r-both: calc(50% + #{$half - ($right - $left) * 0.5} + #{$gap} + #{$shift});
+
+    .drawer.drawer-left,
+    .drawer.drawer-left.show {
+        right: $l-none;
+    }
+
+    .drawer.drawer-right,
+    .drawer.drawer-right.show {
+        left: $r-none;
+    }
+
+    .drawer-toggles .drawer-left-toggle {
+        left: auto;
+        right: Min(#{$l-none}, #{$button-left-clamp});
+    }
+
+    .drawer-toggles .drawer-right-toggle {
+        right: auto;
+        left: Min(#{$r-none}, #{$button});
+    }
+
+    &:has(#page.drawers.show-drawer-left):not(:has(#page.drawers.show-drawer-right)) {
+        .drawer.drawer-left,
+        .drawer.drawer-left.show {
+            right: Min(#{$l-solo}, #{$left-clamp});
+        }
+
+        .drawer.drawer-right,
+        .drawer.drawer-right.show {
+            left: $r-left-open;
+        }
+
+        .drawer-toggles .drawer-left-toggle {
+            right: Min(#{$l-solo}, #{$button-left-clamp});
+        }
+
+        .drawer-toggles .drawer-right-toggle {
+            left: Min(#{$r-left-open}, #{$button});
+        }
+    }
+
+    &:has(#page.drawers.show-drawer-right):not(:has(#page.drawers.show-drawer-left)) {
+        .drawer.drawer-left,
+        .drawer.drawer-left.show {
+            right: $l-right-open;
+        }
+
+        .drawer.drawer-right,
+        .drawer.drawer-right.show {
+            left: Min(#{$r-solo}, #{$right-clamp});
+        }
+
+        .drawer-toggles .drawer-left-toggle {
+            right: Min(#{$l-right-open}, #{$button-left-clamp});
+        }
+
+        .drawer-toggles .drawer-right-toggle {
+            left: Min(#{$r-solo}, #{$button});
+        }
+    }
+
+    &:has(#page.drawers.show-drawer-left.show-drawer-right) {
+        .drawer.drawer-left,
+        .drawer.drawer-left.show {
+            right: Min(#{$l-both}, #{$left-clamp});
+        }
+
+        .drawer.drawer-right,
+        .drawer.drawer-right.show {
+            left: Min(#{$r-both}, #{$right-clamp});
+        }
+    }
+}
+
+// Screen only: nothing of the rail reaches paper.
+@media screen {
+    @include media-breakpoint-up(lg) {
+        body.sf-has-rail {
+            --sf-rail-offset: #{$sf-rail-width};
+
+            &.sf-rail-collapsed,
+            &.sf-rail-compact {
+                --sf-rail-offset: #{$sf-rail-narrow};
+            }
+
+            .primary-navigation {
+                display: none;
+            }
+
+            #page-wrapper {
+                padding-left: $sf-rail-offset;
+            }
+
+            .stickyfooter {
+                left: $sf-rail-offset;
+            }
+
+            // Form groups in a flex row must shrink with the narrower column; a long select option would set the
+            // width otherwise, as in the bulk actions of the user list.
+            .main-inner .felement .fitem {
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            // The grader report scrolls the whole document sideways: its pinned user column stops beside the rail.
+            &.path-grade-report-grader .gradeparent th.header {
+                left: $sf-rail-offset;
+            }
+
+            // Full-width pages: the left drawer and its button start beside the rail.
+            &:not(.pagelayout-standard):not(.limitedwidth) {
+                .drawer.drawer-left.show,
+                .drawer-toggles .drawer-left-toggle {
+                    left: $sf-rail-offset;
+                }
+            }
+
+            &.pagelayout-standard,
+            &.limitedwidth {
+                @include sf-rail-anchors($course-content-maxwidth);
+            }
+        }
+
+        .sf-rail {
+            display: block;
+            position: fixed;
+            top: $navbar-height;
+            bottom: 0;
+            left: 0;
+            width: $sf-rail-width;
+            padding: 0.75rem 0;
+            overflow: hidden auto;
+            // Above the drawers and the sticky footer, below the message drawer and the top bar.
+            z-index: $zindex-sticky - 2;
+            background-color: $sf-rail;
+            color: $sf-on-rail;
+            font-size: 15px;
+        }
+
+        .sf-rail-list,
+        .sf-rail-children {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sf-rail-link,
+        .sf-rail-child {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 44px;
+            border: 0;
+            background: transparent;
+            color: $sf-on-rail;
+            text-align: start;
+            text-decoration: none;
+        }
+
+        a.sf-rail-link,
+        a.sf-rail-child,
+        summary.sf-rail-link,
+        button.sf-rail-link {
+            cursor: pointer;
+
+            &:hover,
+            &:focus {
+                color: $sf-on-rail;
+                text-decoration: none;
+                background-color: rgba($sf-rail-shade, 0.16);
+            }
+
+            &:focus-visible {
+                outline: 3px solid $sf-on-rail;
+                outline-offset: -3px;
+                box-shadow: none;
+            }
+        }
+
+        .sf-rail-link.active,
+        .sf-rail-child.active {
+            background-color: rgba($sf-rail-shade, 0.24);
+            box-shadow: inset 4px 0 0 $sf-on-rail;
+            font-weight: 600;
+        }
+
+        summary.sf-rail-link {
+            list-style: none;
+
+            &::-webkit-details-marker {
+                display: none;
+            }
+
+            &::after {
+                content: "";
+                width: 0.5rem;
+                height: 0.5rem;
+                margin: 0 1.25rem 0 auto;
+                border: solid currentcolor;
+                border-width: 0 2px 2px 0;
+                transform: rotate(45deg);
+            }
+        }
+
+        details[open] > summary.sf-rail-link::after {
+            transform: rotate(225deg);
+        }
+
+        .sf-rail-icon {
+            flex: 0 0 $sf-rail-narrow;
+            text-align: center;
+            font-size: 1.125rem;
+        }
+
+        .sf-rail-initial {
+            font-weight: 700;
+        }
+
+        // Names and groups keep the width of the open rail, so that nothing wraps again while it opens: the rail
+        // clips them until it is wide enough.
+        .sf-rail-text {
+            flex: 0 0 $sf-rail-width - $sf-rail-narrow;
+            padding-right: 0.75rem;
+            overflow-wrap: anywhere;
+        }
+
+        .sf-rail-children {
+            width: $sf-rail-width;
+        }
+
+        .sf-rail-child {
+            padding: 0.25rem 0.75rem 0.25rem $sf-rail-narrow;
+        }
+
+        // Narrow: the preference on most pages; always on course pages until opened.
+        body.sf-rail-collapsed:not(.sf-rail-compact),
+        body.sf-rail-compact:not(.sf-rail-open) {
+            .sf-rail {
+                width: $sf-rail-narrow;
+            }
+
+            .sf-rail-children,
+            summary.sf-rail-link::after {
+                display: none;
+            }
+
+            // The name stays in the page, out of sight, and shows beside the rail on hover and on focus. Fixed, so
+            // the scrolling rail does not cut it; its height in the list comes from its place in the flow.
+            .sf-rail-text {
+                @include sf-visually-hidden;
+            }
+
+            .sf-rail:not(.sf-rail-notip) .sf-rail-link:hover .sf-rail-text,
+            .sf-rail:not(.sf-rail-notip) .sf-rail-link:focus-visible .sf-rail-text {
+                position: fixed;
+                left: $sf-rail-narrow;
+                width: auto;
+                height: auto;
+                max-width: 20rem;
+                margin: 0;
+                padding: 0.5rem 0.75rem;
+                clip-path: none;
+                white-space: nowrap;
+                background-color: $sf-rail;
+                color: $sf-on-rail;
+                border: 1px solid rgba($sf-on-rail, 0.4);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        // Opened over a course page.
+        body.sf-rail-compact.sf-rail-open .sf-rail {
+            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .sf-rail {
+            transition: width 0.2s ease;
+        }
+    }
+}

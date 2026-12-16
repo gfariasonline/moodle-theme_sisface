@@ -1,0 +1,252 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace theme_sisface;
+
+use theme_sisface\local\side_rail;
+
+/**
+ * Tests for the side rail menu of theme_sisface.
+ *
+ * @package    theme_sisface
+ * @author     Thiago Serrao
+ * @copyright  2026 GFARIAS
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \theme_sisface\local\side_rail
+ * @covers     \theme_sisface\output\core_renderer
+ */
+final class side_rail_test extends \advanced_testcase {
+    /**
+     * Forces the theme on a fresh page and returns its renderer.
+     *
+     * @param string $layout Page layout.
+     * @return \theme_sisface\output\core_renderer
+     */
+    private function get_renderer(string $layout = 'standard'): \theme_sisface\output\core_renderer {
+        global $PAGE;
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\context_system::instance());
+        $PAGE->set_url('/user/preferences.php');
+        $PAGE->set_pagelayout($layout);
+        $PAGE->force_theme('sisface');
+        $renderer = $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertInstanceOf(\theme_sisface\output\core_renderer::class, $renderer);
+        return $renderer;
+    }
+
+    /**
+     * Whether the rail is on for the current page and user.
+     *
+     * @return bool
+     */
+    private function enabled(): bool {
+        global $PAGE;
+        return side_rail::is_enabled($PAGE, $PAGE->theme);
+    }
+
+    /**
+     * The exported items indexed by their text.
+     *
+     * @return array
+     */
+    private function items(): array {
+        global $PAGE;
+        $output = $this->get_renderer();
+        return array_column(side_rail::export($PAGE, $output)['items'], null, 'text');
+    }
+
+    /**
+     * A logged in user has the rail on every listed layout, whether the setting is saved as side or never saved.
+     */
+    public function test_enabled_on_listed_layouts(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertSame(['base', 'standard', 'course', 'coursecategory', 'incourse', 'admin', 'mycourses',
+            'mydashboard', 'mypublic', 'report'], side_rail::LAYOUTS);
+        foreach (side_rail::LAYOUTS as $layout) {
+            $this->get_renderer($layout);
+            $this->assertTrue($this->enabled(), $layout);
+        }
+        unset_config('navposition', 'theme_sisface');
+        $this->get_renderer();
+        $this->assertTrue($this->enabled());
+        set_config('navposition', 'side', 'theme_sisface');
+        $this->get_renderer();
+        $this->assertTrue($this->enabled());
+    }
+
+    /**
+     * No rail for visitors, guests, the top position or the other layouts.
+     */
+    public function test_disabled(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setUser(0);
+        $this->get_renderer();
+        $this->assertFalse($this->enabled());
+        $this->setGuestUser();
+        $this->get_renderer();
+        $this->assertFalse($this->enabled());
+
+        $this->setUser($this->getDataGenerator()->create_user());
+        foreach (['frontpage', 'login', 'popup', 'embedded', 'secure', 'maintenance'] as $layout) {
+            // No renderer here: the maintenance layout would give the command line one.
+            $this->get_renderer();
+            $PAGE = new \moodle_page();
+            $PAGE->set_context(\context_system::instance());
+            $PAGE->set_pagelayout($layout);
+            $PAGE->force_theme('sisface');
+            $this->assertFalse($this->enabled(), $layout);
+        }
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->get_renderer();
+        $this->assertFalse($this->enabled());
+    }
+
+    /**
+     * Course and activity pages are the compact ones.
+     */
+    public function test_compact_pages(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $layouts = ['course' => true, 'incourse' => true, 'mydashboard' => false, 'admin' => false, 'report' => false];
+        foreach ($layouts as $layout => $is) {
+            $this->get_renderer($layout);
+            $this->assertSame($is, side_rail::is_compact_page($PAGE), $layout);
+        }
+    }
+
+    /**
+     * Only people who may administer the site get the site administration item.
+     */
+    public function test_site_administration_only_for_admins(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $student = $this->items();
+        $this->assertArrayHasKey('Dashboard', $student);
+        $this->assertArrayNotHasKey('Site administration', $student);
+
+        $this->setAdminUser();
+        $admin = $this->items();
+        $this->assertArrayHasKey('Site administration', $admin);
+        $this->assertSame('siteadminnode', $admin['Site administration']['key']);
+        $this->assertStringContainsString('fa-screwdriver-wrench', $admin['Site administration']['icon']);
+        $this->assertStringContainsString('fa-gauge', $admin['Dashboard']['icon']);
+        $this->assertStringContainsString('/my/', $admin['Dashboard']['url']);
+    }
+
+    /**
+     * A custom menu item keeps its children and uses its initial, and addresses and ampersands are not double escaped.
+     */
+    public function test_custom_menu_children_and_initial(): void {
+        $this->resetAfterTest();
+        set_config('custommenuitems', "édition & more\n-Manual|/local/manual.php?a=1&b=2\n-###\n-Help|/help.php");
+        $this->setUser($this->getDataGenerator()->create_user());
+        $items = $this->items();
+        $item = $items['édition & more'];
+        $this->assertSame('', $item['icon']);
+        $this->assertSame('É', $item['initial']);
+        $this->assertSame(['Manual', 'Help'], array_column($item['children'], 'text'));
+        $this->assertStringEndsWith('/local/manual.php?a=1&b=2', $item['children'][0]['url']);
+
+        $renderer = $this->get_renderer();
+        $html = $renderer->standard_top_of_body_html();
+        $this->assertStringContainsString('<details', $html);
+        $this->assertStringContainsString('a=1&amp;b=2', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    /**
+     * Markup typed into the custom menu comes out escaped, never as a tag.
+     */
+    public function test_custom_menu_script_is_escaped(): void {
+        $this->resetAfterTest();
+        set_config('custommenuitems', "&lt;script&gt;alert(1)&lt;/script&gt;|/a.php\nB <script>alert(2)</script>|/b.php");
+        $this->setUser($this->getDataGenerator()->create_user());
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        $rail = substr($html, strpos($html, 'class="sf-rail '));
+        $rail = substr($rail, 0, strpos($rail, '</nav>'));
+        $this->assertStringContainsString('&lt;script&gt;alert(1)', $rail);
+        $this->assertStringNotContainsString('<script', $rail);
+    }
+
+    /**
+     * The rail has its own name, marks the current page and tells the state of its button.
+     */
+    public function test_markup(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $renderer = $this->get_renderer('mydashboard');
+        $PAGE->set_primary_active_tab('myhome');
+        $html = $renderer->standard_top_of_body_html();
+        $this->assertStringContainsString('aria-label="Main menu"', $html);
+        $this->assertStringContainsString('aria-expanded="true"', $html);
+        $this->assertSame(1, substr_count($html, 'aria-current="page"'));
+
+        set_user_preference('theme_sisface_railcollapsed', 1);
+        $this->assertStringContainsString('aria-expanded="false"', $this->get_renderer()->standard_top_of_body_html());
+        unset_user_preference('theme_sisface_railcollapsed');
+        $this->assertStringContainsString('aria-expanded="false"', $this->get_renderer('course')->standard_top_of_body_html());
+
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->assertStringNotContainsString('sf-rail', $this->get_renderer()->standard_top_of_body_html());
+    }
+
+    /**
+     * The body classes follow the rail, the preference and the page; without the rail there are none.
+     */
+    public function test_body_classes(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $classes = fn(string $layout): array => array_values(preg_grep(
+            '/^sf-/',
+            explode(' ', $this->get_renderer($layout)->body_css_classes())
+        ));
+        $this->assertSame(['sf-has-rail'], $classes('standard'));
+        $this->assertSame(['sf-has-rail', 'sf-rail-compact'], $classes('course'));
+        set_user_preference('theme_sisface_railcollapsed', 1);
+        $this->assertSame(['sf-has-rail', 'sf-rail-collapsed'], $classes('standard'));
+        $this->assertSame([], $classes('login'));
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->assertSame([], $classes('course'));
+    }
+
+    /**
+     * Only the user can change their own preference, which is off by default.
+     */
+    public function test_preference_definition(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $other = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->assertTrue(\core_user::can_edit_preference('theme_sisface_railcollapsed', $user));
+        $this->assertFalse(\core_user::can_edit_preference('theme_sisface_railcollapsed', $other));
+        $this->setAdminUser();
+        $this->assertFalse(\core_user::can_edit_preference('theme_sisface_railcollapsed', $user));
+    }
+
+    /**
+     * The rail colour is part of the palette and reaches the stylesheet.
+     */
+    public function test_rail_colour(): void {
+        $this->assertSame('#08265d', \theme_sisface\local\palette::DEFAULTS['railcolor']);
+        $scss = \theme_sisface\local\palette::scss((object) ['railcolor' => '#ffffff']);
+        $this->assertStringContainsString('$sf-rail: #ffffff;', $scss);
+        $this->assertStringContainsString('$sf-on-rail: #212529;', $scss);
+    }
+}

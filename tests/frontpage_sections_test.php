@@ -1140,7 +1140,7 @@ final class frontpage_sections_test extends \advanced_testcase {
     }
 
     /**
-     * The FAQ tab is registered between the front page and the footer.
+     * The FAQ tab is registered between the front page and the student area.
      */
     public function test_faq_tab_is_registered(): void {
         global $CFG;
@@ -1153,7 +1153,8 @@ final class frontpage_sections_test extends \advanced_testcase {
         $labels = array_map(static fn($tab) => $tab->visiblename, $page->get_tabs());
         $this->assertSame(
             array_map(fn($id) => get_string($id, 'theme_sisface'), [
-                'generalsettings', 'loginsettings', 'slidersettings', 'frontpagesettings', 'faqsettings', 'footersettings',
+                'generalsettings', 'loginsettings', 'slidersettings', 'frontpagesettings', 'faqsettings',
+                'studentsettings', 'footersettings',
             ]),
             array_values($labels)
         );

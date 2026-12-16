@@ -53,6 +53,16 @@ class behat_theme_sisface extends behat_base {
     }
 
     /**
+     * Stores the custom menu of the site; a table of config values cannot hold its several lines.
+     *
+     * @Given /^the custom menu items are:$/
+     * @param \Behat\Gherkin\Node\PyStringNode $items One item per line.
+     */
+    public function the_custom_menu_items_are(\Behat\Gherkin\Node\PyStringNode $items): void {
+        set_config('custommenuitems', $items->getRaw());
+    }
+
+    /**
      * Checks the frame of a login model: its class is present, Boost's left panel is not, and exactly one logo is
      * printed, and it is the frame's, loaded and visible (the native templates print none), and there is one h1.
      *

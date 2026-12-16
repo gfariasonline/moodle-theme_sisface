@@ -34,6 +34,7 @@ $tabs = [
     'slider' => 'slidersettings',
     'frontpage' => 'frontpagesettings',
     'faq' => 'faqsettings',
+    'student' => 'studentsettings',
     'footer' => 'footersettings',
 ];
 

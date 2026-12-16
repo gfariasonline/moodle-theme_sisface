@@ -25,6 +25,7 @@
 
 use theme_sisface\local\frontpage_sections;
 use theme_sisface\local\palette;
+use theme_sisface\local\side_rail;
 
 /**
  * Returns the main SCSS: the default Boost preset followed by this theme's component partials.
@@ -53,7 +54,23 @@ function theme_sisface_get_main_scss_content($theme): string {
 function theme_sisface_component_files(): array {
     return [
         '_buttons.scss', '_forms.scss', '_cards.scss', '_navbar.scss', '_footer.scss', '_login.scss',
-        '_frontpage.scss', '_sections.scss', '_hero.scss', '_coursecards.scss',
+        '_frontpage.scss', '_sections.scss', '_hero.scss', '_coursecards.scss', '_siderail.scss',
+    ];
+}
+
+/**
+ * Declares the user preferences of the theme.
+ *
+ * @return array[]
+ */
+function theme_sisface_user_preferences(): array {
+    return [
+        side_rail::PREFERENCE => [
+            'type' => PARAM_BOOL,
+            'null' => NULL_NOT_ALLOWED,
+            'default' => false,
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
     ];
 }
 

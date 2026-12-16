@@ -16,21 +16,47 @@
 
 namespace theme_sisface\privacy;
 
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\transform;
+use core_privacy\local\request\writer;
+use theme_sisface\local\side_rail;
+
 /**
- * Privacy provider for theme_sisface: no user data is stored.
+ * Privacy provider for theme_sisface: the only user data is the preference that keeps the side rail collapsed.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
  * @copyright  2026 GFARIAS
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\user_preference_provider {
     /**
-     * Returns the lang string key explaining why no data is stored.
+     * Describes the user data kept by the theme.
      *
-     * @return string
+     * @param collection $collection Collection to add to.
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_user_preference(side_rail::PREFERENCE, 'privacy:metadata:preference:railcollapsed');
+        return $collection;
+    }
+
+    /**
+     * Exports the preferences of a user.
+     *
+     * @param int $userid User whose data is exported.
+     */
+    public static function export_user_preferences(int $userid) {
+        $value = get_user_preferences(side_rail::PREFERENCE, null, $userid);
+        if ($value !== null) {
+            writer::export_user_preference(
+                'theme_sisface',
+                side_rail::PREFERENCE,
+                transform::yesno($value),
+                get_string('privacy:metadata:preference:railcollapsed', 'theme_sisface')
+            );
+        }
     }
 }

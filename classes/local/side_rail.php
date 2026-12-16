@@ -1,0 +1,155 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+namespace theme_sisface\local;
+
+use core\navigation\output\primary;
+
+/**
+ * Side rail menu: where it shows and its items, taken from the primary and custom menus.
+ *
+ * @package    theme_sisface
+ * @author     Thiago Serrao
+ * @copyright  2026 GFARIAS
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class side_rail {
+    /** @var string[] Page layouts that may show the rail. */
+    public const LAYOUTS = ['base', 'standard', 'course', 'coursecategory', 'incourse', 'admin', 'mycourses',
+        'mydashboard', 'mypublic', 'report'];
+
+    /** @var string Name of the user preference that keeps the rail collapsed. */
+    public const PREFERENCE = 'theme_sisface_railcollapsed';
+
+    /** @var string[] Layouts of pages that need the width: the rail is narrow on them and opens over the page. */
+    private const COMPACT_LAYOUTS = ['course', 'incourse'];
+
+    /** @var string[] Font Awesome icon of each primary navigation key; other items show their initial. */
+    private const ICONS = [
+        'home' => 'fa-solid fa-house',
+        'myhome' => 'fa-solid fa-gauge',
+        'mycourses' => 'fa-solid fa-graduation-cap',
+        'calendar' => 'fa-solid fa-calendar-days',
+        'siteadminnode' => 'fa-solid fa-screwdriver-wrench',
+    ];
+
+    /**
+     * Whether the page shows the side rail.
+     *
+     * @param \moodle_page $page Page being rendered.
+     * @param \theme_config $theme Theme of the page.
+     * @return bool
+     */
+    public static function is_enabled(\moodle_page $page, \theme_config $theme): bool {
+        // A position that was never saved is the default, side.
+        return ($theme->settings->navposition ?? 'side') === 'side'
+            && isloggedin() && !isguestuser()
+            && in_array($page->pagelayout, self::LAYOUTS, true);
+    }
+
+    /**
+     * Whether the rail is narrow on this page whatever the user's preference.
+     *
+     * @param \moodle_page $page Page being rendered.
+     * @return bool
+     */
+    public static function is_compact_page(\moodle_page $page): bool {
+        return in_array($page->pagelayout, self::COMPACT_LAYOUTS, true);
+    }
+
+    /**
+     * Returns the context of the side rail template.
+     *
+     * @param \moodle_page $page Page being rendered.
+     * @param \core_renderer $output Renderer of the page.
+     * @return array Keys items, collapsed (the user's preference) and compactpage.
+     */
+    public static function export(\moodle_page $page, \core_renderer $output): array {
+        $data = (new primary($page))->export_for_template($output);
+        return [
+            'items' => self::items($data['mobileprimarynav']),
+            'collapsed' => (bool) get_user_preferences(self::PREFERENCE, false),
+            'compactpage' => self::is_compact_page($page),
+        ];
+    }
+
+    /**
+     * Converts menu nodes into rail items. Dividers are dropped.
+     *
+     * @param array $nodes Primary and custom menu nodes; custom ones are objects with escaped values.
+     * @return array
+     */
+    private static function items(array $nodes): array {
+        $items = [];
+        foreach ($nodes as $node) {
+            $node = (array) $node;
+            if (!empty($node['divider'])) {
+                continue;
+            }
+            $item = self::item($node);
+            // One level of children, as in the menu of small screens; deeper entries are listed with them.
+            $item['children'] = self::descendants((array) ($node['children'] ?? []));
+            $item['haschildren'] = !empty($item['children']);
+            // Open the group that holds the current page.
+            $item['isopen'] = !empty($node['isopen']) || in_array(true, array_column($item['children'], 'isactive'), true);
+            $items[] = $item;
+        }
+        return $items;
+    }
+
+    /**
+     * Returns every node below a menu node as a flat list of items.
+     *
+     * @param array $nodes Child nodes.
+     * @return array
+     */
+    private static function descendants(array $nodes): array {
+        $items = [];
+        foreach ($nodes as $node) {
+            $node = (array) $node;
+            if (empty($node['divider'])) {
+                $items[] = self::item($node);
+                array_push($items, ...self::descendants((array) ($node['children'] ?? [])));
+            }
+        }
+        return $items;
+    }
+
+    /**
+     * Converts one menu node.
+     *
+     * Custom menu values arrive escaped for HTML and primary navigation ones do not, so both are decoded here
+     * and the template escapes every value once.
+     *
+     * @param array $node Menu node.
+     * @return array Keys key, text, url, icon, initial, isactive and children.
+     */
+    private static function item(array $node): array {
+        $decode = static fn($value): string => html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $key = (string) ($node['key'] ?? '');
+        $url = $node['url'] ?? null;
+        $text = trim($decode($node['text'] ?? ''));
+        return [
+            'key' => $key,
+            'text' => $text,
+            'url' => $url instanceof \core\url ? $url->out(false) : $decode($url),
+            'icon' => self::ICONS[$key] ?? '',
+            'initial' => \core_text::strtoupper(\core_text::substr($text, 0, 1)),
+            'isactive' => !empty($node['isactive']),
+            'children' => [],
+        ];
+    }
+}
