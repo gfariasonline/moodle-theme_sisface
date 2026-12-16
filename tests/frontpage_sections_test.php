@@ -442,9 +442,9 @@ final class frontpage_sections_test extends \advanced_testcase {
     }
 
     /**
-     * The layout drops limitedwidth, which the front page script adds; other layouts keep it.
+     * No page keeps the narrow column of Boost: limitedwidth and pagelayout-standard are dropped.
      */
-    public function test_frontpage_layout_drops_limitedwidth(): void {
+    public function test_pages_use_the_full_width(): void {
         global $PAGE;
         $this->resetAfterTest();
         $renderer = $this->get_renderer();
@@ -457,7 +457,8 @@ final class frontpage_sections_test extends \advanced_testcase {
 
         $PAGE->set_pagelayout('standard');
         $classes = explode(' ', $renderer->body_css_classes());
-        $this->assertContains('limitedwidth', $classes);
+        $this->assertNotContains('limitedwidth', $classes);
+        $this->assertNotContains('pagelayout-standard', $classes);
     }
 
     /**

@@ -131,3 +131,12 @@ $sf-shell-bar: 48px;
         }
     }
 }
+
+// The parts Boost holds to the width of its narrow column on any page.
+.header-maxwidth,
+.path-mod .activity-header,
+.path-admin .secondary-navigation .navigation .nav-tabs,
+.secondary-navigation .navigation,
+.stickyfooter .course-linear-navigation {
+    max-width: none;
+}

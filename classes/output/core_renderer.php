@@ -235,18 +235,16 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /**
      * Returns the classes of the body tag.
      *
-     * The front page script adds limitedwidth, which makes Boost centre the content in a narrow column and anchor
-     * the drawers beside it. The sections of this layout run edge to edge, so on it the class is dropped and the
-     * drawers keep the screen edge, pushing the page aside as they do on any other full-width page.
+     * Boost centres the content of the standard pages, and of those with limitedwidth, in a narrow column and anchors
+     * the drawers beside it. In this theme the content fills the room between the side menu and the drawers, so both
+     * classes are dropped and every page uses the full width mode of Boost, where the open drawers push it aside.
      *
      * @param array $additionalclasses Any additional classes to apply.
      * @return string
      */
     public function body_css_classes(array $additionalclasses = []) {
         $classes = parent::body_css_classes($additionalclasses);
-        if ($this->page->pagelayout === 'frontpage') {
-            $classes = implode(' ', array_diff(explode(' ', $classes), ['limitedwidth']));
-        }
+        $classes = implode(' ', array_diff(explode(' ', $classes), ['limitedwidth', 'pagelayout-standard']));
         if (
             in_array($this->page->course->format ?? '', ['topics', 'weeks'], true)
                 && get_config('theme_sisface', 'sectioncards') !== '0'
