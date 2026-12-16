@@ -289,17 +289,17 @@
     #frontpage-available-course-list,
     #frontpage-course-list {
         .paging-morelink .btn.btn-secondary {
-            --bs-btn-color: #{$sf-link-on-light};
+            --bs-btn-color: #{$link-color};
             --bs-btn-bg: transparent;
             --bs-btn-border-width: 2px;
-            --bs-btn-border-color: #{$sf-link-on-light};
+            --bs-btn-border-color: #{$link-color};
             --bs-btn-border-radius: #{$sf-radius-button};
             --bs-btn-hover-color: #fff;
-            --bs-btn-hover-bg: #{$sf-link-on-light};
-            --bs-btn-hover-border-color: #{$sf-link-on-light};
+            --bs-btn-hover-bg: #{$link-color};
+            --bs-btn-hover-border-color: #{$link-color};
             --bs-btn-active-color: #fff;
-            --bs-btn-active-bg: #{$sf-link-on-light};
-            --bs-btn-active-border-color: #{$sf-link-on-light};
+            --bs-btn-active-bg: #{$link-color};
+            --bs-btn-active-border-color: #{$link-color};
             --bs-btn-focus-shadow-rgb: 8, 38, 93;
             font-weight: 600;
             text-decoration: none;

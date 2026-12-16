@@ -46,6 +46,9 @@ class palette {
     /** @var string Supporting text colour of the design: 5.9:1 on white. Not configurable. */
     public const MUTED = '#4c6384';
 
+    /** @var string Grey background of the pages in the light scheme (Bootstrap gray-100). */
+    private const PAGE_BACKGROUND = '#f8f9fa';
+
     /** @var string Text colour used on light backgrounds. */
     public const DARK_TEXT = '#212529';
 
@@ -222,6 +225,8 @@ class palette {
         $scss .= '$sf-link-on-section: ' . self::link_on($colours['maincolor'], $colours['sectioncolor']) . ";\n";
         $scss .= '$sf-link-on-light: ' . self::link_on($colours['maincolor'], '#ffffff') . ";\n";
         $scss .= '$primary: ' . $colours['maincolor'] . ";\n";
+        // Page links sit on white and on the grey page background; the brand colour stays on buttons and bars.
+        $scss .= '$link-color: ' . self::link_on($colours['maincolor'], self::PAGE_BACKGROUND) . ";\n";
         return $scss;
     }
 

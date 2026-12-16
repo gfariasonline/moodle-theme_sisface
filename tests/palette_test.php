@@ -80,6 +80,18 @@ final class palette_test extends \advanced_testcase {
     }
 
     /**
+     * Links sit on the grey page background too, so their colour holds 4.5:1 there; buttons and bars keep the brand.
+     */
+    public function test_page_link_colour_keeps_aa_contrast_on_grey(): void {
+        foreach (['#0d6efd', '#ffee00', '#000000', '#2e9e4f'] as $main) {
+            $scss = palette::scss((object) ['maincolor' => $main]);
+            $this->assertSame(1, preg_match('/\$link-color: (#[0-9a-f]{6});/', $scss, $found), $main);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($found[1], '#f8f9fa'), $main);
+            $this->assertStringContainsString('$primary: ' . $main . ";\n", $scss);
+        }
+    }
+
+    /**
      * The colour setting rejects anything but hex colours when saved.
      */
     public function test_colour_setting_rejects_non_hex_values(): void {

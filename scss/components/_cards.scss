@@ -19,3 +19,8 @@
     --bs-card-border-color: var(--bs-border-color);
     box-shadow: none;
 }
+
+// Forum posts and site news: the author's name is a link inside a sentence, so colour alone must not mark it.
+.authorsubheading a {
+    text-decoration: underline;
+}
