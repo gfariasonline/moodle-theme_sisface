@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/course_band
+
+    Band of the course page: the native header over the course image, and the progress of the user.
+
+    @author    Thiago Serrao
+    @copyright 2026 GFARIAS
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * header - HTML of the native header
+    * imageurl - address of the course image, or empty
+    * editing - bool
+    * hasprogress - false hides the progress and the variables below
+    * progress - whole number
+    * start, complete, blocked - bool; none of them while the course is under way
+    * nextname - HTML from format_string, or null
+    * nexturl - address of the next activity, or null
+
+    Example context (json):
+    {
+        "header": "<header id=\"page-header\"><h1>Introduction to learning</h1></header>",
+        "imageurl": "",
+        "editing": false,
+        "hasprogress": true,
+        "progress": 40,
+        "start": false,
+        "complete": false,
+        "blocked": false,
+        "nextname": "Reading",
+        "nexturl": "https://example.com/mod/page/view.php?id=3"
+    }
+}}
+{{! The class header-maxwidth keeps the width rules Boost has for the header. }}
+<div class="sf-courseband header-maxwidth d-print-none{{#editing}} sf-courseband-editing{{/editing}}">
+    <div class="sf-courseband-inner">
+        {{#imageurl}}<img class="sf-courseband-image" src="{{.}}" alt="">{{/imageurl}}
+        <div class="sf-courseband-shade" aria-hidden="true"></div>
+        {{{header}}}
+        {{#hasprogress}}
+            <div class="sf-courseband-status d-print-none">
+                <div class="sf-courseband-progress">
+                    <div class="progress" role="progressbar" aria-label="{{#str}}courseprogress, theme_sisface{{/str}}"
+                            aria-valuenow="{{progress}}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" style="width: {{progress}}%"></div>
+                    </div>
+                    <span class="sf-courseband-percent">{{#str}}dashboardprogress, theme_sisface, {{progress}}{{/str}}</span>
+                </div>
+                {{#complete}}<p class="sf-courseband-note">{{#str}}coursecomplete, theme_sisface{{/str}}</p>{{/complete}}
+                {{#blocked}}<p class="sf-courseband-note">{{#str}}courseblocked, theme_sisface{{/str}}</p>{{/blocked}}
+                {{#nexturl}}
+                    <div class="sf-courseband-next">
+                        <p class="sf-courseband-note" id="sf-courseband-next">{{#str}}coursenext, theme_sisface{{/str}} <strong>{{{nextname}}}</strong></p>
+                        <a class="btn sf-courseband-action" href="{{nexturl}}" aria-describedby="sf-courseband-next">
+                            {{#start}}{{#str}}coursestart, theme_sisface{{/str}}{{/start}}
+                            {{^start}}{{#str}}coursecontinue, theme_sisface{{/str}}{{/start}}
+                        </a>
+                    </div>
+                {{/nexturl}}
+            </div>
+        {{/hasprogress}}
+    </div>
+</div>

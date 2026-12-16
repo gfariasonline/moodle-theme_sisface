@@ -1,0 +1,153 @@
+// Course page: the native header over the course image (templates/course_band.mustache).
+// The band is dark in both colour modes: a fixed shade keeps white text at 4.5:1 or more, even over a white picture
+// (0.62 of black over white gives about 6:1) or a light rail colour.
+
+.sf-courseband-inner {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    min-height: 12rem;
+    margin-bottom: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: $sf-radius-card;
+    background-image: linear-gradient(135deg, $sf-rail, mix($sf-rail, #000, 65%));
+    color: #fff;
+}
+
+// Both sit under what follows them in the document, without a stacking context that would trap the header menus.
+.sf-courseband-image,
+.sf-courseband-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+}
+
+.sf-courseband-image {
+    object-fit: cover;
+}
+
+.sf-courseband-shade {
+    background-color: rgba(0, 0, 0, 0.62);
+}
+
+.sf-courseband-editing .sf-courseband-inner {
+    min-height: 0;
+    padding-block: 0.75rem;
+}
+
+.sf-courseband .sf-courseband-inner > #page-header {
+    position: relative;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+
+    h1,
+    .page-header-headings a,
+    .breadcrumb a:not(.dropdown-item),
+    .breadcrumb-item,
+    .breadcrumb-item::before,
+    .breadcrumb .dimmed_text,
+    .header-action .btn-link,
+    .header-action .btn-icon,
+    .header-action .btn-icon .icon {
+        color: #fff;
+    }
+
+    h1 {
+        overflow-wrap: anywhere;
+    }
+
+    .page-header-headings {
+        min-width: 0;
+    }
+
+    // Core prints its header buttons, such as bulk editing, with the primary text colour.
+    .header-action .btn.text-primary {
+        --bs-primary-rgb: 255, 255, 255;
+    }
+
+    // On narrow screens the buttons go under a long title instead of squeezing it.
+    .w-100 > .d-flex {
+        flex-wrap: wrap;
+    }
+
+    .w-100 > .d-flex > .me-auto {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+.sf-courseband-status {
+    display: flex;
+    position: relative;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+}
+
+.sf-courseband-progress {
+    display: flex;
+    flex: 1 1 16rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+
+    .progress {
+        flex: 1 1 10rem;
+        max-width: 24rem;
+        height: 0.625rem;
+        border: 1px solid #fff;
+        background-color: transparent;
+    }
+
+    .progress-bar {
+        background-color: #fff;
+    }
+}
+
+.sf-courseband-percent {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.sf-courseband-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.sf-courseband-note {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.sf-courseband-action {
+    --bs-btn-color: #08265d;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #fff;
+    --bs-btn-hover-color: #08265d;
+    --bs-btn-hover-bg: #e6ecf5;
+    --bs-btn-hover-border-color: #e6ecf5;
+    --bs-btn-active-color: #08265d;
+    --bs-btn-active-bg: #d5deec;
+    --bs-btn-active-border-color: #d5deec;
+
+    font-weight: 600;
+}
+
+// The focus ring of the theme is dark: white on the shade.
+.sf-courseband .sf-courseband-inner {
+    a:focus-visible:not(.dropdown-item),
+    .btn:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+        box-shadow: none;
+    }
+}

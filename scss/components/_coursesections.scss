@@ -1,0 +1,21 @@
+// Topics and weekly formats: each section as a card. Only the look changes; position, overflow and display of the
+// elements that drag and drop uses stay as in Boost. Subsections keep their own look, without a card inside a card,
+// and the single section page keeps Boost's plain one.
+
+body.sf-section-cards:is(.format-topics, .format-weeks) .course-content :not(.single-section) > ul.section-list {
+    > li.course-section:not(.delegated-section) > .section-item {
+        padding: 0.25rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: $sf-radius-card;
+        box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+
+        @at-root [data-bs-theme="dark"] & {
+            box-shadow: none;
+        }
+    }
+
+    // The highlighted section: a thicker edge, besides the badge core prints with its name.
+    > li.course-section.current > .section-item {
+        border: 3px solid var(--bs-link-color);
+    }
+}

@@ -16,12 +16,13 @@
 
 namespace theme_sisface\output;
 
+use theme_sisface\local\course_progress;
 use theme_sisface\local\dashboard_band;
 use theme_sisface\local\footer_columns;
 use theme_sisface\local\side_rail;
 
 /**
- * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo, side rail, dashboard band and site footer.
+ * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo, side rail, page bands and site footer.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -95,20 +96,69 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns the header of the page, followed on the dashboard by the band with the greeting and the last course.
+     * Returns the header of the page: inside the course band on the course page, followed on the dashboard by the band
+     * with the greeting and the last course.
      *
-     * The data is read first: it may take the welcome message of the session, which the native header then leaves out.
+     * On the dashboard the data is read first: it may take the welcome message of the session, which the native header
+     * then leaves out.
      *
      * @return string HTML.
      */
     public function full_header() {
         global $USER;
 
+        if ($this->has_course_band()) {
+            return $this->course_band(parent::full_header());
+        }
         if (!dashboard_band::is_enabled($this->page)) {
             return parent::full_header();
         }
         $band = dashboard_band::export((int) $USER->id);
         return parent::full_header() . $this->render_from_template('theme_sisface/dashboard_band', $band);
+    }
+
+    /**
+     * Whether the page is the main page of a course and the band is on. Section pages have their own page type.
+     *
+     * @return bool
+     */
+    private function has_course_band(): bool {
+        $pagetype = (string) $this->page->pagetype;
+        return get_config('theme_sisface', 'courseband') !== '0'
+            && $this->page->pagelayout === 'course'
+            && str_starts_with($pagetype, 'course-view-') && !str_starts_with($pagetype, 'course-view-section-')
+            && $this->page->course->id != SITEID;
+    }
+
+    /**
+     * Puts the native header on the course image and adds the progress of the user. While editing, only the image and
+     * the header.
+     *
+     * @param string $header Native header.
+     * @return string HTML.
+     */
+    private function course_band(string $header): string {
+        global $USER;
+
+        $course = $this->page->course;
+        // The exporter returns an escaped address; the template escapes it again.
+        $image = (string) \core_course\external\course_summary_exporter::get_course_image($course);
+        $context = [
+            'header' => $header,
+            'imageurl' => htmlspecialchars_decode($image),
+            'editing' => $this->page->user_is_editing(),
+            'hasprogress' => false,
+        ];
+        if (!$context['editing'] && isloggedin() && !isguestuser()) {
+            $band = course_progress::band($course, (int) $USER->id);
+            $context = array_merge($context, $band, [
+                'hasprogress' => $band['state'] !== 'none',
+                'start' => $band['state'] === 'start',
+                'complete' => $band['state'] === 'complete',
+                'blocked' => $band['state'] === 'blocked',
+            ]);
+        }
+        return $this->render_from_template('theme_sisface/course_band', $context);
     }
 
     /**
@@ -125,6 +175,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $classes = parent::body_css_classes($additionalclasses);
         if ($this->page->pagelayout === 'frontpage') {
             $classes = implode(' ', array_diff(explode(' ', $classes), ['limitedwidth']));
+        }
+        if (
+            in_array($this->page->course->format ?? '', ['topics', 'weeks'], true)
+                && get_config('theme_sisface', 'sectioncards') !== '0'
+        ) {
+            $classes .= ' sf-section-cards';
         }
         if (side_rail::is_enabled($this->page, $this->page->theme)) {
             $classes .= ' sf-has-rail';

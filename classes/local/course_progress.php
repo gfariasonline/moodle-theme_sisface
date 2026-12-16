@@ -49,4 +49,98 @@ class course_progress {
     public static function floor_percentage(float|int|null $value): ?int {
         return $value === null ? null : (int) floor($value + 1e-9);
     }
+
+    /**
+     * The first activity, in the order of the course page, that the user can open and has not completed.
+     *
+     * The activities of a subsection come where the subsection sits. Ask it for the current user: for anybody else
+     * core reads the completion of one activity at a time.
+     *
+     * @param \stdClass $course Course as returned by get_course().
+     * @param int $userid User.
+     * @return \cm_info|null Null without completion in the course, or with nothing to offer.
+     */
+    public static function next_activity(\stdClass $course, int $userid): ?\cm_info {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+
+        $completion = new \completion_info($course);
+        if (!$completion->is_enabled()) {
+            return null;
+        }
+        foreach (get_fast_modinfo($course, $userid)->get_listed_section_info_all() as $section) {
+            $cm = self::first_pending($section, $completion, $userid);
+            if ($cm) {
+                return $cm;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * What the course page says about the progress of the current user.
+     *
+     * States: none (no progress is tracked for this user), start, continue, complete, and blocked (something is still
+     * to be done, but no activity can be offered: restricted, or without a page of its own).
+     *
+     * @param \stdClass $course Course as returned by get_course().
+     * @param int $userid User: the current one, as in percentage().
+     * @return array state, progress (whole number or null), nextname (HTML or null), nexturl (or null).
+     */
+    public static function band(\stdClass $course, int $userid): array {
+        $raw = \core_completion\progress::get_course_progress_percentage($course, $userid);
+        $band = ['state' => 'none', 'progress' => self::floor_percentage($raw), 'nextname' => null, 'nexturl' => null];
+        if ($raw === null) {
+            return $band;
+        }
+        if ($band['progress'] === 100) {
+            $band['state'] = 'complete';
+            return $band;
+        }
+        $next = self::next_activity($course, $userid);
+        if (!$next) {
+            $band['state'] = 'blocked';
+            return $band;
+        }
+        // Not the rounded number: one activity of two hundred is already a start.
+        $band['state'] = $raw > 0 ? 'continue' : 'start';
+        $band['nextname'] = $next->get_formatted_name();
+        $band['nexturl'] = $next->get_url()->out(false);
+        return $band;
+    }
+
+    /**
+     * The first pending activity of a section, going into its subsections.
+     *
+     * @param \section_info $section Section.
+     * @param \completion_info $completion Completion of the course.
+     * @param int $userid User.
+     * @return \cm_info|null
+     */
+    private static function first_pending(\section_info $section, \completion_info $completion, int $userid): ?\cm_info {
+        foreach ($section->get_sequence_cm_infos() as $cm) {
+            $delegated = $cm->get_delegated_section_info();
+            if ($delegated) {
+                // A subsection the user cannot open hides what is in it.
+                $found = $cm->uservisible ? self::first_pending($delegated, $completion, $userid) : null;
+                if ($found) {
+                    return $found;
+                }
+                continue;
+            }
+            // Not is_visible_on_course_page(): that is true of a restricted activity, whose name must not show.
+            if (
+                !$cm->uservisible || $cm->deletioninprogress || $cm->is_stealth() || !$cm->is_of_type_that_can_display()
+                    || $cm->completion == COMPLETION_TRACKING_NONE || !$cm->get_url()
+            ) {
+                continue;
+            }
+            // Done as core counts it for the percentage: a failing grade is not.
+            $state = $completion->get_data($cm, true, $userid)->completionstate;
+            if ($state != COMPLETION_COMPLETE && $state != COMPLETION_COMPLETE_PASS) {
+                return $cm;
+            }
+        }
+        return null;
+    }
 }
