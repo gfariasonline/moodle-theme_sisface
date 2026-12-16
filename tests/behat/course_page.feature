@@ -63,3 +63,25 @@ Feature: Course page
       | Page content | Text |
     And I should see "Reading three"
     And ".sf-courseband" "css_element" should exist
+
+  Scenario: A teacher moves an activity and selects it in bulk while editing
+    Given I log in as "teacher1"
+    And I am on "Course one" course homepage with editing mode on
+    When I open "Reading one" actions menu
+    And I click on "Move" "link" in the "Reading one" activity
+    And I click on "Reading two" "link" in the "Move activity" "dialogue"
+    Then "Reading one" "activity" should appear after "Reading two" "activity"
+    And I click on "Bulk actions" "button"
+    And I click on "Select activity Reading one" "checkbox"
+    And I should see "1 selected"
+
+  Scenario: The floating buttons cover no control on a phone and while editing
+    Given I change window size to "mobile"
+    And I log in as "student1"
+    When I am on "Course one" course homepage
+    Then no floating button covers a control of the page
+    And I change window size to "large"
+    And I log out
+    And I log in as "teacher1"
+    And I am on "Course one" course homepage with editing mode on
+    And no floating button covers a control of the page

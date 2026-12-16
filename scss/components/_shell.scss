@@ -168,3 +168,21 @@ $sf-shell-bar: 48px;
         background-color: #fff;
     }
 }
+
+// On phones Boost floats the index and block buttons over the page, where they cover its controls. They take a row of
+// their own at the top instead, and scroll away with it.
+@media screen {
+    @include media-breakpoint-down(md) {
+        #page.drawers .drawer-toggles .drawer-toggler {
+            position: static;
+            margin-bottom: 0.5rem;
+        }
+    }
+
+    // While editing, the "?" button of Boost floats over the menus at the end of each row: they end before it.
+    @include media-breakpoint-up(md) {
+        body.editing.path-course-view #region-main {
+            padding-inline-end: 3rem;
+        }
+    }
+}

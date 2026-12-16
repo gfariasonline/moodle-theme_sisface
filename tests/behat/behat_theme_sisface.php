@@ -411,4 +411,40 @@ class behat_theme_sisface extends behat_base {
             throw new \Moodle\BehatExtension\Exception\SkippedException();
         }
     }
+
+    /**
+     * Scrolls the whole page and fails if a floating button of the page ever lies over a link or control of its content.
+     *
+     * @Then /^no floating button covers a control of the page$/
+     */
+    public function no_floating_button_covers_a_control(): void {
+        // The top bar is absolute on Behat sites only, which would move everything up.
+        $script = <<<'JS'
+(function() {
+    document.body.classList.remove('behat-site');
+    const seen = e => e.getBoundingClientRect().width > 2 && getComputedStyle(e).visibility !== 'hidden';
+    const floats = [...document.querySelectorAll('.btn-footer-popover, .drawer-toggles .drawer-toggler button')];
+    const targets = [...document.querySelectorAll('#page-content a, #page-content button, .collapsesections')];
+    const page = document.getElementById('page');
+    const scroller = page.scrollHeight > page.clientHeight + 5 ? page : document.scrollingElement;
+    const hits = [];
+    for (let y = 0; y <= scroller.scrollHeight; y += 20) {
+        scroller.scrollTop = y;
+        floats.filter(seen).forEach(f => targets.filter(seen).forEach(t => {
+            const a = f.getBoundingClientRect(), b = t.getBoundingClientRect();
+            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+                    Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
+                hits.push((t.textContent.trim().slice(0, 40) || t.className) + ' [' + getComputedStyle(f.closest('.drawer-toggler') || f).position + ' ' + Math.round(a.top) + ' w' + innerWidth + ']');
+            }
+        }));
+    }
+    scroller.scrollTop = 0;
+    return [...new Set(hits)].join(' | ');
+})()
+JS;
+        $hits = $this->evaluate_script('return ' . $script . ';');
+        if ($hits !== '') {
+            throw new \Behat\Mink\Exception\ExpectationException("Covered controls: {$hits}", $this->getSession());
+        }
+    }
 }
