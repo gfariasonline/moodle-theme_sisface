@@ -29,9 +29,13 @@ namespace theme_sisface\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class vlibras {
-    /** @var string[] Page layouts that may have it. */
+    /** @var string[] Page layouts that may have it. The report layout is left out: administration pages use it. */
     public const LAYOUTS = ['base', 'standard', 'course', 'coursecategory', 'incourse', 'frontpage', 'mycourses',
-        'mydashboard', 'mypublic', 'report'];
+        'mydashboard', 'mypublic'];
+
+    /** @var string[] Starts of the local paths that never have it: sign in, keys and passwords, accounts, administration. */
+    private const EXCLUDED_PATHS = ['/admin/', '/auth/', '/cohort/', '/enrol/', '/login/', '/mod/quiz/startattempt.php',
+        '/report/', '/tag/manage.php', '/user/'];
 
     /** @var string[] Sides of the screen, the default first. */
     public const POSITIONS = ['R', 'L'];
@@ -53,7 +57,7 @@ final class vlibras {
     /**
      * Whether a page of this layout and address may have it.
      *
-     * The folders of signing in, administration and user accounts are left out whatever layout their pages declare.
+     * The paths of signing in, administration and user accounts are left out whatever layout their pages declare.
      *
      * @param string $layout Page layout.
      * @param string $path Address of the page relative to the site, empty when the page has none.
@@ -63,8 +67,8 @@ final class vlibras {
         if ($path === '' || !in_array($layout, self::LAYOUTS, true)) {
             return false;
         }
-        foreach (['login', 'user', 'admin'] as $folder) {
-            if (str_starts_with($path, '/' . $folder . '/')) {
+        foreach (self::EXCLUDED_PATHS as $excluded) {
+            if (str_starts_with($path, $excluded)) {
                 return false;
             }
         }
@@ -84,6 +88,10 @@ final class vlibras {
             return false;
         }
         if (empty(get_config('theme_sisface', 'vlibrasenabled'))) {
+            return false;
+        }
+        // Administration pages outside /admin/ say so in their page type.
+        if (str_starts_with((string) $page->pagetype, 'admin-')) {
             return false;
         }
         $installed = \core_component::get_component_directory('local_vlibras') !== null

@@ -114,6 +114,8 @@ export const init = config => {
     const button = (text = '', className = '') => {
         const element = make('button', text, className);
         element.type = 'button';
+        // VLibras takes every click while its window is open: this class lets the click reach the button.
+        element.classList.add('vlibras-links');
         return element;
     };
     const icon = key => createIcon(doc, key);
@@ -313,6 +315,10 @@ export const init = config => {
         launcher.setAttribute('aria-expanded', 'false');
         if (restoreFocus) {
             (returnFocus?.isConnected ? returnFocus : launcher).focus();
+            // The host of another program's shadow tree cannot take the focus back: the icon takes it.
+            if (returnFocus?.shadowRoot && doc.activeElement !== returnFocus) {
+                launcher.focus();
+            }
         }
         returnFocus = null;
     };

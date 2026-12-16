@@ -90,7 +90,7 @@ final class vlibras_test extends \advanced_testcase {
      */
     public function test_excluded_layouts(): void {
         set_config('vlibrasenabled', 1, 'theme_sisface');
-        foreach (['login', 'admin', 'secure', 'popup', 'embedded', 'maintenance', 'print', 'redirect', 'report2'] as $layout) {
+        foreach (['login', 'admin', 'secure', 'popup', 'embedded', 'maintenance', 'print', 'redirect', 'report'] as $layout) {
             [$page] = $this->page($layout);
             $this->assertFalse(vlibras::is_active($page), $layout);
         }
@@ -106,7 +106,8 @@ final class vlibras_test extends \advanced_testcase {
     public function test_excluded_paths(): void {
         set_config('vlibrasenabled', 1, 'theme_sisface');
         $paths = ['/login/index.php', '/login/signup.php', '/login/change_password.php', '/admin/search.php',
-            '/user/edit.php', '/user/editadvanced.php', '/user/profile.php'];
+            '/user/edit.php', '/user/editadvanced.php', '/user/profile.php', '/report/log/index.php', '/cohort/index.php',
+            '/tag/manage.php', '/auth/oauth2/confirm-account.php', '/enrol/index.php', '/mod/quiz/startattempt.php'];
         foreach ($paths as $path) {
             [$page] = $this->page('standard', $path);
             $this->assertFalse(vlibras::is_active($page), $path);
@@ -117,6 +118,16 @@ final class vlibras_test extends \advanced_testcase {
         [$page] = $this->page('standard', '/course/view.php?returnto=/admin/');
         $this->assertTrue(vlibras::is_active($page));
         $this->assertFalse(vlibras::allows('standard', ''), 'A page without address is left out.');
+    }
+
+    /**
+     * An administration page declared elsewhere is known by its page type.
+     */
+    public function test_excluded_page_type(): void {
+        set_config('vlibrasenabled', 1, 'theme_sisface');
+        [$page] = $this->page('standard', '/blocks/html/manage.php');
+        $page->set_pagetype('admin-setting-blocks');
+        $this->assertFalse(vlibras::is_active($page));
     }
 
     /**

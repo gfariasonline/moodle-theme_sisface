@@ -37,3 +37,7 @@ Feature: VLibras of the theme
     Then "script#sf-vlibras" "css_element" should not exist
     When I visit "/admin/search.php"
     Then "script#sf-vlibras" "css_element" should not exist
+    When I visit "/report/security/index.php"
+    Then "script#sf-vlibras" "css_element" should not exist
+    When I visit "/cohort/index.php"
+    Then "script#sf-vlibras" "css_element" should not exist

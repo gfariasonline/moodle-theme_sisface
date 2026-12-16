@@ -17,6 +17,21 @@ $sf-vlibras: '#vlibras-access-wrapper, #vlibras-app-root';
     }
 }
 
+// While its window is open VLibras reads whatever is clicked, and fails on the icon of a button that has no text: the
+// click is given to the button itself.
+body.sf-vlibras-left,
+body.sf-vlibras-right {
+    button,
+    a,
+    [role="button"] {
+        i,
+        svg,
+        .icon {
+            pointer-events: none;
+        }
+    }
+}
+
 @media screen {
     @include media-breakpoint-up(lg) {
         // Never over the side menu, nor over an open drawer (the pages with the side menu set their drawers apart from the
