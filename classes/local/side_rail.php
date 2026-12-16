@@ -54,10 +54,18 @@ class side_rail {
      * @return bool
      */
     public static function is_enabled(\moodle_page $page, \theme_config $theme): bool {
+        return self::uses_side_menu($theme) && in_array($page->pagelayout, self::LAYOUTS, true);
+    }
+
+    /**
+     * Whether the current user has the side menu: chosen in the settings and logged in, not as a guest.
+     *
+     * @param \theme_config $theme Theme of the page.
+     * @return bool
+     */
+    public static function uses_side_menu(\theme_config $theme): bool {
         // A position that was never saved is the default, side.
-        return ($theme->settings->navposition ?? 'side') === 'side'
-            && isloggedin() && !isguestuser()
-            && in_array($page->pagelayout, self::LAYOUTS, true);
+        return ($theme->settings->navposition ?? 'side') === 'side' && isloggedin() && !isguestuser();
     }
 
     /**

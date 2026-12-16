@@ -75,15 +75,13 @@ class frontpage_sections {
     }
 
     /**
-     * Whether the sections are shown to the current user: to everybody, or only to who is not logged in.
+     * Whether the sections are shown to the current user: only to who is not logged in, or to everybody.
      *
      * @return bool A guest user counts as not logged in.
      */
     public function is_visible(): bool {
-        if ($this->setting('sectionsaudience') === 'guests') {
-            return !isloggedin() || isguestuser();
-        }
-        return true;
+        // Anything but "all", a setting that was never saved included, is the default: only who is not logged in.
+        return $this->setting('sectionsaudience') === 'all' || !isloggedin() || isguestuser();
     }
 
     /**

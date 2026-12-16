@@ -80,11 +80,12 @@ final class footer_test extends \advanced_testcase {
     }
 
     /**
-     * With nothing configured there is no footer.
+     * With nothing configured and the site name line off there is no footer.
      */
     public function test_footer_null_when_empty(): void {
         global $PAGE;
         $this->resetAfterTest();
+        set_config('footersitename', 0, 'theme_sisface');
         $renderer = $this->get_renderer();
         $this->assertNull($renderer->sisface_footer());
         $boost = new \theme_boost\output\core_renderer($PAGE, RENDERER_TARGET_GENERAL);
@@ -261,5 +262,42 @@ final class footer_test extends \advanced_testcase {
         $html = $this->get_renderer()->standard_after_main_region_html();
         $this->assertStringContainsString('href="https://example.com/?a=1&amp;b=2"', $html);
         $this->assertStringNotContainsString('&amp;amp;', $html);
+    }
+
+    /**
+     * Out of the box the bottom strip says the year and the site name, also when the setting was never saved.
+     */
+    public function test_site_name_line_by_default(): void {
+        global $SITE;
+        $this->resetAfterTest();
+        $this->assertEquals(1, get_config('theme_sisface', 'footersitename'));
+        $SITE->fullname = 'Cats & <b>dogs</b>';
+        $line = '© ' . userdate(time(), '%Y') . ' Cats &amp; dogs';
+        foreach ([true, false] as $saved) {
+            if (!$saved) {
+                unset_config('footersitename', 'theme_sisface');
+            }
+            $context = $this->get_renderer()->sisface_footer();
+            $this->assertSame($line, $context['bottombartext']);
+            $this->assertFalse((bool) $context['hasmain']);
+            $this->assertStringContainsString($line, $this->get_renderer('login')->login_strip());
+        }
+    }
+
+    /**
+     * The administrator's bottom text replaces the line, and a copyright text makes it redundant in the footer.
+     */
+    public function test_site_name_line_never_doubles(): void {
+        $this->resetAfterTest();
+        set_config('bottombartext', 'Own strip', 'theme_sisface');
+        $this->assertSame('Own strip', $this->get_renderer()->sisface_footer()['bottombartext']);
+
+        set_config('bottombartext', '', 'theme_sisface');
+        set_config('footercopyright', '2026 Example', 'theme_sisface');
+        $context = $this->get_renderer()->sisface_footer();
+        $this->assertSame('', $context['bottombartext']);
+        $this->assertSame('2026 Example', $context['copyright']);
+        // The login page does not print the copyright text, so the line stays there.
+        $this->assertStringContainsString('©', $this->get_renderer('login')->login_strip());
     }
 }

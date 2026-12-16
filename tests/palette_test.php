@@ -279,4 +279,26 @@ final class palette_test extends \advanced_testcase {
         $this->assertStringContainsString('$sf-hero-title: #08265d;', $scss);
         $this->assertStringContainsString('$sf-hero-text: #4c6384;', $scss);
     }
+
+    /**
+     * The text of the side menu and of the dashboard band holds 4.5:1 on any colour, mid tones included.
+     *
+     * @dataProvider rail_colour_provider
+     * @param string $rail Configured colour.
+     */
+    public function test_rail_text_keeps_aa_contrast(string $rail): void {
+        $scss = palette::scss((object) ['railcolor' => $rail]);
+        $this->assertMatchesRegularExpression('~\$sf-on-rail: #[0-9a-f]{3,6};~i', $scss);
+        preg_match('~\$sf-on-rail: (#[0-9a-f]+);~i', $scss, $match);
+        $this->assertGreaterThanOrEqual(palette::MIN_CONTRAST, palette::contrast($match[1], $rail));
+    }
+
+    /**
+     * Rail colours: default, very light, black and mid tones that neither white nor dark grey can be read on.
+     *
+     * @return array[]
+     */
+    public static function rail_colour_provider(): array {
+        return [['#08265d'], ['#ffffff'], ['#000000'], ['#808080'], ['#777777'], ['#e0445a'], ['#0d8a8a']];
+    }
 }

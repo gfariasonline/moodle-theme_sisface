@@ -49,10 +49,13 @@ export const init = () => {
     const button = rail.querySelector('[data-action="sf-rail-toggle"]');
     const compact = !!rail.dataset.compact;
 
-    const isExpanded = () => button.getAttribute('aria-expanded') === 'true';
+    // The name and the icon of the button follow this attribute, through the stylesheet.
+    const isExpanded = () => button.dataset.expanded === 'true';
     const isOverPage = () => document.body.classList.contains(CLASSES.OPEN);
 
-    const setExpanded = (expanded) => button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    const setExpanded = (expanded) => {
+        button.dataset.expanded = expanded ? 'true' : 'false';
+    };
 
     // Opens or closes the rail over the content; the saved choice stays as it is.
     const setOverPage = (open) => {

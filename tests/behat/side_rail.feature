@@ -25,34 +25,37 @@ Feature: Side rail menu
     And I visit "/my/"
     And "body.sf-has-rail .sf-rail" "css_element" should exist
     And ".primary-navigation" "css_element" should not be visible
-    When I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And the toggle of the side menu is named "Collapse menu"
+    When I click on "Collapse menu" "button" in the ".sf-rail" "css_element"
     Then "body.sf-rail-collapsed" "css_element" should exist
     And I reload the page
     And "body.sf-has-rail.sf-rail-collapsed .sf-rail" "css_element" should exist
-    And "[data-action='sf-rail-toggle'][aria-expanded='false']" "css_element" should exist
-    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And "[data-action='sf-rail-toggle'][data-expanded='false']" "css_element" should exist
+    And the toggle of the side menu is named "Expand menu"
+    And I click on "Expand menu" "button" in the ".sf-rail" "css_element"
     And I reload the page
     And "body.sf-rail-collapsed" "css_element" should not exist
 
   Scenario: Opening the rail on a course page does not change the saved choice
     Given I log in as "student1"
     And I visit "/my/"
-    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Collapse menu" "button" in the ".sf-rail" "css_element"
     And "body.sf-rail-collapsed" "css_element" should exist
     And I am on "Course one" course homepage
     And "body.sf-rail-compact .sf-rail" "css_element" should exist
-    When I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    When I click on "Expand menu" "button" in the ".sf-rail" "css_element"
+    And the toggle of the side menu is named "Collapse menu"
     Then "body.sf-rail-compact.sf-rail-open" "css_element" should exist
     And I press the escape key
     And "body.sf-rail-open" "css_element" should not exist
     And the focused element is "[data-action='sf-rail-toggle']" "css_element"
-    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Expand menu" "button" in the ".sf-rail" "css_element"
     And I click on "#region-main" "css_element"
     And "body.sf-rail-open" "css_element" should not exist
-    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Expand menu" "button" in the ".sf-rail" "css_element"
     And I click on "Dashboard" "link" in the ".sf-rail" "css_element"
     And "body.sf-has-rail.sf-rail-collapsed .sf-rail" "css_element" should exist
-    And "[data-action='sf-rail-toggle'][aria-expanded='false']" "css_element" should exist
+    And "[data-action='sf-rail-toggle'][data-expanded='false']" "css_element" should exist
 
   Scenario: A group of the narrow rail opens the rail
     Given the custom menu items are:
@@ -74,7 +77,7 @@ Feature: Side rail menu
       """
     And I log in as "student1"
     And I visit "/my/"
-    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Collapse menu" "button" in the ".sf-rail" "css_element"
     And "body.sf-rail-collapsed" "css_element" should exist
     When I click on ".sf-rail summary" "css_element"
     Then "body.sf-rail-collapsed.sf-rail-open" "css_element" should exist
@@ -87,7 +90,7 @@ Feature: Side rail menu
     And "body.sf-rail-open" "css_element" should not exist
     And I reload the page
     And "body.sf-rail-collapsed .sf-rail" "css_element" should exist
-    And "[data-action='sf-rail-toggle'][aria-expanded='false']" "css_element" should exist
+    And "[data-action='sf-rail-toggle'][data-expanded='false']" "css_element" should exist
 
   Scenario: With the menu on top there is no rail
     Given the following config values are set as admin:
@@ -97,3 +100,19 @@ Feature: Side rail menu
     Then "body.theme-sisface .sf-rail" "css_element" should not exist
     And ".sf-rail" "css_element" should not exist
     And ".primary-navigation" "css_element" should be visible
+
+  Scenario: On a small screen the native drawer takes the colours of the side menu
+    Given I change window size to "mobile"
+    And I log in as "student1"
+    And I visit "/my/"
+    When I click on "Side panel" "button"
+    Then "body.sf-side-menu #theme_boost-drawers-primary" "css_element" should be visible
+    And the drawer of the primary menu has the background "rgb(8, 38, 93)"
+
+  Scenario: With the menu on top the drawer stays native
+    Given I change window size to "mobile"
+    And the following config values are set as admin:
+      | navposition | top | theme_sisface |
+    And I log in as "student1"
+    When I visit "/my/"
+    Then "body.sf-side-menu" "css_element" should not exist

@@ -39,3 +39,15 @@ Feature: Dashboard band
     And I click on "To item \"Course overview\"" "button"
     And I reload the page
     Then "Timeline" "block" should appear before "Course overview" "block"
+
+  Scenario: The band greets the student in place of the page title, with one button and the site name in the footer
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And I log in as "student1"
+    When I visit "/my/"
+    Then ".sf-header-titleonly h1" "css_element" should exist
+    And "a.sf-dashband-button" "css_element" should exist in the ".sf-dashband" "css_element"
+    And I should see "My courses" in the "a.sf-dashband-button" "css_element"
+    And I should see "© " in the ".sf-footer-bottom" "css_element"
+    And I turn editing mode on
+    And ".sf-header-titleonly" "css_element" should not exist

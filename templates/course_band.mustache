@@ -51,7 +51,8 @@
 <div class="sf-courseband header-maxwidth d-print-none{{#editing}} sf-courseband-editing{{/editing}}">
     <div class="sf-courseband-inner">
         {{#imageurl}}<img class="sf-courseband-image" src="{{.}}" alt="">{{/imageurl}}
-        <div class="sf-courseband-shade" aria-hidden="true"></div>
+        {{! Everything with text sits on the scrim of this box; the image stays clear above it. }}
+        <div class="sf-courseband-content">
         {{{header}}}
         {{#hasprogress}}
             <div class="sf-courseband-status">
@@ -75,5 +76,6 @@
                 {{/nexturl}}
             </div>
         {{/hasprogress}}
+        </div>
     </div>
 </div>

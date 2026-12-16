@@ -63,6 +63,36 @@ class behat_theme_sisface extends behat_base {
     }
 
     /**
+     * Checks the name of the toggle of the side menu: the text it renders, which the narrow menu keeps out of sight.
+     *
+     * @Then /^the toggle of the side menu is named "(?P<name_string>[^"]*)"$/
+     * @param string $name Expected name.
+     */
+    public function the_toggle_of_the_side_menu_is_named(string $name): void {
+        $actual = $this->evaluate_script(
+            "return document.querySelector('[data-action=\"sf-rail-toggle\"]').innerText.trim();"
+        );
+        if ($actual !== $name) {
+            throw new ExpectationException("The toggle is named \"$actual\" instead of \"$name\"", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks the background colour of the native drawer of the primary menu.
+     *
+     * @Then /^the drawer of the primary menu has the background "(?P<colour_string>[^"]*)"$/
+     * @param string $colour Computed colour, as rgb(r, g, b).
+     */
+    public function the_drawer_of_the_primary_menu_has_the_background(string $colour): void {
+        $actual = $this->evaluate_script(
+            "return getComputedStyle(document.getElementById('theme_boost-drawers-primary')).backgroundColor;"
+        );
+        if ($actual !== $colour) {
+            throw new ExpectationException("The drawer background is $actual instead of $colour", $this->getSession());
+        }
+    }
+
+    /**
      * Checks the frame of a login model: its class is present, Boost's left panel is not, and exactly one logo is
      * printed, and it is the frame's, loaded and visible (the native templates print none), and there is one h1.
      *

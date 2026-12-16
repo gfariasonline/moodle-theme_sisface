@@ -203,7 +203,11 @@ class palette {
             $scss .= '$sf-' . $name . ': ' . $colours[$key] . ";\n";
             if ($name !== 'cta') {
                 // The call to action text colour is chosen below, against every stop of its gradient.
-                $scss .= '$sf-on-' . $name . ': ' . self::text_on($colours[$key]) . ";\n";
+                $on = self::text_on($colours[$key]);
+                // The side menu and the dashboard band carry much text: a mid tone that neither white nor dark grey
+                // can be read on gets black or white.
+                $on = $name === 'rail' ? self::readable($on, $colours[$key]) : $on;
+                $scss .= '$sf-on-' . $name . ': ' . $on . ";\n";
             }
         }
         $cta = self::cta_gradient($colours['ctacolor']);

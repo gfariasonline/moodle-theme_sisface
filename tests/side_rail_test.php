@@ -206,13 +206,13 @@ final class side_rail_test extends \advanced_testcase {
         $PAGE->set_primary_active_tab('myhome');
         $html = $renderer->standard_top_of_body_html();
         $this->assertStringContainsString('aria-label="Main menu"', $html);
-        $this->assertStringContainsString('aria-expanded="true"', $html);
+        $this->assertStringContainsString('data-expanded="true"', $html);
         $this->assertSame(1, substr_count($html, 'aria-current="page"'));
 
         set_user_preference('theme_sisface_railcollapsed', 1);
-        $this->assertStringContainsString('aria-expanded="false"', $this->get_renderer()->standard_top_of_body_html());
+        $this->assertStringContainsString('data-expanded="false"', $this->get_renderer()->standard_top_of_body_html());
         unset_user_preference('theme_sisface_railcollapsed');
-        $this->assertStringContainsString('aria-expanded="false"', $this->get_renderer('course')->standard_top_of_body_html());
+        $this->assertStringContainsString('data-expanded="false"', $this->get_renderer('course')->standard_top_of_body_html());
 
         set_config('navposition', 'top', 'theme_sisface');
         $this->assertStringNotContainsString('sf-rail', $this->get_renderer()->standard_top_of_body_html());
@@ -229,11 +229,12 @@ final class side_rail_test extends \advanced_testcase {
             '/^sf-/',
             explode(' ', $this->get_renderer($layout)->body_css_classes())
         ));
-        $this->assertSame(['sf-has-rail'], $classes('standard'));
-        $this->assertSame(['sf-has-rail', 'sf-rail-compact'], $classes('course'));
+        $this->assertSame(['sf-side-menu', 'sf-has-rail'], $classes('standard'));
+        $this->assertSame(['sf-side-menu', 'sf-has-rail', 'sf-rail-compact'], $classes('course'));
         set_user_preference('theme_sisface_railcollapsed', 1);
-        $this->assertSame(['sf-has-rail', 'sf-rail-collapsed'], $classes('standard'));
-        $this->assertSame([], $classes('login'));
+        $this->assertSame(['sf-side-menu', 'sf-has-rail', 'sf-rail-collapsed'], $classes('standard'));
+        // The side menu class stays on layouts without the rail.
+        $this->assertSame(['sf-side-menu'], $classes('login'));
         set_config('navposition', 'top', 'theme_sisface');
         $this->assertSame([], $classes('course'));
     }
@@ -260,5 +261,45 @@ final class side_rail_test extends \advanced_testcase {
         $scss = \theme_sisface\local\palette::scss((object) ['railcolor' => '#ffffff']);
         $this->assertStringContainsString('$sf-rail: #ffffff;', $scss);
         $this->assertStringContainsString('$sf-on-rail: #212529;', $scss);
+    }
+
+    /**
+     * The toggle is named after what it does, in both states, with no expanded state nor controlled list to
+     * contradict the name: the list never hides, it only gets narrow.
+     */
+    public function test_toggle_name_follows_the_state(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        preg_match('~<button[^>]*sf-rail-toggle.*?</button>~s', $html, $match);
+        $button = $match[0];
+        $this->assertStringContainsString('<span class="sf-rail-when-expanded">Collapse menu</span>', $button);
+        $this->assertStringContainsString('<span class="sf-rail-when-collapsed">Expand menu</span>', $button);
+        $this->assertStringNotContainsString('aria-expanded', $button);
+        $this->assertStringNotContainsString('aria-controls', $button);
+        $this->assertStringNotContainsString('fa-bars', $button);
+    }
+
+    /**
+     * The body says that the site uses the side menu, on every layout, so that the drawer of small screens takes its
+     * colours: not for guests, visitors nor with the menu on top.
+     */
+    public function test_side_menu_body_class(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        foreach (['frontpage', 'standard', 'course'] as $layout) {
+            $this->assertStringContainsString('sf-side-menu', $this->get_renderer($layout)->body_css_classes());
+        }
+
+        set_config('navposition', 'top', 'theme_sisface');
+        \theme_reset_all_caches();
+        $this->assertStringNotContainsString('sf-side-menu', $this->get_renderer()->body_css_classes());
+
+        set_config('navposition', 'side', 'theme_sisface');
+        \theme_reset_all_caches();
+        $this->setGuestUser();
+        $this->assertStringNotContainsString('sf-side-menu', $this->get_renderer()->body_css_classes());
+        $this->setUser(0);
+        $this->assertStringNotContainsString('sf-side-menu', $this->get_renderer()->body_css_classes());
     }
 }

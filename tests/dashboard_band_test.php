@@ -97,6 +97,24 @@ final class dashboard_band_test extends \advanced_testcase {
     }
 
     /**
+     * The header of the dashboard after something is done to the page.
+     *
+     * @param callable $change Receives the page.
+     * @return string HTML.
+     */
+    private function header_html_with(callable $change): string {
+        global $PAGE, $USER;
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\context_user::instance($USER->id));
+        $PAGE->set_url('/my/index.php');
+        $PAGE->set_pagelayout('mydashboard');
+        $PAGE->set_pagetype('my-index');
+        $PAGE->force_theme('sisface');
+        $change($PAGE);
+        return $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL)->full_header();
+    }
+
+    /**
      * Without any access the band has no course.
      */
     public function test_export_without_access(): void {
@@ -239,5 +257,44 @@ final class dashboard_band_test extends \advanced_testcase {
 
         $this->setGuestUser();
         $this->assertStringNotContainsString('sf-dashband', $this->header_html());
+    }
+
+    /**
+     * The page title repeats the greeting: with the band and nothing else in the header it is hidden from sight only.
+     */
+    public function test_title_hidden_only_when_alone(): void {
+        global $PAGE;
+        $this->student();
+        $html = $this->header_html();
+        $this->assertStringContainsString('<div class="sf-header-titleonly">', $html);
+        $this->assertSame(1, substr_count($html, '<h1'));
+
+        // A button in the header, as the one that resets the dashboard while editing.
+        $html = $this->header_html_with(fn(\moodle_page $page) => $page->set_button('<button>Reset</button>'));
+        $this->assertStringNotContainsString('sf-header-titleonly', $html);
+        $html = $this->header_html_with(fn(\moodle_page $page) => $page->add_header_action('<button>Do</button>'));
+        $this->assertStringNotContainsString('sf-header-titleonly', $html);
+        // A layout with the breadcrumb.
+        $this->assertStringNotContainsString('sf-header-titleonly', $this->header_html('standard'));
+
+        set_config('dashboardband', 0, 'theme_sisface');
+        $this->assertStringNotContainsString('sf-header-titleonly', $this->header_html());
+    }
+
+    /**
+     * One filled button in the colours of the band; my courses is the button only when there is no course.
+     */
+    public function test_band_buttons(): void {
+        set_config('enablecompletion', 1);
+        $user = $this->student();
+        $html = $this->header_html();
+        $this->assertMatchesRegularExpression('~<a class="btn sf-dashband-button" href="[^"]+/my/courses.php">~', $html);
+        $this->assertStringNotContainsString('sf-dashband-all', $html);
+
+        $this->visit($user, 1000);
+        $html = $this->header_html();
+        $this->assertMatchesRegularExpression('~<a class="btn sf-dashband-button" href="[^"]+/course/view.php~', $html);
+        $this->assertMatchesRegularExpression('~<a class="sf-dashband-all" href="[^"]+/my/courses.php">~', $html);
+        $this->assertStringNotContainsString('btn-primary', $html);
     }
 }

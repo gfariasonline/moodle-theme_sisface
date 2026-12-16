@@ -63,11 +63,16 @@
         {{/course}}
         <div class="sf-dashband-actions">
             {{#course}}
-                <a class="btn btn-primary" href="{{url}}" aria-describedby="sf-dashband-name">{{#str}}dashboardcontinue, theme_sisface{{/str}}</a>
+                <a class="btn sf-dashband-button" href="{{url}}" aria-describedby="sf-dashband-name">{{#str}}dashboardcontinue, theme_sisface{{/str}}</a>
+                {{#mycoursesurl}}
+                    <a class="sf-dashband-all" href="{{.}}">{{#str}}mycourses, moodle{{/str}}</a>
+                {{/mycoursesurl}}
             {{/course}}
-            {{#mycoursesurl}}
-                <a class="sf-dashband-all" href="{{.}}">{{#str}}mycourses, moodle{{/str}}</a>
-            {{/mycoursesurl}}
+            {{^course}}
+                {{#mycoursesurl}}
+                    <a class="btn sf-dashband-button" href="{{.}}">{{#str}}mycourses, moodle{{/str}}</a>
+                {{/mycoursesurl}}
+            {{/course}}
         </div>
     </div>
 </section>

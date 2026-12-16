@@ -38,12 +38,20 @@
 }}
 <nav class="sf-rail d-print-none" aria-label="{{#str}}siderail, theme_sisface{{/str}}" data-region="sf-rail"
         data-compact="{{#compactpage}}1{{/compactpage}}">
+    {{!
+        The name says what the button does, so it has no aria-expanded to contradict it, and no aria-controls: the list
+        never hides. The stylesheet shows the icon and the name of the state in data-expanded.
+    }}
     <button type="button" class="sf-rail-link sf-rail-toggle" data-action="sf-rail-toggle"
-            aria-expanded="{{#expanded}}true{{/expanded}}{{^expanded}}false{{/expanded}}" aria-controls="sf-rail-list">
-        <i class="fa-solid fa-bars sf-rail-icon" aria-hidden="true"></i>
-        <span class="sf-rail-text">{{#str}}siderailtoggle, theme_sisface{{/str}}</span>
+            data-expanded="{{#expanded}}true{{/expanded}}{{^expanded}}false{{/expanded}}">
+        <i class="fa-solid fa-angles-left sf-rail-icon sf-rail-when-expanded" aria-hidden="true"></i>
+        <i class="fa-solid fa-angles-right sf-rail-icon sf-rail-when-collapsed" aria-hidden="true"></i>
+        <span class="sf-rail-text">
+            <span class="sf-rail-when-expanded">{{#str}}siderailcollapse, theme_sisface{{/str}}</span>
+            <span class="sf-rail-when-collapsed">{{#str}}siderailexpand, theme_sisface{{/str}}</span>
+        </span>
     </button>
-    <ul class="sf-rail-list" id="sf-rail-list">
+    <ul class="sf-rail-list">
         {{#items}}
             <li>
                 {{#haschildren}}

@@ -1,45 +1,60 @@
 // Course page: the native header over the course image (templates/course_band.mustache).
-// The band is dark in both colour modes: a fixed shade keeps white text at 4.5:1 or more, even over a white picture
-// (0.62 of black over white gives about 6:1) or a light rail colour.
+// The image is clear at the top of the band. The text sits at the bottom, on a scrim that reaches 0.6 of black before
+// the first line: white on it is 5.7:1 even over a white picture or a light rail colour (4.5:1 needs about 0.54).
+
+$sf-courseband-scrim: rgba(0, 0, 0, 0.6);
+$sf-courseband-fade: 3.5rem;
 
 .sf-courseband-inner {
     display: flex;
     position: relative;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 0.75rem;
-    min-height: 12rem;
+    min-height: 18rem;
     margin-bottom: 1rem;
-    padding: 1.25rem 1.5rem;
     border-radius: $sf-radius-card;
     background-image: linear-gradient(135deg, $sf-rail, mix($sf-rail, #000, 65%));
     color: #fff;
+
+    // The title wraps on narrow screens: more height keeps part of the picture clear.
+    @include media-breakpoint-down(md) {
+        min-height: 20rem;
+    }
 }
 
-// Both sit under what follows them in the document, without a stacking context that would trap the header menus.
-.sf-courseband-image,
-.sf-courseband-shade {
+// Under what follows it in the document, without a stacking context that would trap the header menus.
+.sf-courseband-image {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border-radius: inherit;
-}
-
-.sf-courseband-image {
     object-fit: cover;
 }
 
-.sf-courseband-shade {
-    background-color: rgba(0, 0, 0, 0.62);
+.sf-courseband-content {
+    display: flex;
+    position: relative;
+    flex-direction: column;
+    gap: 0.75rem;
+    // The text starts where the scrim is already whole.
+    padding: ($sf-courseband-fade + 0.25rem) 1.5rem 1.25rem;
+    border-radius: inherit;
+    background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0), $sf-courseband-scrim $sf-courseband-fade);
 }
 
-.sf-courseband-editing .sf-courseband-inner {
-    min-height: 0;
-    padding-block: 0.75rem;
+.sf-courseband-editing {
+    .sf-courseband-inner {
+        min-height: 0;
+    }
+
+    .sf-courseband-content {
+        padding-block: 0.75rem;
+        background: $sf-courseband-scrim;
+    }
 }
 
-.sf-courseband .sf-courseband-inner > #page-header {
+.sf-courseband .sf-courseband-content > #page-header {
     position: relative;
     max-width: none;
     margin: 0;

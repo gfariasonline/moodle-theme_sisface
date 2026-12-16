@@ -17,7 +17,8 @@
 /**
  * Footer settings tab of theme_sisface: brand block, link columns, social links, copyright and bottom strip.
  *
- * Included by settings.php, which provides $settings. Everything is empty by default except the page layouts.
+ * Included by settings.php, which provides $settings. Everything is empty by default except the page layouts and the
+ * site name line.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -102,6 +103,13 @@ $page->add(new admin_setting_configtext(
     get_string('bottombartext_desc', 'theme_sisface'),
     '',
     PARAM_TEXT
+));
+
+$page->add(new admin_setting_configcheckbox(
+    'theme_sisface/footersitename',
+    get_string('footersitename', 'theme_sisface'),
+    get_string('footersitename_desc', 'theme_sisface'),
+    1
 ));
 
 $settings->add($page);

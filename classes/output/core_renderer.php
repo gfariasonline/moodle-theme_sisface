@@ -89,6 +89,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
      */
     public function login_strip(): string {
         $text = self::format_footer_text((string) (get_config('theme_sisface', 'bottombartext') ?: ''));
+        // The copyright text is not printed here, so it does not replace the site name line.
+        $text = $text !== '' ? $text : self::site_name_line();
         if ($text === '') {
             return '';
         }
@@ -114,7 +116,26 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return parent::full_header();
         }
         $band = dashboard_band::export((int) $USER->id);
-        return parent::full_header() . $this->render_from_template('theme_sisface/dashboard_band', $band);
+        $header = parent::full_header();
+        if ($this->header_is_title_only()) {
+            $header = \html_writer::div($header, 'sf-header-titleonly');
+        }
+        return $header . $this->render_from_template('theme_sisface/dashboard_band', $band);
+    }
+
+    /**
+     * Whether the native header holds only the page title: no breadcrumb, heading button, header actions or extras.
+     *
+     * Call it after the parent's full_header(), which may add an action of its own.
+     *
+     * @return bool
+     */
+    private function header_is_title_only(): bool {
+        return !empty($this->page->layout_options['nonavbar'])
+            && trim((string) $this->page->button) === ''
+            && !$this->page->get_header_actions()
+            && !$this->page->get_header_extras()
+            && trim((string) $this->course_header()) === '';
     }
 
     /**
@@ -181,6 +202,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 && get_config('theme_sisface', 'sectioncards') !== '0'
         ) {
             $classes .= ' sf-section-cards';
+        }
+        // The drawer of small screens takes the colours of the side menu on every page that has it.
+        if (side_rail::uses_side_menu($this->page->theme)) {
+            $classes .= ' sf-side-menu';
         }
         if (side_rail::is_enabled($this->page, $this->page->theme)) {
             $classes .= ' sf-has-rail';
@@ -300,7 +325,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $logo = $this->page->theme->setting_file_url('footerlogo', 'footerlogo');
         $tagline = $text('footertagline');
         $copyright = $text('footercopyright');
+        // The line stands for both the copyright and the bottom text, so either of them replaces it.
         $bottombar = $text('bottombartext');
+        if ($bottombar === '' && $copyright === '') {
+            $bottombar = self::site_name_line();
+        }
         if (!$logo && $tagline === '' && !$columns && !$social && $copyright === '' && $bottombar === '') {
             return null;
         }
@@ -320,6 +349,20 @@ class core_renderer extends \theme_boost\output\core_renderer {
             'copyright' => $copyright,
             'bottombartext' => $bottombar,
         ];
+    }
+
+    /**
+     * The automatic bottom line: the year and the site name, unless the administrator turned it off.
+     *
+     * A setting that was never saved counts as on, its default.
+     *
+     * @return string Escaped text, empty when off.
+     */
+    private static function site_name_line(): string {
+        if (get_config('theme_sisface', 'footersitename') === '0') {
+            return '';
+        }
+        return '© ' . userdate(time(), '%Y') . ' ' . self::format_footer_text((string) get_site()->fullname);
     }
 
     /**

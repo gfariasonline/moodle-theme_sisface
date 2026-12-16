@@ -241,6 +241,7 @@ final class login_frame_test extends \advanced_testcase {
     public function test_login_strip(): void {
         $this->resetAfterTest();
         $renderer = $this->get_renderer();
+        set_config('footersitename', 0, 'theme_sisface');
         $this->assertSame('', $renderer->login_strip());
 
         set_config('bottombartext', 'Made <b>here</b> & there', 'theme_sisface');
