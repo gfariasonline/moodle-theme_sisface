@@ -30,6 +30,21 @@ use theme_sisface\local\footer_columns;
  */
 final class footer_test extends \advanced_testcase {
     /**
+     * The tests start from an empty footer, without the example one of a new installation.
+     */
+    protected function setUp(): void {
+        parent::setUp();
+        $this->resetAfterTest();
+        $names = ['footertagline', 'social_facebook', 'social_instagram', 'social_linkedin', 'social_youtube'];
+        foreach ([1, 2, 3] as $number) {
+            array_push($names, 'footercol' . $number . 'title', 'footercol' . $number . 'links');
+        }
+        foreach ($names as $name) {
+            unset_config($name, 'theme_sisface');
+        }
+    }
+
+    /**
      * Forces the theme and returns its renderer for a page layout.
      *
      * @param string $layout Page layout.
@@ -299,5 +314,45 @@ final class footer_test extends \advanced_testcase {
         $this->assertSame('2026 Example', $context['copyright']);
         // The login page does not print the copyright text, so the line stays there.
         $this->assertStringContainsString('©', $this->get_renderer('login')->login_strip());
+    }
+
+    /**
+     * A new installation has an example footer: a description, three columns of pages of the site and social links.
+     */
+    public function test_example_footer_by_default(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/adminlib.php');
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $theme = admin_get_root(true, true)->locate('themesettingsisface');
+        foreach ($theme->get_tabs() as $tab) {
+            if ($tab->name !== 'theme_sisface_footer') {
+                continue;
+            }
+            foreach ($tab->settings as $setting) {
+                $default = $setting->get_defaultsetting();
+                if ($default !== null && !is_array($default)) {
+                    set_config($setting->name, $default, 'theme_sisface');
+                }
+            }
+        }
+
+        $context = $this->get_renderer()->sisface_footer();
+        $this->assertNotSame('', $context['tagline']);
+        $this->assertCount(3, $context['columns']);
+        foreach ($context['columns'] as $column) {
+            $this->assertNotSame('', $column['title']);
+            // No line of the example is dropped as badly written.
+            $this->assertCount(3, $column['links']);
+            foreach ($column['links'] as $link) {
+                $this->assertStringStartsWith($CFG->wwwroot . '/', $link['url']);
+            }
+        }
+        $this->assertSame(['Facebook', 'Instagram', 'LinkedIn', 'YouTube'], array_column($context['social'], 'name'));
+        foreach ($context['social'] as $social) {
+            // Reserved for examples: nothing points to a real account.
+            $this->assertStringStartsWith('https://example.com/', $social['url']);
+        }
+        $this->assertStringContainsString('©', $context['bottombartext']);
     }
 }
