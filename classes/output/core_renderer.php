@@ -265,9 +265,6 @@ class core_renderer extends \theme_boost\output\core_renderer {
             if (get_user_preferences(side_rail::PREFERENCE, false)) {
                 $classes .= ' sf-rail-collapsed';
             }
-            if (side_rail::is_compact_page($this->page)) {
-                $classes .= ' sf-rail-compact';
-            }
         }
         return $classes;
     }
@@ -282,7 +279,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $html = parent::standard_top_of_body_html() . renderer_support::bootstrap_html($this->page, $this);
         if (side_rail::is_enabled($this->page, $this->page->theme)) {
             $context = side_rail::export($this->page, $this);
-            $context['expanded'] = !$context['compactpage'] && !$context['collapsed'];
+            $context['expanded'] = !$context['collapsed'];
             $html .= $this->render_from_template('theme_sisface/side_rail', $context);
             $this->page->requires->js_call_amd('theme_sisface/siderail', 'init');
         }

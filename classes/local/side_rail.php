@@ -34,9 +34,6 @@ class side_rail {
     /** @var string Name of the user preference that keeps the rail collapsed. */
     public const PREFERENCE = 'theme_sisface_railcollapsed';
 
-    /** @var string[] Layouts of pages that need the width: the rail is narrow on them and opens over the page. */
-    private const COMPACT_LAYOUTS = ['course', 'incourse'];
-
     /** @var string[] Font Awesome icon of each primary navigation key. */
     private const ICONS = [
         'home' => 'fa-solid fa-house',
@@ -75,21 +72,11 @@ class side_rail {
     }
 
     /**
-     * Whether the rail is narrow on this page whatever the user's preference.
-     *
-     * @param \moodle_page $page Page being rendered.
-     * @return bool
-     */
-    public static function is_compact_page(\moodle_page $page): bool {
-        return in_array($page->pagelayout, self::COMPACT_LAYOUTS, true);
-    }
-
-    /**
      * Returns the context of the side rail template.
      *
      * @param \moodle_page $page Page being rendered.
      * @param \core_renderer $output Renderer of the page.
-     * @return array Keys items, collapsed (the user's preference), compactpage, the header (brand, sitename,
+     * @return array Keys items, collapsed (the user's preference), the header (brand, sitename,
      *     siteinitial, logourl, homeurl) and the courses of {@see rail_courses::export()}.
      */
     public static function export(\moodle_page $page, \core_renderer $output): array {
@@ -107,7 +94,6 @@ class side_rail {
         return [
             'items' => self::items($data['mobileprimarynav']),
             'collapsed' => (bool) get_user_preferences(self::PREFERENCE, false),
-            'compactpage' => self::is_compact_page($page),
             'brand' => $brand,
             'sitename' => $sitename,
             'siteinitial' => self::initial($sitename),

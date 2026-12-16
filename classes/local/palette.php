@@ -311,6 +311,7 @@ class palette {
         $link = self::link_on($colours['maincolor'], $colours['pagecolor']);
         $scss .= '$link-color: ' . self::link_on($link, '#ffffff') . ";\n";
         $scss .= '$sf-page-bg: ' . $colours['pagecolor'] . ";\n";
+        $scss .= '$sf-muted-on-page: ' . self::readable(self::MUTED, $colours['pagecolor']) . ";\n";
         return $scss;
     }
 

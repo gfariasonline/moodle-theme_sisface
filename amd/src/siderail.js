@@ -16,9 +16,8 @@
 /**
  * Side rail menu: collapses and expands it.
  *
- * On most pages the toggle button saves the choice. On course and activity pages the rail stays narrow and opens over
- * the page, and so does a collapsed rail when a group of entries is used: then Esc or a click outside closes it and
- * nothing is saved.
+ * The toggle button saves the choice, which holds on every page. A collapsed rail also opens over the page when a group
+ * of entries is used: then Esc or a click outside closes it and nothing is saved.
  *
  * @module     theme_sisface/siderail
  * @copyright  2026 GFARIAS
@@ -47,7 +46,6 @@ export const init = () => {
         return;
     }
     const button = rail.querySelector('[data-action="sf-rail-toggle"]');
-    const compact = !!rail.dataset.compact;
 
     // The name and the icon of the button follow this attribute, through the stylesheet.
     const isExpanded = () => button.dataset.expanded === 'true';
@@ -63,7 +61,7 @@ export const init = () => {
         setExpanded(open);
     };
 
-    // Collapses or expands the rail for good, on the pages where it pushes the content.
+    // Collapses or expands the rail for good.
     const save = (expanded) => {
         setExpanded(expanded);
         document.body.classList.toggle(CLASSES.COLLAPSED, !expanded);
@@ -74,7 +72,7 @@ export const init = () => {
     };
 
     button.addEventListener('click', () => {
-        if (compact || isOverPage()) {
+        if (isOverPage()) {
             setOverPage(!isExpanded());
         } else {
             save(!isExpanded());

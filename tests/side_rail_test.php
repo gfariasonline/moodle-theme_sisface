@@ -122,19 +122,6 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
-     * Course and activity pages are the compact ones.
-     */
-    public function test_compact_pages(): void {
-        global $PAGE;
-        $this->resetAfterTest();
-        $layouts = ['course' => true, 'incourse' => true, 'mydashboard' => false, 'admin' => false, 'report' => false];
-        foreach ($layouts as $layout => $is) {
-            $this->get_renderer($layout);
-            $this->assertSame($is, side_rail::is_compact_page($PAGE), $layout);
-        }
-    }
-
-    /**
      * Only people who may administer the site get the site administration item.
      */
     public function test_site_administration_only_for_admins(): void {
@@ -219,7 +206,8 @@ final class side_rail_test extends \advanced_testcase {
         set_user_preference('theme_sisface_railcollapsed', 1);
         $this->assertStringContainsString('data-expanded="false"', $this->get_renderer()->standard_top_of_body_html());
         unset_user_preference('theme_sisface_railcollapsed');
-        $this->assertStringContainsString('data-expanded="false"', $this->get_renderer('course')->standard_top_of_body_html());
+        // The choice holds on course pages too.
+        $this->assertStringContainsString('data-expanded="true"', $this->get_renderer('course')->standard_top_of_body_html());
 
         set_config('navposition', 'top', 'theme_sisface');
         $this->assertStringNotContainsString('sf-rail', $this->get_renderer()->standard_top_of_body_html());
@@ -237,7 +225,7 @@ final class side_rail_test extends \advanced_testcase {
             explode(' ', $this->get_renderer($layout)->body_css_classes())
         ));
         $this->assertSame(['sf-side-menu', 'sf-has-rail'], $classes('standard'));
-        $this->assertSame(['sf-side-menu', 'sf-has-rail', 'sf-rail-compact'], $classes('course'));
+        $this->assertSame(['sf-side-menu', 'sf-has-rail'], $classes('course'));
         set_user_preference('theme_sisface_railcollapsed', 1);
         $this->assertSame(['sf-side-menu', 'sf-has-rail', 'sf-rail-collapsed'], $classes('standard'));
         // The side menu class stays on layouts without the rail.

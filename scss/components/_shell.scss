@@ -156,8 +156,13 @@ $sf-shell-bar: 48px;
         background-color: transparent;
     }
 
+    // The muted text of Boost does not reach 4.5:1 on the page colour.
+    .section-collapsemenu {
+        color: $sf-muted-on-page;
+    }
+
     // The course index and the blocks are panels, like the cards.
-    .drawer.drawer-left,
+    .drawer.drawer-left:not(.drawer-primary),
     .drawer.drawer-right {
         background-color: #fff;
     }

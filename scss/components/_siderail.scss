@@ -149,8 +149,7 @@ body.sf-side-menu .drawer.drawer-primary {
         body.sf-has-rail {
             --sf-rail-offset: #{$sf-rail-gap + $sf-rail-width};
 
-            &.sf-rail-collapsed,
-            &.sf-rail-compact {
+            &.sf-rail-collapsed {
                 --sf-rail-offset: #{$sf-rail-gap + $sf-rail-narrow};
             }
 
@@ -488,9 +487,8 @@ body.sf-side-menu .drawer.drawer-primary {
             }
         }
 
-        // Narrow: the preference on most pages and always on course pages, until opened over the page.
-        body.sf-rail-collapsed:not(.sf-rail-open),
-        body.sf-rail-compact:not(.sf-rail-open) {
+        // Narrow: the preference of the user, until opened over the page by one of its groups.
+        body.sf-rail-collapsed:not(.sf-rail-open) {
             .sf-rail {
                 width: $sf-rail-narrow;
             }

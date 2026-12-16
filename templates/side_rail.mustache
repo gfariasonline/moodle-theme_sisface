@@ -23,7 +23,6 @@
     * items - Menu entries: text, url, icon (Font Awesome classes), isactive, haschildren,
       isopen and children.
     * expanded - Whether the names are shown when the page loads.
-    * compactpage - Whether the rail opens over the page instead of pushing it.
     * brand - What the top shows: both, logo or text.
     * sitename, siteinitial, homeurl - Site short name, its first letter and the address of the site home.
     * logourl - Compact logo, empty to show the initial instead.
@@ -34,7 +33,6 @@
     Example context (json):
     {
         "expanded": true,
-        "compactpage": false,
         "sitename": "School",
         "siteinitial": "S",
         "brand": "both",
@@ -53,8 +51,7 @@
         ]
     }
 }}
-<nav class="sf-rail d-print-none" aria-label="{{#str}}siderail, theme_sisface{{/str}}" data-region="sf-rail"
-        data-compact="{{#compactpage}}1{{/compactpage}}">
+<nav class="sf-rail d-print-none" aria-label="{{#str}}siderail, theme_sisface{{/str}}" data-region="sf-rail">
     <div class="sf-rail-header">
         <a class="sf-rail-link sf-rail-brand sf-rail-brand-{{brand}}" href="{{homeurl}}">
             <span class="sf-rail-icon" aria-hidden="true">
