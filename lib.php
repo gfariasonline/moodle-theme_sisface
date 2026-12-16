@@ -86,6 +86,53 @@ function theme_sisface_get_pre_scss($theme): string {
 }
 
 /**
+ * Hides the container queries from the CSS parser of core, on right-to-left pages only.
+ *
+ * To flip a stylesheet core parses it again, and its parser does not know @container: it reads the block as a list of
+ * declarations, drops the rules inside and eats the rule that follows. It does know @media, so for that pass the
+ * queries travel as @media rules with a marker, which theme_sisface_process_css_tree() turns back. This covers every
+ * container query of the stylesheet, also those of core and of other plugins. Left-to-right CSS is not touched and
+ * not parsed again.
+ *
+ * @param string $css The whole stylesheet.
+ * @param theme_config $theme The theme config object.
+ * @return string
+ */
+function theme_sisface_process_css(string $css, theme_config $theme): string {
+    // The tree processor makes core parse the CSS, so it is set only when the parse happens anyway.
+    $theme->csstreepostprocessor = null;
+    if (!$theme->get_rtl_mode()) {
+        return $css;
+    }
+    $theme->csstreepostprocessor = 'theme_sisface_process_css_tree';
+    return preg_replace('/@container(?=[\s(])([^{};]*)\{/', '@media -sf-container$1{', $css) ?? $css;
+}
+
+/**
+ * Turns the marked @media rules of a flipped stylesheet back into container queries.
+ *
+ * @param \Sabberworm\CSS\CSSList\CSSBlockList $list The parsed stylesheet, or one of its blocks.
+ * @param theme_config $theme The theme config object (unused).
+ */
+function theme_sisface_process_css_tree(\Sabberworm\CSS\CSSList\CSSBlockList $list, theme_config $theme): void {
+    foreach ($list->getContents() as $item) {
+        if (!$item instanceof \Sabberworm\CSS\CSSList\CSSBlockList) {
+            continue;
+        }
+        theme_sisface_process_css_tree($item, $theme);
+        if (
+            $item instanceof \Sabberworm\CSS\CSSList\AtRuleBlockList && $item->atRuleName() === 'media'
+                && str_starts_with($item->atRuleArgs(), '-sf-container')
+        ) {
+            $query = trim(substr($item->atRuleArgs(), strlen('-sf-container')));
+            $container = new \Sabberworm\CSS\CSSList\AtRuleBlockList('container', $query);
+            $container->setContents($item->getContents());
+            $list->replace($item, $container);
+        }
+    }
+}
+
+/**
  * Returns the file areas that are public, served even before login. Each task adds its own.
  *
  * @return string[]

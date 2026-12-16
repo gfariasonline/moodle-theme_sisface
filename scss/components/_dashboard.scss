@@ -137,16 +137,33 @@ $sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
             border-radius: 0 0 $sf-radius-card $sf-radius-card;
         }
     }
+
+    // The number of cards in a row follows the width of the block, not of the window: the block may share the row
+    // with the timeline.
+    .card-grid > .col {
+        flex: 0 0 100%;
+        max-width: 100%;
+
+        @container sf-overview (min-width: 460px) {
+            flex-basis: 50%;
+            max-width: 50%;
+        }
+
+        @container sf-overview (min-width: 700px) {
+            flex-basis: 33.3333%;
+            max-width: 33.3333%;
+        }
+
+        @container sf-overview (min-width: 992px) {
+            flex-basis: 25%;
+            max-width: 25%;
+        }
+    }
 }
 
 [data-bs-theme="dark"] #{$sf-page} .block_myoverview .course-card {
     border-color: var(--bs-border-color);
     box-shadow: none;
-}
-
-// The content area measures itself for the two columns (at the end of this file).
-#{$sf-page} #region-main {
-    container: sf-dashboard / inline-size;
 }
 
 // Width of the dashboard: the one of the structural proof of the side rail. My courses has its own layout and keeps
@@ -171,107 +188,51 @@ $sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
     }
 }
 
-// Everything below answers to the width of a container, and must stay at the end of this file.
-// Right-to-left pages are compiled through a CSS parser of core that does not know @container: it drops what is inside
-// and eats the rule that follows. So each query holds one rule only, and a rule with no effect follows it, to be eaten.
-// Right-to-left pages then keep core's stacked blocks and card columns, and lose nothing else.
-@mixin sf-container($query) {
-    @container #{$query} {
-        @content;
-    }
-
-    .sf-rtl-guard {
-        top: auto;
-    }
-}
-
-// The number of cards in a row follows the width of the block, not of the window: the block may share the row with the
-// timeline.
-$sf-card: "#{$sf-page} .block_myoverview .card-grid > .col";
-
-@include sf-container("sf-overview (max-width: 459.98px)") {
-    #{$sf-card} {
-        flex: 0 0 100%;
-        max-width: 100%;
-    }
-}
-
-@include sf-container("sf-overview (min-width: 460px) and (max-width: 699.98px)") {
-    #{$sf-card} {
-        flex: 0 0 50%;
-        max-width: 50%;
-    }
-}
-
-@include sf-container("sf-overview (min-width: 700px) and (max-width: 991.98px)") {
-    #{$sf-card} {
-        flex: 0 0 33.3333%;
-        max-width: 33.3333%;
-    }
-}
-
-@include sf-container("sf-overview (min-width: 992px)") {
-    #{$sf-card} {
-        flex: 0 0 25%;
-        max-width: 25%;
-    }
-}
-
 // Course overview and timeline side by side when the content area, not the window, is 900px wide, and only while the
 // two follow each other: the columns take the blocks in their own order, so nothing is moved against the reading order.
 // Never while editing.
-$sf-region: "body#{$sf-page}:not(.editing) #block-region-content";
-$sf-overviewfirst: "#{$sf-region}:has(> .block_myoverview + span + a + .block_timeline)";
-$sf-timelinefirst: "#{$sf-region}:has(> .block_timeline + span + a + .block_myoverview)";
-$sf-wide: "sf-dashboard (min-width: 900px)";
-
-@include sf-container($sf-wide) {
-    #{$sf-overviewfirst},
-    #{$sf-timelinefirst} {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-        column-gap: 1rem;
-        align-items: start;
-    }
+#{$sf-page} #region-main {
+    container: sf-dashboard / inline-size;
 }
 
-@include sf-container($sf-wide) {
-    #{$sf-timelinefirst} {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    }
-}
+@container sf-dashboard (min-width: 900px) {
+    body#{$sf-page}:not(.editing) #block-region-content {
+        $overviewfirst: ":has(> .block_myoverview + span + a + .block_timeline)";
+        $timelinefirst: ":has(> .block_timeline + span + a + .block_myoverview)";
 
-@include sf-container($sf-wide) {
-    #{$sf-overviewfirst} > *,
-    #{$sf-timelinefirst} > * {
-        grid-column: 1 / -1;
-    }
-}
+        &#{$overviewfirst},
+        &#{$timelinefirst} {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+            column-gap: 1rem;
+            align-items: start;
 
-@include sf-container($sf-wide) {
-    #{$sf-overviewfirst} > .block_myoverview,
-    #{$sf-overviewfirst} > .block_timeline,
-    #{$sf-timelinefirst} > .block_myoverview,
-    #{$sf-timelinefirst} > .block_timeline {
-        grid-column: auto;
-        min-width: 0;
-    }
-}
+            > * {
+                grid-column: 1 / -1;
+            }
 
-// The target of the first block's skip link would otherwise take a row between the two.
-@include sf-container($sf-wide) {
-    #{$sf-overviewfirst} > .block_myoverview:has(+ span + a + .block_timeline) + span,
-    #{$sf-timelinefirst} > .block_timeline:has(+ span + a + .block_myoverview) + span {
-        position: absolute;
-    }
-}
+            > .block_myoverview,
+            > .block_timeline {
+                grid-column: auto;
+                min-width: 0;
+            }
 
-// A focused skip link stays over the blocks instead of becoming a cell.
-@include sf-container($sf-wide) {
-    #{$sf-overviewfirst} > .visually-hidden-focusable:focus,
-    #{$sf-timelinefirst} > .visually-hidden-focusable:focus {
-        position: absolute;
-        z-index: 2;
-        background-color: var(--bs-body-bg);
+            // The target of the first block's skip link would otherwise take a row between the two.
+            > .block_myoverview:has(+ span + a + .block_timeline) + span,
+            > .block_timeline:has(+ span + a + .block_myoverview) + span {
+                position: absolute;
+            }
+
+            // A focused skip link stays over the blocks instead of becoming a cell.
+            > .visually-hidden-focusable:focus {
+                position: absolute;
+                z-index: 2;
+                background-color: var(--bs-body-bg);
+            }
+        }
+
+        &#{$timelinefirst} {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        }
     }
 }

@@ -56,3 +56,5 @@ $THEME->scss = function ($theme) {
     return theme_sisface_get_main_scss_content($theme);
 };
 $THEME->prescsscallback = 'theme_sisface_get_pre_scss';
+// Keeps container queries whole in right-to-left pages: see theme_sisface_process_css().
+$THEME->csspostprocess = 'theme_sisface_process_css';
