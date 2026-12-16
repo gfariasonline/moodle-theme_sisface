@@ -434,7 +434,7 @@ class behat_theme_sisface extends behat_base {
             const a = f.getBoundingClientRect(), b = t.getBoundingClientRect();
             if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
                     Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
-                hits.push((t.textContent.trim().slice(0, 40) || t.className) + ' [' + getComputedStyle(f.closest('.drawer-toggler') || f).position + ' ' + Math.round(a.top) + ' w' + innerWidth + ']');
+                hits.push(t.textContent.trim().slice(0, 40) || t.className);
             }
         }));
     }

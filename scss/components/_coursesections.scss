@@ -35,25 +35,26 @@ body.sf-section-cards:is(.format-topics, .format-weeks):not(.editing) .course-co
 // Inside a card the activities are rows parted by a line, not boxes inside a box. Only colours and the block padding
 // change: widths of the borders, positions and the side padding stay as Boost's, which drag and drop, bulk editing and
 // the focus outline rely on. A dragged activity keeps Boost's frame.
-body.sf-section-cards:is(.format-topics, .format-weeks) .course-content :not(.single-section) > ul.section-list
-        > li.course-section:not(.delegated-section) > .section-item {
-    .section-content-inner {
-        padding: 0.25rem 0.75rem;
-        background-color: transparent;
-    }
-
-    li.activity:not(.dragging) > .activity-item {
-        padding-block: 0.875rem;
-        border-color: transparent;
-        border-radius: 0;
-        background-color: transparent;
-
-        &:hover:not(:has(.delegated-section)) {
-            background-color: var(--mds-bg-surface-subtle);
+body.sf-section-cards:is(.format-topics, .format-weeks) .course-content :not(.single-section) > ul.section-list {
+    > li.course-section:not(.delegated-section) > .section-item {
+        .section-content-inner {
+            padding: 0.25rem 0.75rem;
+            background-color: transparent;
         }
-    }
 
-    li.activity + li.activity:not(.dragging) > .activity-item {
-        border-top-color: var(--bs-border-color);
+        li.activity:not(.dragging) > .activity-item {
+            padding-block: 0.875rem;
+            border-color: transparent;
+            border-radius: 0;
+            background-color: transparent;
+
+            &:hover:not(:has(.delegated-section)) {
+                background-color: var(--mds-bg-surface-subtle);
+            }
+        }
+
+        li.activity + li.activity:not(.dragging) > .activity-item {
+            border-top-color: var(--bs-border-color);
+        }
     }
 }
