@@ -567,7 +567,7 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
-     * The header links to the site home, with the compact logo or else the initial of the site.
+     * The header links to the site home, with the compact logo or else the placeholder symbol of the theme.
      */
     public function test_header(): void {
         global $SITE;
@@ -577,11 +577,23 @@ final class side_rail_test extends \advanced_testcase {
         $data = $this->export();
         $this->assertSame('école', $data['sitename']);
         $this->assertSame('É', $data['siteinitial']);
-        $this->assertSame('', $data['logourl']);
+        $this->assertStringEndsWith('/logo_mark', $data['logourl']);
         $this->assertStringContainsString('redirect=0', $data['homeurl']);
         $html = $this->get_renderer()->standard_top_of_body_html();
         $this->assertStringContainsString('sf-rail-brand', $html);
-        $this->assertStringContainsString('sf-rail-mark', $html);
+        $this->assertStringContainsString('sf-rail-logo', $html);
+    }
+
+    /**
+     * Alone, the placeholder is the whole logo, in white on a dark panel.
+     */
+    public function test_header_placeholder(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        set_config('railbrand', 'logo', 'theme_sisface');
+        $this->assertStringEndsWith('/logo', $this->export()['logourl']);
+        set_config('railstyle', 'colour', 'theme_sisface');
+        $this->assertStringEndsWith('/logo_white', $this->export()['logourl']);
     }
 
     /**

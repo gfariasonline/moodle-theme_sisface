@@ -262,3 +262,8 @@
         border-radius: 0;
     }
 }
+
+// The placeholder logo has dark text: it turns white in the dark colour mode.
+[data-bs-theme="dark"] .sf-login-logo img[src*="/theme_sisface/"][src$="/logo"] {
+    filter: brightness(0) invert(1);
+}

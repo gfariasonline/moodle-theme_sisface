@@ -105,13 +105,15 @@ final class login_frame_test extends \advanced_testcase {
     }
 
     /**
-     * The logo is the uploaded one, then the site logo, then nothing.
+     * The logo is the uploaded one, then the site logo, then the placeholder of the theme.
      */
     public function test_logo_order(): void {
         $this->resetAfterTest();
         $renderer = $this->get_renderer();
-        $this->assertNull($renderer->login_logo_url());
-        $this->assertSame('', $this->frame()['logourl']);
+        $url = (string) $renderer->login_logo_url();
+        $this->assertStringContainsString('theme_sisface', $url);
+        $this->assertStringEndsWith('/logo', $url);
+        $this->assertSame($url, $this->frame()['logourl']);
 
         set_config('logo', '/sitelogo.png', 'core_admin');
         $url = (string) $this->get_renderer()->login_logo_url();

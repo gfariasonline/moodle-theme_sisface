@@ -14,6 +14,12 @@ service is used. The bar stays hidden while the `local_sisaccessibility` plugin 
 Limits: it does not reach embedded frames (video players, H5P, SCORM) or the Moodle app, and it does not by itself make a
 site conform to WCAG. Third-party parts and licences are listed in `thirdpartylibs.xml`.
 
+## Placeholder logo
+
+Until a logo is uploaded (in the theme or in the site settings), the theme shows a placeholder that reads "Minha Logo"
+(`pix/logo*.png`). The images were generated for this theme with Google's image model (Nano Banana) in December 2026 and
+had their background removed.
+
 ## Installation
 
 Copy the folder to `theme/sisface` in your Moodle 5.3 site and run the upgrade.

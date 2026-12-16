@@ -254,7 +254,8 @@ final class footer_test extends \advanced_testcase {
         set_config('footercol1links', 'Link ' . $evil . '|https://example.com', 'theme_sisface');
         $html = $this->get_renderer()->standard_after_main_region_html();
         $this->assertStringNotContainsString('<script', $html);
-        $this->assertStringNotContainsString('<img', $html);
+        // The only image is the placeholder logo of the theme.
+        $this->assertStringNotContainsString('<img', preg_replace('~<img class="sf-footer-logo"[^>]+>~', '', $html));
         $this->assertStringNotContainsString('onerror', $html);
     }
 

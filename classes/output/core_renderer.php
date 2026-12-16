@@ -20,6 +20,7 @@ use theme_sisface\local\a11y\renderer_support;
 use theme_sisface\local\course_progress;
 use theme_sisface\local\dashboard_band;
 use theme_sisface\local\footer_columns;
+use theme_sisface\local\palette;
 use theme_sisface\local\side_rail;
 use theme_sisface\local\vlibras;
 
@@ -44,7 +45,33 @@ class core_renderer extends \theme_boost\output\core_renderer {
      */
     public function get_compact_logo_url($maxwidth = 300, $maxheight = 300) {
         $url = $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo');
-        return $url ?: parent::get_compact_logo_url($maxwidth, $maxheight);
+        return $url ?: (parent::get_compact_logo_url($maxwidth, $maxheight)
+            ?: $this->default_logo('logo', palette::value($this->page->theme->settings, 'navbarcolor')));
+    }
+
+    /**
+     * The logo of the top of the side menu: that of the theme or of the site, else the placeholder of the theme, whole when
+     * it stands alone and only its symbol when the name follows it.
+     *
+     * @param bool $alone Whether no name is written beside it.
+     * @return \moodle_url|\core\url|string
+     */
+    public function rail_logo_url(bool $alone) {
+        $url = $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo') ?: parent::get_compact_logo_url(300, 300);
+        $panel = palette::panel($this->page->theme->settings)['light'];
+        return $url ?: $this->default_logo($alone ? 'logo' : 'logo_mark', $panel['bg']);
+    }
+
+    /**
+     * A placeholder logo of the theme, in the version that reads on a background.
+     *
+     * @param string $name Image name, without the suffix of the white version.
+     * @param string $background Colour behind it.
+     * @return \core\url
+     */
+    private function default_logo(string $name, string $background) {
+        $white = palette::text_on($background) === palette::LIGHT_TEXT;
+        return $this->image_url($name . ($white ? '_white' : ''), 'theme_sisface');
     }
 
     /**
@@ -63,8 +90,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 '/' . \context_system::instance()->id . '/theme_sisface/loginlogo/' . theme_get_revision() . $file
             );
         }
-        $logo = parent::get_logo_url();
-        return $logo ?: null;
+        // The card of the login frame is white, or nearly so.
+        return parent::get_logo_url() ?: $this->default_logo('logo', '#ffffff');
     }
 
     /**
@@ -386,8 +413,14 @@ class core_renderer extends \theme_boost\output\core_renderer {
             return null;
         }
 
+        $hasmain = $logo || $tagline !== '' || $columns || $social || $copyright !== '';
+        // The placeholder goes with the other content: an emptied footer stays empty.
+        if (!$logo && $hasmain) {
+            $logo = $this->default_logo('logo', palette::value($this->page->theme->settings, 'footercolor'))->out(false);
+        }
+
         return [
-            'hasmain' => $logo || $tagline !== '' || $columns || $social || $copyright !== '',
+            'hasmain' => $hasmain,
             'hasbrand' => $logo || $tagline !== '',
             'haslogo' => (bool) $logo,
             'logo' => (string) $logo,

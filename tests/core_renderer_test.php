@@ -41,7 +41,7 @@ final class core_renderer_test extends \advanced_testcase {
     }
 
     /**
-     * Without a navbar logo the value is exactly Boost's: false with no site logo, the site logo otherwise.
+     * Without a navbar logo the site logo is used, and without that the placeholder of the theme.
      */
     public function test_no_navbar_logo_falls_back_to_parent(): void {
         global $PAGE;
@@ -50,8 +50,9 @@ final class core_renderer_test extends \advanced_testcase {
         $boost = new \theme_boost\output\core_renderer($PAGE, RENDERER_TARGET_GENERAL);
 
         $this->assertFalse($boost->get_compact_logo_url());
-        $this->assertSame($boost->get_compact_logo_url(), $renderer->get_compact_logo_url());
-        $this->assertFalse($renderer->should_display_navbar_logo());
+        // The placeholder of the theme, white on the blue top bar and dark on a light one.
+        $this->assertStringEndsWith('/logo_white', (string) $renderer->get_compact_logo_url());
+        $this->assertTrue($renderer->should_display_navbar_logo());
 
         // The site's compact logo still works when the theme has none, at any requested size.
         set_config('logocompact', '/sitelogo.png', 'core_admin');

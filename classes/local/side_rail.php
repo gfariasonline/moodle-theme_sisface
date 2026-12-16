@@ -103,7 +103,7 @@ class side_rail {
         $brand = in_array($brand, ['logo', 'text'], true) ? $brand : 'both';
         // The logo of the theme settings, else the compact logo of the site. With only the name there is no image: the
         // initial stands for the site in the narrow panel, which has no room for the name.
-        $logo = $brand === 'text' ? '' : $output->get_compact_logo_url();
+        $logo = $brand === 'text' ? '' : $output->rail_logo_url($brand === 'logo');
         return [
             'items' => self::items($data['mobileprimarynav']),
             'collapsed' => (bool) get_user_preferences(self::PREFERENCE, false),
