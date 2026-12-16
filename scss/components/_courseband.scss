@@ -1,24 +1,45 @@
-// Course page: the native header over the course image (templates/course_band.mustache).
-// The image is clear at the top of the band. The text sits at the bottom, on a scrim that reaches 0.6 of black before
-// the first line: white on it is 5.7:1 even over a white picture or a light rail colour (4.5:1 needs about 0.54).
+// Course page: the native header and the progress of the user (templates/course_band.mustache).
+// Without a course image, and while editing, a short flat band in the side menu and band colour, with the text colour
+// that reads on it. With an image (sf-courseband-photo), the picture stays clear above and only the zone behind the
+// text is darkened: the shade reaches its full strength, $sf-band-scrim of black, before the first line, so that white
+// on it holds 4.5:1 over any picture.
 
-$sf-courseband-scrim: rgba(0, 0, 0, 0.6);
-$sf-courseband-fade: 6rem;
+$sf-courseband-scrim: rgba(0, 0, 0, $sf-band-scrim);
+$sf-courseband-fade: 2.5rem;
+// The part of the picture that no shade covers, whatever the height of the text.
+$sf-courseband-clear: 9rem;
+$sf-courseband-clear-narrow: 8rem;
+
+.sf-courseband {
+    --sf-band-text: #{$sf-on-rail};
+    --sf-band-back: #{$sf-rail};
+    --sf-band-fill: #{$sf-accent-on-rail};
+    --sf-band-rgb: #{red($sf-on-rail)}, #{green($sf-on-rail)}, #{blue($sf-on-rail)};
+}
+
+.sf-courseband-photo {
+    --sf-band-text: #fff;
+    --sf-band-back: #08265d;
+    --sf-band-fill: #{$sf-accent-on-scrim};
+    --sf-band-rgb: 255, 255, 255;
+}
 
 .sf-courseband-inner {
-    display: flex;
     position: relative;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 18rem;
     margin-bottom: 1rem;
+    // Seen when the colour is as light as the page.
+    border: 1px solid rgba(var(--sf-band-rgb), 0.2);
     border-radius: $sf-radius-card;
-    background-image: linear-gradient(135deg, $sf-rail, mix($sf-rail, #000, 65%));
-    color: #fff;
+    background-color: $sf-rail;
+    color: var(--sf-band-text);
+}
 
-    // The title wraps on narrow screens: more height keeps part of the picture clear.
-    @include media-breakpoint-down(md) {
-        min-height: 20rem;
+.sf-courseband-photo .sf-courseband-inner {
+    padding-top: $sf-courseband-clear-narrow;
+    border: 0;
+
+    @include media-breakpoint-up(md) {
+        padding-top: $sf-courseband-clear;
     }
 }
 
@@ -37,28 +58,25 @@ $sf-courseband-fade: 6rem;
     position: relative;
     flex-direction: column;
     gap: 0.75rem;
-    // The text starts where the scrim is already whole.
-    padding: ($sf-courseband-fade + 0.25rem) 1.5rem 1.25rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.sf-courseband-photo .sf-courseband-content {
+    // The text starts where the shade is already whole.
+    padding-top: $sf-courseband-fade + 0.25rem;
     // Rounded only below: the top edge of this box falls inside the picture and must not be seen.
     border-radius: 0 0 $sf-radius-card $sf-radius-card;
-    // Eased stops, so the start of the scrim shows no edge.
+    // Eased stops, so the start of the shade shows no edge.
     background-image: linear-gradient(to bottom,
         rgba(0, 0, 0, 0),
-        rgba(0, 0, 0, 0.09) $sf-courseband-fade * 0.25,
-        rgba(0, 0, 0, 0.3) $sf-courseband-fade * 0.5,
-        rgba(0, 0, 0, 0.51) $sf-courseband-fade * 0.75,
+        rgba(0, 0, 0, $sf-band-scrim * 0.15) $sf-courseband-fade * 0.25,
+        rgba(0, 0, 0, $sf-band-scrim * 0.5) $sf-courseband-fade * 0.5,
+        rgba(0, 0, 0, $sf-band-scrim * 0.85) $sf-courseband-fade * 0.75,
         $sf-courseband-scrim $sf-courseband-fade);
 }
 
-.sf-courseband-editing {
-    .sf-courseband-inner {
-        min-height: 0;
-    }
-
-    .sf-courseband-content {
-        padding-block: 0.75rem;
-        background: $sf-courseband-scrim;
-    }
+.sf-courseband-editing .sf-courseband-content {
+    padding-block: 0.75rem;
 }
 
 .sf-courseband .sf-courseband-content > #page-header {
@@ -66,7 +84,7 @@ $sf-courseband-fade: 6rem;
     max-width: none;
     margin: 0;
     padding: 0;
-    color: #fff;
+    color: var(--sf-band-text);
 
     h1,
     .page-header-headings a,
@@ -77,7 +95,7 @@ $sf-courseband-fade: 6rem;
     .header-action .btn-link,
     .header-action .btn-icon,
     .header-action .btn-icon .icon {
-        color: #fff;
+        color: var(--sf-band-text);
     }
 
     h1 {
@@ -90,7 +108,7 @@ $sf-courseband-fade: 6rem;
 
     // Core prints its header buttons, such as bulk editing, with the primary text colour.
     .header-action .btn.text-primary {
-        --bs-primary-rgb: 255, 255, 255;
+        --bs-primary-rgb: var(--sf-band-rgb);
     }
 
     // On narrow screens the buttons go under a long title instead of squeezing it.
@@ -124,12 +142,12 @@ $sf-courseband-fade: 6rem;
         flex: 1 1 10rem;
         max-width: 24rem;
         height: 0.625rem;
-        border: 1px solid #fff;
+        border: 1px solid var(--sf-band-text);
         background-color: transparent;
     }
 
     .progress-bar {
-        background-color: #fff;
+        background-color: var(--sf-band-fill);
     }
 }
 
@@ -150,25 +168,31 @@ $sf-courseband-fade: 6rem;
     overflow-wrap: anywhere;
 }
 
+// Inverse of the band, so it keeps the same contrast. Hover adds a ring instead of changing the colours, which could
+// fall under 4.5:1 on a mid tone.
 .sf-courseband-action {
-    --bs-btn-color: #08265d;
-    --bs-btn-bg: #fff;
-    --bs-btn-border-color: #fff;
-    --bs-btn-hover-color: #08265d;
-    --bs-btn-hover-bg: #e6ecf5;
-    --bs-btn-hover-border-color: #e6ecf5;
-    --bs-btn-active-color: #08265d;
-    --bs-btn-active-bg: #d5deec;
-    --bs-btn-active-border-color: #d5deec;
+    --bs-btn-color: var(--sf-band-back);
+    --bs-btn-bg: var(--sf-band-text);
+    --bs-btn-border-color: var(--sf-band-text);
+    --bs-btn-hover-color: var(--sf-band-back);
+    --bs-btn-hover-bg: var(--sf-band-text);
+    --bs-btn-hover-border-color: var(--sf-band-text);
+    --bs-btn-active-color: var(--sf-band-back);
+    --bs-btn-active-bg: var(--sf-band-text);
+    --bs-btn-active-border-color: var(--sf-band-text);
 
     font-weight: 600;
+
+    &:hover {
+        box-shadow: 0 0 0 3px rgba(var(--sf-band-rgb), 0.4);
+    }
 }
 
-// The focus ring of the theme is dark: white on the shade.
+// The focus ring of the theme is dark: the text colour of the band.
 .sf-courseband .sf-courseband-inner {
     a:focus-visible:not(.dropdown-item),
     .btn:focus-visible {
-        outline: 3px solid #fff;
+        outline: 3px solid var(--sf-band-text);
         outline-offset: 2px;
         box-shadow: none;
     }

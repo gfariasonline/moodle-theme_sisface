@@ -17,7 +17,8 @@
 {{!
     @template theme_sisface/course_band
 
-    Band of the course page: the native header over the course image, and the progress of the user.
+    Band of the course page: the native header over the course image, or on a flat colour without one, and the
+    progress of the user.
 
     @author    Thiago Serrao
     @copyright 2026 GFARIAS
@@ -25,7 +26,7 @@
 
     Context variables required for this template:
     * header - HTML of the native header
-    * imageurl - address of the course image, or empty
+    * imageurl - address of the course image, or empty (flat band)
     * editing - bool
     * hasprogress - false hides the progress and the variables below
     * progress - whole number
@@ -48,10 +49,10 @@
     }
 }}
 {{! The class header-maxwidth keeps the width rules Boost has for the header. }}
-<div class="sf-courseband header-maxwidth d-print-none{{#editing}} sf-courseband-editing{{/editing}}">
+<div class="sf-courseband header-maxwidth d-print-none{{#editing}} sf-courseband-editing{{/editing}}{{#imageurl}} sf-courseband-photo{{/imageurl}}">
     <div class="sf-courseband-inner">
         {{#imageurl}}<img class="sf-courseband-image" src="{{.}}" alt="">{{/imageurl}}
-        {{! Everything with text sits on the scrim of this box; the image stays clear above it. }}
+        {{! Over an image, everything with text sits on the scrim of this box; the image stays clear above it. }}
         <div class="sf-courseband-content">
         {{{header}}}
         {{#hasprogress}}

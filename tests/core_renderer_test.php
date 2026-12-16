@@ -96,4 +96,46 @@ final class core_renderer_test extends \advanced_testcase {
             'logo.png'
         ));
     }
+
+    /**
+     * The course image is shown to whoever reads the course. While editing, and without an image, the band is flat.
+     */
+    public function test_course_band_image(): void {
+        global $PAGE, $USER;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $band = function (bool $editing) use ($course): string {
+            global $PAGE, $USER;
+            $PAGE = new \moodle_page();
+            $PAGE->set_course($course);
+            $PAGE->set_pagelayout('course');
+            $PAGE->set_pagetype('course-view-topics');
+            $USER->editing = (int) $editing;
+            return $this->get_renderer()->full_header();
+        };
+
+        $html = $band(false);
+        $this->assertStringContainsString('sf-courseband', $html);
+        $this->assertStringNotContainsString('sf-courseband-photo', $html);
+
+        get_file_storage()->create_file_from_string([
+            'contextid' => \context_course::instance($course->id)->id,
+            'component' => 'course',
+            'filearea' => 'overviewfiles',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'cover.png',
+        ], base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
+        \cache_helper::purge_by_definition('core', 'course_image');
+
+        $html = $band(false);
+        $this->assertStringContainsString('sf-courseband-photo', $html);
+        $this->assertStringContainsString('class="sf-courseband-image"', $html);
+
+        $html = $band(true);
+        $this->assertStringContainsString('sf-courseband-editing', $html);
+        $this->assertStringNotContainsString('sf-courseband-photo', $html);
+        $this->assertStringNotContainsString('class="sf-courseband-image"', $html);
+    }
 }

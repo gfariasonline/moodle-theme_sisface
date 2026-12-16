@@ -202,8 +202,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Puts the native header on the course image and adds the progress of the user. While editing, only the image and
-     * the header.
+     * Puts the native header on the course image, or on a flat band without one, and adds the progress of the user.
+     * While editing, only the header on the flat band.
      *
      * @param string $header Native header.
      * @return string HTML.
@@ -212,12 +212,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
         global $USER;
 
         $course = $this->page->course;
+        $editing = $this->page->user_is_editing();
         // The exporter returns an escaped address; the template escapes it again.
-        $image = (string) \core_course\external\course_summary_exporter::get_course_image($course);
+        $image = $editing ? '' : (string) \core_course\external\course_summary_exporter::get_course_image($course);
         $context = [
             'header' => $header,
             'imageurl' => htmlspecialchars_decode($image),
-            'editing' => $this->page->user_is_editing(),
+            'editing' => $editing,
             'hasprogress' => false,
         ];
         if (!$context['editing'] && isloggedin() && !isguestuser()) {
