@@ -1,0 +1,133 @@
+// The rest of the page on the pages with the side menu: the top bar, the drawers and the footer take the shape of
+// the floating panel, so that no strip of colour runs into it. From the lg breakpoint, as the menu itself.
+
+$sf-shell-radius: 16px;
+$sf-shell-shadow: 0 4px 24px rgba(24, 52, 97, 0.1);
+$sf-shell-bar: 48px;
+
+// The block of the user's tools has the colours of the side menu, in both colour modes.
+@media screen {
+    @include media-breakpoint-up(lg) {
+        body.sf-has-rail .navbar.fixed-top #usernavigation {
+            @include sf-panel-colours(
+                $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext
+            );
+            background-color: var(--sf-panel-bg);
+        }
+
+        [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top #usernavigation {
+            @include sf-panel-colours(
+                $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover,
+                $sf-panel-dark-activebg, $sf-panel-dark-activetext
+            );
+        }
+
+        body.sf-has-rail .navbar.fixed-top {
+            @include sf-bar-colours($sf-panel-text, $sf-panel-bg, $sf-panel-hover, $sf-panel-hover);
+        }
+
+        [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top {
+            @include sf-bar-colours($sf-panel-dark-text, $sf-panel-dark-bg, $sf-panel-dark-hover, $sf-panel-dark-hover);
+        }
+    }
+}
+
+@media screen {
+    @include media-breakpoint-up(lg) {
+        body.sf-has-rail {
+            // The bar itself is not seen and lets clicks through: only the block of the user's tools is.
+            .navbar.fixed-top {
+                // !important over .bg-body of core, as in _navbar.scss.
+                background-color: transparent !important; /* stylelint-disable-line declaration-no-important */
+                box-shadow: none;
+                pointer-events: none;
+
+                .container-fluid {
+                    align-items: flex-start;
+                    padding-right: $sf-rail-gap;
+                }
+
+                .container-fluid > * {
+                    pointer-events: auto;
+                }
+
+                #usernavigation {
+                    // !important over .h-100 of core.
+                    height: $sf-shell-bar !important; /* stylelint-disable-line declaration-no-important */
+                    margin-top: $sf-rail-gap;
+                    padding-inline: 0.5rem;
+                    border: 1px solid var(--sf-panel-border);
+                    border-radius: $sf-shell-radius;
+                    box-shadow: $sf-shell-shadow;
+                }
+
+                .popover-region-toggle {
+                    margin-top: 3px;
+
+                    &::before {
+                        bottom: -4px;
+                    }
+
+                    &::after {
+                        bottom: -5px;
+                    }
+                }
+            }
+
+            // The links that close the page lie on the page itself.
+            #page-footer {
+                background-color: transparent !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            // Course index and blocks: floating panels too.
+            .drawer.drawer-left,
+            .drawer.drawer-right {
+                margin-block: $sf-rail-gap;
+                overflow: hidden;
+                border: 1px solid var(--bs-border-color);
+                border-radius: $sf-shell-radius;
+                background-color: var(--bs-body-bg);
+            }
+
+            &:not(.pagelayout-standard):not(.limitedwidth) {
+                .drawer.drawer-left,
+                .drawer.drawer-right {
+                    height: calc(100vh - #{$navbar-height} - var(--sf-footer-overlap, 0px) - #{2 * $sf-rail-gap});
+                }
+
+                .drawer.drawer-left.show {
+                    left: calc(#{$sf-rail-offset} + #{$sf-rail-gap});
+                }
+
+                .drawer.drawer-right.show {
+                    right: $sf-rail-gap;
+                }
+            }
+
+            .stickyfooter {
+                right: $sf-rail-gap;
+                left: calc(#{$sf-rail-offset} + #{$sf-rail-gap});
+                border-radius: $sf-shell-radius $sf-shell-radius 0 0;
+            }
+
+            .sf-footer-main {
+                margin: 0 $sf-rail-gap $sf-rail-gap;
+                border-radius: $sf-shell-radius;
+            }
+
+            // The strip is only text on the page, whatever the colour of the bottom bar.
+            .sf-footer-bottom {
+                background-color: transparent;
+                color: var(--bs-secondary-color);
+
+                a {
+                    color: inherit;
+
+                    &:focus-visible {
+                        outline-color: currentcolor;
+                    }
+                }
+            }
+        }
+    }
+}

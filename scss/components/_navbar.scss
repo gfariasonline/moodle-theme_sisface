@@ -4,22 +4,12 @@
 // opened from the bar keep Boost's own colours; only their font is reset to the body font.
 // The height stays equal to $navbar-height: the drawers and the page offset depend on it.
 
-.navbar.fixed-top {
-    $on: $sf-on-navbar;
-    // Hover and selected backgrounds move away from the text colour, so they can only raise the contrast.
-    $shade: if($on == #ffffff, #000000, #ffffff);
-    $hover: rgba($shade, 0.16);
-    $selected: rgba($shade, 0.24);
+// The colours of the bar and of everything in it. Also used by the floating block of the pages with the side menu
+// (_shell.scss), which has the colours of that menu.
+@mixin sf-bar-colours($on, $bg, $hover, $selected) {
     $line: rgba($on, 0.4);
 
-    // .bg-body, set in the Boost template, uses !important.
-    background-color: $sf-navbar !important; /* stylelint-disable-line declaration-no-important */
     color: $on;
-    height: $navbar-height;
-    border-bottom: 0;
-    box-shadow: 0 2px 10px rgba(24, 52, 97, 0.12);
-    font-size: 15px;
-    font-weight: 500;
 
     --bs-navbar-color: #{$on};
     --bs-navbar-hover-color: #{$on};
@@ -140,7 +130,7 @@
         --mds-bg-switch-thumb-hover: #{$on};
         --mds-bg-switch-thumb-disabled: #{rgba($on, 0.6)};
         --mds-bg-interactive-primary-default: #{$on};
-        --mds-bg-interactive-primary-default-light: #{$sf-navbar};
+        --mds-bg-interactive-primary-default-light: #{$bg};
         --mds-bg-interactive-primary-hover: #{$on};
         --mds-bg-interactive-primary-disabled: #{rgba($on, 0.6)};
 
@@ -228,4 +218,19 @@
     .popover-region-container {
         color: var(--bs-body-color);
     }
+}
+
+.navbar.fixed-top {
+    $on: $sf-on-navbar;
+    // Hover and selected backgrounds move away from the text colour, so they can only raise the contrast.
+    $shade: if($on == #ffffff, #000000, #ffffff);
+
+    @include sf-bar-colours($on, $sf-navbar, rgba($shade, 0.16), rgba($shade, 0.24));
+    // .bg-body, set in the Boost template, uses !important.
+    background-color: $sf-navbar !important; /* stylelint-disable-line declaration-no-important */
+    height: $navbar-height;
+    border-bottom: 0;
+    box-shadow: 0 2px 10px rgba(24, 52, 97, 0.12);
+    font-size: 15px;
+    font-weight: 500;
 }
