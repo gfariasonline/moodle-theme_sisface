@@ -21,6 +21,7 @@ use theme_sisface\local\course_progress;
 use theme_sisface\local\dashboard_band;
 use theme_sisface\local\footer_columns;
 use theme_sisface\local\side_rail;
+use theme_sisface\local\vlibras;
 
 /**
  * Core renderer of theme_sisface: Boost's renderer plus the theme's own navbar logo, side rail, page bands and site footer.
@@ -225,6 +226,11 @@ class core_renderer extends \theme_boost\output\core_renderer {
         ) {
             $classes .= ' sf-section-cards';
         }
+        // The styles keep the VLibras button clear of the side menu, the drawers and the accessibility tools.
+        if (vlibras::is_active($this->page)) {
+            $position = vlibras::context(get_config('theme_sisface'))['position'];
+            $classes .= $position === 'L' ? ' sf-vlibras-left' : ' sf-vlibras-right';
+        }
         // The drawer of small screens takes the colours of the side menu on every page that has it.
         if (side_rail::uses_side_menu($this->page->theme)) {
             $classes .= ' sf-side-menu';
@@ -268,12 +274,17 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns the mount point of the accessibility bar followed by Boost's output, which ends with the scripts.
+     * Returns the mount point of the accessibility bar and the loader of VLibras, followed by Boost's output, which ends with
+     * the scripts.
      *
      * @return string HTML fragment.
      */
     public function standard_end_of_body_html() {
-        return renderer_support::mount_html($this->page, $this) . parent::standard_end_of_body_html();
+        $html = renderer_support::mount_html($this->page, $this);
+        if (vlibras::is_active($this->page)) {
+            $html .= $this->render_from_template('theme_sisface/vlibras', vlibras::context(get_config('theme_sisface')));
+        }
+        return $html . parent::standard_end_of_body_html();
     }
 
     /** @var string[] Page layouts that show the footer until the setting is saved: those of Boost that print it. */

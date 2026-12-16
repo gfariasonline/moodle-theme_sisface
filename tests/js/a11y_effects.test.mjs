@@ -356,3 +356,18 @@ test('contrast and enlarged text mark the root element for the stylesheet of the
     effects.reset();
     assert.equal(html.className, '');
 });
+test('the hosts of VLibras are never styled nor filtered, also when they arrive later', async () => {
+    const dom = new JSDOM('<body><main><p style="font-size: 16px">Text</p></main>' +
+        '<div id="vlibras-access-wrapper"></div></body>');
+    const doc = dom.window.document;
+    const effects = createEffects(doc);
+    effects.apply({fontsize: 2, bold: true, monochrome: true});
+    const late = doc.createElement('div');
+    late.id = 'vlibras-app-root';
+    doc.body.append(late);
+    await new Promise(resolve => setTimeout(resolve, 30));
+    assert.equal(doc.querySelector('#vlibras-access-wrapper').getAttribute('style'), null);
+    assert.equal(late.getAttribute('style'), null);
+    assert.equal(doc.querySelector('main').style.filter, 'grayscale(100%)');
+    effects.destroy();
+});

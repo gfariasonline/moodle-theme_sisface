@@ -1,0 +1,50 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/vlibras
+
+    Loads the VLibras program of vlibras.gov.br and starts it once it has arrived. The program creates its own button.
+    It is added by script, without blocking the page, and a failure of the service leaves the page as it was. The address
+    is fixed; there is no integrity hash because the official address changes its version by itself.
+
+    Context variables required for this template:
+    * position - side of the screen, R or L
+    * avatar - icaro, hosana, guga or random
+
+    Example context (json):
+    {
+        "position": "R",
+        "avatar": "icaro"
+    }
+}}
+<script id="sf-vlibras" data-position="{{position}}" data-avatar="{{avatar}}">
+(function(choices) {
+    var script = document.createElement('script');
+    script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+    script.async = true;
+    script.onload = function() {
+        if (window.VLibras && window.VLibras.Widget) {
+            new window.VLibras.Widget({
+                rootPath: 'https://vlibras.gov.br/app',
+                position: choices.position,
+                avatar: choices.avatar
+            });
+        }
+    };
+    document.body.appendChild(script);
+})(document.getElementById('sf-vlibras').dataset);
+</script>

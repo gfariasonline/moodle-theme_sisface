@@ -35,9 +35,9 @@ final class privacy_provider_test extends \core_privacy\tests\provider_testcase 
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('theme_sisface'))->get_collection();
-        $this->assertCount(3, $items);
+        $this->assertCount(4, $items);
         $names = array_map(static fn($item) => $item->get_name(), $items);
-        $this->assertSame(['theme_sisface_railcollapsed', 'core_user', 'browser'], $names);
+        $this->assertSame(['theme_sisface_railcollapsed', 'core_user', 'browser', 'vlibras'], $names);
         foreach ($items as $item) {
             $this->assertTrue(get_string_manager()->string_exists($item->get_summary(), 'theme_sisface'));
         }

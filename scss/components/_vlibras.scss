@@ -1,0 +1,96 @@
+// VLibras among the parts of the theme. Its button and window live in shadow trees, fixed to the window edges, under two
+// hosts added to the body. This stylesheet exists only while the theme is in use.
+
+$sf-vlibras: '#vlibras-access-wrapper, #vlibras-app-root';
+
+// Makes each host an empty, full height column at a given distance from a side of the window. Its transform turns it into
+// the containing block of the fixed button and window, which then keep their own distance from that column.
+@mixin sf-vlibras-edge($side, $distance) {
+    #{$sf-vlibras} {
+        position: fixed;
+        top: 0;
+        #{$side}: $distance;
+        width: 0;
+        height: 100vh;
+        transform: translateZ(0);
+        z-index: 2147483647;
+    }
+}
+
+@media screen {
+    @include media-breakpoint-up(lg) {
+        // Never over the side menu, nor over an open drawer (the pages with the side menu set their drawers apart from the
+        // edges, hence the gaps).
+        body.sf-has-rail.sf-vlibras-left {
+            @include sf-vlibras-edge(left, $sf-rail-offset);
+        }
+
+        body.sf-vlibras-left:has(#page.drawers.show-drawer-left) {
+            @include sf-vlibras-edge(left, calc(#{$sf-rail-offset} + #{$drawer-left-width + 2 * $sf-rail-gap}));
+        }
+
+        body.sf-vlibras-right:has(#page.drawers.show-drawer-right) {
+            @include sf-vlibras-edge(right, $drawer-right-width + $sf-rail-gap);
+        }
+    }
+
+    // Below that the drawers cover the page: VLibras waits behind them.
+    @include media-breakpoint-down(lg) {
+        body:has(.drawer.show) {
+            #{$sf-vlibras} {
+                visibility: hidden;
+            }
+        }
+    }
+}
+
+// Its window takes the highest stacking order there is: it gives way while the accessibility card is open.
+// The child selectors are needed: scssphp warns on an attribute in a lone selector inside :has().
+body:has(> #sf-a11y-root > #sf-a11y-panel[open]) {
+    #{$sf-vlibras} {
+        visibility: hidden;
+    }
+}
+
+@media print {
+    #{$sf-vlibras} {
+        display: none;
+    }
+}
+
+// The floating accessibility button on the side of VLibras, halfway down: it goes below the window of VLibras, which is
+// centred and at most 434px tall (374px on small screens), and stays inside short screens. Its card then no longer
+// follows the button, and is placed against the window.
+@each $side, $class in (left: sf-vlibras-left, right: sf-vlibras-right) {
+    @media (min-width: 601px) {
+        body.#{$class} #sf-a11y-root[data-position="center-#{$side}"] {
+            top: unquote("min(calc(50vh + 228px), calc(100vh - var(--sf-a11y-size) - 8px))");
+            margin-top: 0;
+        }
+
+        body.#{$class}:not(:has(#page.drawers.show-drawer-#{$side}))
+            #sf-a11y-root[data-position="center-#{$side}"] .sf-a11y-panel {
+            position: fixed;
+            top: $navbar-height + 12px;
+            bottom: auto;
+            #{$side}: calc(var(--sf-a11y-offsetx) + var(--sf-a11y-size) + 16px);
+            height: unquote("min(720px, calc(100vh - #{$navbar-height + 24px}))");
+            transform: none;
+        }
+    }
+
+    @media (max-width: 600px) {
+        body.#{$class} #sf-a11y-root[data-mobileposition="center-#{$side}"] {
+            top: unquote("min(calc(50vh + 196px), calc(100vh - var(--sf-a11y-mobilesize, 56px) - 8px))");
+            margin-top: 0;
+        }
+    }
+}
+
+// Beside the side menu, the card of the left side starts after it too.
+@include media-breakpoint-up(lg) {
+    body.sf-has-rail.sf-vlibras-left:not(:has(#page.drawers.show-drawer-left))
+        #sf-a11y-root[data-position="center-left"] .sf-a11y-panel {
+        left: calc(#{$sf-rail-offset} + var(--sf-a11y-offsetx) + var(--sf-a11y-size) + 16px);
+    }
+}

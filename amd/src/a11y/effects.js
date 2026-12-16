@@ -29,7 +29,9 @@ const filters = {...siennaFilters, ...colourVisionFilters};
 const WIDGET = '[id^="sf-a11y"],:not(html):not(body)[class*="sf-a11y"]';
 // Rich editors keep their own colours and fixed/fullscreen layers: never styled, never wrapped by a filter.
 const EDITORS = '[contenteditable]:not([contenteditable="false"]),.editor_atto,.tox,.mce-container,.CodeMirror,.ace_editor';
-const EXCLUDE = WIDGET + ',svg,math,mjx-container,.MathJax,.MathJax_Display,textarea,input,select,iframe,' + EDITORS + ',' +
+// Neither do rich editors, nor the hosts of VLibras, whose button and window are fixed inside shadow trees.
+const UNTOUCHED = EDITORS + ',#vlibras-access-wrapper,#vlibras-app-root';
+const EXCLUDE = WIDGET + ',svg,math,mjx-container,.MathJax,.MathJax_Display,textarea,input,select,iframe,' + UNTOUCHED + ',' +
     iconSelector + ',.fas,.far,.fab,[class^="fa-"],[class*=" fa-"]';
 const ICON_FONT = /awesome|glyphicon|material|ionicons|iconfont|fontello|bootstrap-icons|symbols/i;
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'LINK', 'META', 'HEAD', 'TITLE', 'BASE', 'BR', 'OPTION']);
@@ -172,7 +174,7 @@ export const createEffects = (doc = document) => {
      */
     const filterTargets = (root, scope, info) => {
         const containers = new Set();
-        scope.filter(el => info.get(el).position === 'fixed' || el.matches(WIDGET + ',' + EDITORS)).forEach(hazard => {
+        scope.filter(el => info.get(el).position === 'fixed' || el.matches(WIDGET + ',' + UNTOUCHED)).forEach(hazard => {
             for (let el = hazard.parentElement; el && !containers.has(el); el = el.parentElement) {
                 containers.add(el);
             }
@@ -180,7 +182,7 @@ export const createEffects = (doc = document) => {
         const targets = [];
         const tinted = [];
         const visit = el => {
-            if (!info.has(el) || el.matches(WIDGET + ',' + EDITORS) || hasFilter(el)) {
+            if (!info.has(el) || el.matches(WIDGET + ',' + UNTOUCHED) || hasFilter(el)) {
                 return;
             }
             if (el === doc.documentElement || el === doc.body || containers.has(el)) {
@@ -199,7 +201,7 @@ export const createEffects = (doc = document) => {
         return {targets, tinted};
     };
     const hazardIn = element => [element, ...element.querySelectorAll('*')].some(el => !SKIP_TAGS.has(el.tagName) &&
-        (el.matches(WIDGET + ',' + EDITORS) || win.getComputedStyle(el).position === 'fixed'));
+        (el.matches(WIDGET + ',' + UNTOUCHED) || win.getComputedStyle(el).position === 'fixed'));
     const decorate = (root, mode = 'all') => {
         const scope = [...(root.nodeType === 1 ? [root] : []), ...root.querySelectorAll('*')]
             .filter(el => !SKIP_TAGS.has(el.tagName) && (!el.closest(WIDGET) || el.matches(WIDGET)));

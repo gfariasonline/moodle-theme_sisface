@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Accessibility settings tab of theme_sisface: the accessibility bar.
+ * Accessibility settings tab of theme_sisface: the accessibility bar and VLibras.
  *
  * Included by settings.php, which provides $settings. The settings are read on every page, so none resets the caches.
  *
@@ -28,6 +28,7 @@
 use theme_sisface\local\a11y\configuration;
 use theme_sisface\local\a11y\course_ids_setting;
 use theme_sisface\local\admin_setting_colour;
+use theme_sisface\local\vlibras;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -102,5 +103,38 @@ foreach (['colour', 'textcolour'] as $name) {
         ''
     ));
 }
+
+// VLibras, off by default: its program comes from outside the site.
+$page->add(new admin_setting_heading('theme_sisface/vlibrasheading', get_string('vlibras_heading', 'theme_sisface'), ''));
+
+$page->add(new admin_setting_configcheckbox(
+    'theme_sisface/vlibrasenabled',
+    get_string('vlibras_enabled', 'theme_sisface'),
+    get_string('vlibras_enabled_desc', 'theme_sisface'),
+    0
+));
+
+$page->add(new admin_setting_configselect(
+    'theme_sisface/vlibrasposition',
+    get_string('vlibras_position', 'theme_sisface'),
+    get_string('vlibras_position_desc', 'theme_sisface'),
+    'R',
+    [
+        'R' => get_string('vlibras_position_right', 'theme_sisface'),
+        'L' => get_string('vlibras_position_left', 'theme_sisface'),
+    ]
+));
+
+$avatars = [];
+foreach (vlibras::AVATARS as $avatar) {
+    $avatars[$avatar] = get_string('vlibras_avatar_' . $avatar, 'theme_sisface');
+}
+$page->add(new admin_setting_configselect(
+    'theme_sisface/vlibrasavatar',
+    get_string('vlibras_avatar', 'theme_sisface'),
+    get_string('vlibras_avatar_desc', 'theme_sisface'),
+    'icaro',
+    $avatars
+));
 
 $settings->add($page);

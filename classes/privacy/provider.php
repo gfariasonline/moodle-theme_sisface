@@ -25,7 +25,8 @@ use theme_sisface\local\side_rail;
  * Privacy provider for theme_sisface.
  *
  * The only user data the theme saves is the preference that keeps the side rail collapsed. The accessibility bar keeps the
- * chosen adjustments in the browser only, under a random key held in the Moodle session.
+ * chosen adjustments in the browser only, under a random key held in the Moodle session. VLibras, off by default, is a
+ * service outside the site.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -50,6 +51,12 @@ class provider implements
             'preferences' => 'privacy:metadata:a11y:browser:preferences',
             'scope' => 'privacy:metadata:a11y:browser:scope',
         ], 'privacy:metadata:a11y:browser');
+        // Declared whether or not VLibras is on: the metadata describes what the theme is able to do.
+        $collection->add_external_location_link('vlibras', [
+            'text' => 'privacy:metadata:vlibras:text',
+            'usage' => 'privacy:metadata:vlibras:usage',
+            'connection' => 'privacy:metadata:vlibras:connection',
+        ], 'privacy:metadata:vlibras');
         return $collection;
     }
 

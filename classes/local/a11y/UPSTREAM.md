@@ -21,6 +21,8 @@ There are now two copies of the bar. Every fix has to be taken to the other one.
   and distances.
 - No footer with logos and links, no upgrade steps, no login or logout observer (the new Moodle session renews the key;
   `tests/a11y_client_configuration_test.php` proves it).
+- `effects.js` never styles nor filters the VLibras hosts (`#vlibras-access-wrapper`, `#vlibras-app-root`), and
+  `_vlibras.scss` moves the floating button when VLibras is on the same side.
 - `amd/src/sliderpause.js` of the theme also obeys "pause animations".
 - `effects.js` marks the root element with `sf-a11y-darkcontrast`, `sf-a11y-lightcontrast` and `sf-a11y-largetext`, for
   the rules of the theme: icons of the top bar, calendar month, names at the top of the side menu and drawers.
