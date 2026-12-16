@@ -270,11 +270,12 @@ body.sf-side-menu .drawer.drawer-primary {
             }
         }
 
-        // Tint and weight: the weight is the cue that does not depend on colour.
+        // The bar is the cue that does not depend on colour, also in the narrow rail, where the name is hidden.
         .sf-rail-link.active,
         .sf-rail-child.active {
             background-color: var(--sf-panel-activebg);
             color: var(--sf-panel-activetext);
+            box-shadow: inset 4px 0 0 var(--sf-panel-activetext);
             font-weight: 600;
 
             &:hover,
@@ -450,7 +451,8 @@ body.sf-side-menu .drawer.drawer-primary {
             margin-top: 0.3rem;
             overflow: hidden;
             border-radius: 2px;
-            background-color: var(--sf-panel-border);
+            // Strong enough to show where 100% is.
+            background-color: color-mix(in srgb, var(--sf-panel-text) 22%, transparent);
 
             > span {
                 display: block;
@@ -601,8 +603,9 @@ body.sf-side-menu .drawer.drawer-primary {
                     }
                 }
 
-                // Weight, not only the tint.
+                // A bar and weight, not only the tint.
                 a.list-group-item.active {
+                    box-shadow: inset 4px 0 0 var(--sf-panel-activetext);
                     font-weight: 700;
                 }
 
