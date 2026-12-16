@@ -199,3 +199,34 @@ $sf-shell-bar: 48px;
         }
     }
 }
+
+// The front page has no side menu: its whole top bar floats, clear of the edges of the window, with the corners of the
+// panels and its own colour (setting navbarcolor). It ends above $navbar-height, so the page offset stays Boost's.
+@media screen {
+    body.pagelayout-frontpage .navbar.fixed-top {
+        top: $sf-rail-gap;
+        right: $sf-rail-gap;
+        left: $sf-rail-gap;
+        height: $sf-shell-bar;
+        border-radius: $sf-shell-radius;
+        box-shadow: $sf-shell-shadow;
+
+        // The bar is lower than Boost's: the logo keeps inside it.
+        .navbar-brand .logo {
+            max-height: $sf-shell-bar - 14px;
+            margin: 0;
+        }
+
+        .popover-region-toggle {
+            margin-top: 3px;
+
+            &::before {
+                bottom: -4px;
+            }
+
+            &::after {
+                bottom: -5px;
+            }
+        }
+    }
+}
