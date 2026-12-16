@@ -31,13 +31,16 @@ use theme_sisface\privacy\provider;
  */
 final class privacy_provider_test extends \core_privacy\tests\provider_testcase {
     /**
-     * The side rail preference is declared, with an existing string.
+     * The side rail preference and the data of the accessibility bar are declared, with existing strings.
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('theme_sisface'))->get_collection();
-        $this->assertCount(1, $items);
-        $this->assertSame('theme_sisface_railcollapsed', $items[0]->get_name());
-        $this->assertTrue(get_string_manager()->string_exists($items[0]->get_summary(), 'theme_sisface'));
+        $this->assertCount(3, $items);
+        $names = array_map(static fn($item) => $item->get_name(), $items);
+        $this->assertSame(['theme_sisface_railcollapsed', 'core_user', 'browser'], $names);
+        foreach ($items as $item) {
+            $this->assertTrue(get_string_manager()->string_exists($item->get_summary(), 'theme_sisface'));
+        }
     }
 
     /**

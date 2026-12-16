@@ -16,6 +16,7 @@
 
 namespace theme_sisface\output;
 
+use theme_sisface\local\a11y\renderer_support;
 use theme_sisface\local\course_progress;
 use theme_sisface\local\dashboard_band;
 use theme_sisface\local\footer_columns;
@@ -241,12 +242,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns Boost's output followed by the side rail, on the pages that have it.
+     * Returns Boost's output followed by the early snippet of the accessibility bar and by the side rail, on the pages
+     * that have them.
      *
      * @return string HTML fragment.
      */
     public function standard_top_of_body_html() {
-        $html = parent::standard_top_of_body_html();
+        $html = parent::standard_top_of_body_html() . renderer_support::bootstrap_html($this->page, $this);
         if (side_rail::is_enabled($this->page, $this->page->theme)) {
             $context = side_rail::export($this->page, $this);
             $context['expanded'] = !$context['compactpage'] && !$context['collapsed'];
@@ -254,6 +256,24 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $this->page->requires->js_call_amd('theme_sisface/siderail', 'init');
         }
         return $html;
+    }
+
+    /**
+     * Returns Boost's items of the top bar followed by the icon of the accessibility bar.
+     *
+     * @return string HTML fragment.
+     */
+    public function navbar_plugin_output() {
+        return parent::navbar_plugin_output() . renderer_support::launcher_html($this->page, $this);
+    }
+
+    /**
+     * Returns the mount point of the accessibility bar followed by Boost's output, which ends with the scripts.
+     *
+     * @return string HTML fragment.
+     */
+    public function standard_end_of_body_html() {
+        return renderer_support::mount_html($this->page, $this) . parent::standard_end_of_body_html();
     }
 
     /** @var string[] Page layouts that show the footer until the setting is saved: those of Boost that print it. */

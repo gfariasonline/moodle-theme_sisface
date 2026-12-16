@@ -55,7 +55,7 @@ function theme_sisface_component_files(): array {
     return [
         '_buttons.scss', '_forms.scss', '_cards.scss', '_navbar.scss', '_footer.scss', '_login.scss',
         '_frontpage.scss', '_sections.scss', '_hero.scss', '_coursecards.scss', '_siderail.scss', '_shell.scss',
-        '_dashboard.scss', '_courseband.scss', '_coursesections.scss',
+        '_dashboard.scss', '_courseband.scss', '_coursesections.scss', '_a11y.scss',
     ];
 }
 

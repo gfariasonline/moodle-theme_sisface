@@ -23,7 +23,8 @@
  *
  * The slides change by themselves only while the user wants it (the pause button), and never while the pointer is over
  * the banner, focus is inside it (except on the pause button), the page is hidden or a transition is running. A user who
- * asks the system for less motion never gets automatic change and does not see the pause button. Screen readers are not
+ * asks the system for less motion, or turns on "pause animations" in the accessibility bar, never gets automatic change
+ * and does not see the pause button. Screen readers are not
  * told about slide changes while the slides change by themselves (aria-live off), and are told otherwise (polite).
  *
  * The controls are hidden by the stylesheet until this module adds the class sf-hero-js, so without JavaScript only the
@@ -66,11 +67,18 @@ export const init = (carouselId) => {
     let timer = null;
 
     /**
+     * Whether the user asked for less motion, to the system or in the accessibility bar, which marks the root element.
+     *
+     * @returns {Boolean}
+     */
+    const still = () => reducedMotion.matches || document.documentElement.classList.contains('sf-a11y-animations');
+
+    /**
      * Whether the slides are changing by themselves right now.
      *
      * @returns {Boolean}
      */
-    const running = () => playing && !reducedMotion.matches && !hovered && !focused && !document.hidden;
+    const running = () => playing && !still() && !hovered && !focused && !document.hidden;
 
     /**
      * Brings the timer, the button and the live region in line with the state.
@@ -81,7 +89,7 @@ export const init = (carouselId) => {
         if (running()) {
             timer = setTimeout(() => carousel.next(), interval);
         }
-        button.hidden = reducedMotion.matches;
+        button.hidden = still();
         button.setAttribute('aria-label', playing ? button.dataset.pauseLabel : button.dataset.playLabel);
         if (icon) {
             icon.classList.toggle('fa-pause', playing);
@@ -124,5 +132,7 @@ export const init = (carouselId) => {
         playing = !event.matches;
         update();
     });
+    // The accessibility bar turns its tools on and off by the classes of the root element.
+    new MutationObserver(update).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
     update();
 };

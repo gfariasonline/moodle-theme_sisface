@@ -22,7 +22,10 @@ use core_privacy\local\request\writer;
 use theme_sisface\local\side_rail;
 
 /**
- * Privacy provider for theme_sisface: the only user data is the preference that keeps the side rail collapsed.
+ * Privacy provider for theme_sisface.
+ *
+ * The only user data the theme saves is the preference that keeps the side rail collapsed. The accessibility bar keeps the
+ * chosen adjustments in the browser only, under a random key held in the Moodle session.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -40,6 +43,13 @@ class provider implements
      */
     public static function get_metadata(collection $collection): collection {
         $collection->add_user_preference(side_rail::PREFERENCE, 'privacy:metadata:preference:railcollapsed');
+        $collection->add_subsystem_link('core_user', [
+            'theme_sisface_a11y' => 'privacy:metadata:a11y:session:scope',
+        ], 'privacy:metadata:a11y:session');
+        $collection->add_external_location_link('browser', [
+            'preferences' => 'privacy:metadata:a11y:browser:preferences',
+            'scope' => 'privacy:metadata:a11y:browser:scope',
+        ], 'privacy:metadata:a11y:browser');
         return $collection;
     }
 

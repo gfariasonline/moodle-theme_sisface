@@ -1164,7 +1164,7 @@ final class frontpage_sections_test extends \advanced_testcase {
         $this->assertSame(
             array_map(fn($id) => get_string($id, 'theme_sisface'), [
                 'generalsettings', 'loginsettings', 'slidersettings', 'frontpagesettings', 'faqsettings',
-                'studentsettings', 'footersettings',
+                'studentsettings', 'accessibilitysettings', 'footersettings',
             ]),
             array_values($labels)
         );

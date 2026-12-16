@@ -35,6 +35,7 @@ $tabs = [
     'frontpage' => 'frontpagesettings',
     'faq' => 'faqsettings',
     'student' => 'studentsettings',
+    'accessibility' => 'accessibilitysettings',
     'footer' => 'footersettings',
 ];
 

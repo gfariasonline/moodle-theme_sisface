@@ -1,0 +1,712 @@
+// The accessibility bar, adapted from the local plugin (classes/local/a11y/UPSTREAM.md). Copyright 2026 Thiago
+// Serrao, GNU GPL v3 or later. This stylesheet exists only while the theme is in use, so nothing reaches other themes.
+// The last block fits the floating button among the parts of this theme.
+
+@font-face {
+    font-family: SfOpenDyslexic;
+    src: url('[[font:theme|OpenDyslexic-Regular.woff2]]') format('woff2');
+    font-display: swap;
+}
+#sf-a11y-root {
+    --sf-a11y-size: 56px;
+    --sf-a11y-offsetx: 20px;
+    --sf-a11y-offsety: 20px;
+    --sf-a11y-colour: #0848ca;
+    --sf-a11y-textcolour: #fff;
+    position: fixed;
+    z-index: 1031;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #202124;
+    color-scheme: light;
+}
+#sf-a11y-root,
+#sf-a11y-root * {
+    box-sizing: border-box;
+}
+#sf-a11y-root[data-position$="left"] {
+    left: var(--sf-a11y-offsetx);
+}
+#sf-a11y-root[data-position^="center"] {
+    top: 50%;
+    bottom: auto;
+    margin-top: calc(var(--sf-a11y-size) / -2);
+}
+#sf-a11y-root[data-position$="right"] {
+    right: var(--sf-a11y-offsetx);
+}
+#sf-a11y-root[data-position^="bottom"] {
+    bottom: var(--sf-a11y-offsety);
+}
+#sf-a11y-root[data-position^="top"] {
+    top: var(--sf-a11y-offsety);
+}
+#sf-a11y-root button,
+#sf-a11y-root select {
+    font: inherit;
+    cursor: pointer;
+}
+#sf-a11y-root button:focus-visible,
+#sf-a11y-root select:focus-visible,
+#sf-a11y-root a:focus-visible {
+    outline: 3px solid #0048ff;
+    outline-offset: 3px;
+}
+#sf-a11y-root button[aria-disabled="true"] {
+    cursor: default;
+    opacity: .45;
+}
+#sf-a11y-root svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+#sf-a11y-root svg[fill="none"] {
+    fill: none;
+}
+#sf-a11y-root .sf-a11y-launcher {
+    width: var(--sf-a11y-size);
+    height: var(--sf-a11y-size);
+    min-width: 48px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    outline: 5px solid var(--sf-a11y-colour);
+    background: var(--sf-a11y-colour);
+    color: var(--sf-a11y-textcolour);
+    padding: 0;
+    box-shadow: 0 5px 15px #252c6126, 0 2px 4px #5d649433;
+}
+#sf-a11y-root .sf-a11y-launcher svg {
+    width: 36px;
+    height: 36px;
+}
+#sf-a11y-root .sf-a11y-panel {
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: 500px;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #eff1f5;
+    color: #202124;
+    box-shadow: 0 10px 50px #252c6126;
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+#sf-a11y-root .sf-a11y-panel[open] {
+    display: flex;
+    flex-direction: column;
+}
+#sf-a11y-root[data-position$="right"] .sf-a11y-panel {
+    left: auto;
+    right: 0;
+}
+#sf-a11y-root .sf-a11y-panel::backdrop {
+    background: #0000000a;
+}
+#sf-a11y-root .sf-a11y-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 0 70px;
+    padding: 0 24px;
+    background: var(--sf-a11y-colour);
+    color: var(--sf-a11y-textcolour);
+}
+#sf-a11y-root h2 {
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 700;
+    margin: 0;
+    flex: 1;
+    color: inherit;
+}
+#sf-a11y-root .sf-a11y-header-actions {
+    display: flex;
+    gap: 10px;
+}
+#sf-a11y-root .sf-a11y-header-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 5px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #202124;
+}
+#sf-a11y-root .sf-a11y-content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 30px 0 15px;
+}
+#sf-a11y-root .sf-a11y-card {
+    margin: 0 20px 24px;
+    padding: 20px;
+    border: 1px solid #ffffffb3;
+    border-radius: 20px;
+    background: #fff9;
+    box-shadow: 0 10px 30px #252c6108;
+}
+#sf-a11y-root .sf-a11y-card-title {
+    margin: 0 0 16px;
+    padding: 0;
+    color: #333;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .1px;
+}
+#sf-a11y-root .sf-a11y-language select {
+    width: 100%;
+    border: 1px solid #fff;
+    padding: 12px 16px;
+    min-height: 46px;
+    border-radius: 30px;
+    background: #fff;
+    color: #202124;
+    font-size: 14px;
+    font-weight: 600;
+}
+#sf-a11y-root .sf-a11y-items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+#sf-a11y-root .sf-a11y-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 124px;
+    background: #fff;
+    color: #202124;
+    padding: 16px 10px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.25;
+    text-align: center;
+    position: relative;
+    overflow-wrap: anywhere;
+    box-shadow: 0 4px 12px #00000005;
+}
+#sf-a11y-root .sf-a11y-tool svg {
+    width: 32px;
+    height: 32px;
+}
+#sf-a11y-root .sf-a11y-tool:hover {
+    border-color: var(--sf-a11y-colour);
+}
+#sf-a11y-root .sf-a11y-tool[aria-pressed="true"] {
+    border: 2px solid #202124;
+    background: #e8efff;
+}
+#sf-a11y-root .sf-a11y-tool[aria-pressed="true"]::after {
+    content: '✓' / '';
+    position: absolute;
+    right: 7px;
+    top: 5px;
+    font-weight: 700;
+}
+#sf-a11y-root .sf-a11y-scale {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #fff;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+#sf-a11y-root .sf-a11y-scale > span {
+    flex: 1;
+    min-width: 140px;
+    font-size: 14px;
+}
+#sf-a11y-root .sf-a11y-scale > svg {
+    width: 28px;
+    height: 28px;
+}
+#sf-a11y-root .sf-a11y-scale button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    color: #202124;
+    background: #f1f3f7;
+    border: 0;
+    border-radius: 50%;
+    font-size: 24px;
+}
+#sf-a11y-root .sf-a11y-amount {
+    text-align: center;
+    min-width: 44px;
+    font-size: 15px;
+}
+#sf-a11y-root .sf-a11y-status {
+    display: block;
+    margin: 0 40px 16px;
+    font-size: 13px;
+    color: #404040;
+}
+#sf-a11y-root .sf-a11y-status:empty {
+    display: none;
+}
+#sf-a11y-root .sf-a11y-reset {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--sf-a11y-colour);
+    color: var(--sf-a11y-textcolour);
+    font-size: 15px;
+    font-weight: 600;
+}
+#sf-a11y-root .sf-a11y-profiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+#sf-a11y-root .sf-a11y-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid #e7ebf3;
+    border-radius: 18px;
+    background: #fff;
+    color: #333;
+    position: relative;
+    text-align: left;
+    min-width: 0;
+    box-shadow: 0 4px 12px #00000005;
+}
+#sf-a11y-root .sf-a11y-profile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #f0f3fa;
+    margin-bottom: 4px;
+}
+#sf-a11y-root .sf-a11y-profile-icon svg {
+    width: 26px;
+    height: 26px;
+}
+#sf-a11y-root .sf-a11y-profile strong {
+    font-size: 14px;
+    line-height: 1.15;
+}
+#sf-a11y-root .sf-a11y-profile-description {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #666;
+}
+#sf-a11y-root .sf-a11y-profile:hover,
+#sf-a11y-root .sf-a11y-profile[aria-pressed="true"] {
+    border-color: #202124;
+}
+#sf-a11y-root .sf-a11y-toggle {
+    position: absolute;
+    right: 16px;
+    top: 16px;
+    width: 40px;
+    height: 22px;
+    background: #737b89;
+    border-radius: 20px;
+}
+#sf-a11y-root .sf-a11y-toggle::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 3px;
+    left: 3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 4px #0000001a;
+}
+#sf-a11y-root .sf-a11y-profile[aria-pressed="true"] {
+    border: 2px solid #202124;
+    background: #e8efff;
+}
+#sf-a11y-root .sf-a11y-profile[aria-pressed="true"] .sf-a11y-toggle {
+    background: var(--sf-a11y-colour);
+}
+#sf-a11y-root .sf-a11y-profile[aria-pressed="true"] .sf-a11y-toggle::after {
+    transform: translateX(18px);
+}
+/* A clear reading window with a dark surround, matching the reference's focus mask. */
+#sf-a11y-guide {
+    position: fixed;
+    height: var(--sf-a11y-guide-height, 60px);
+    left: 0;
+    right: 0;
+    top: var(--sf-a11y-guide-top, 50%);
+    background: transparent;
+    border: 0;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    z-index: 2147483646;
+}
+/* Native dialogs sit above the page overlay. Mirror the mask inside the panel. */
+html.sf-a11y-guide-on #sf-a11y-root .sf-a11y-panel[open]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.8) 0 var(--sf-a11y-guide-top),
+            transparent var(--sf-a11y-guide-top) calc(var(--sf-a11y-guide-top) + var(--sf-a11y-guide-height)),
+            rgba(0, 0, 0, 0.8) calc(var(--sf-a11y-guide-top) + var(--sf-a11y-guide-height)) 100%
+        );
+}
+html.sf-a11y-cursor body,
+html.sf-a11y-cursor body *:not(#sf-a11y-root *):not(input):not(textarea):not([contenteditable]),
+html.sf-a11y-pre-cursor body,
+html.sf-a11y-pre-cursor body *:not(#sf-a11y-root *):not(input):not(textarea):not([contenteditable]) {
+    /* stylelint-disable-next-line declaration-no-important -- Must override host page styles. */
+    cursor: url('[[pix:theme|cursor]]') 4 2, auto !important;
+}
+html.sf-a11y-animations body
+*:not(#sf-a11y-root):not(#sf-a11y-root *):not(.modal):not(.modal *):not(.tox):not(.tox *):not(.editor_atto):not(.editor_atto *),
+html.sf-a11y-pre-animations body
+*:not(#sf-a11y-root):not(#sf-a11y-root *):not(.modal):not(.modal *):not(.tox):not(.tox *):not(.editor_atto):not(.editor_atto *) {
+    /* stylelint-disable-next-line declaration-no-important -- Must override host page styles. */
+    animation-play-state: paused !important;
+    /* stylelint-disable-next-line declaration-no-important -- Must override host page styles. */
+    transition: none !important;
+    /* stylelint-disable-next-line declaration-no-important -- Must override host page styles. */
+    scroll-behavior: auto !important;
+}
+
+/*
+ * First-paint approximation of the saved adjustments. The inline snippet in templates/a11y/bootstrap.mustache sets
+ * html.sf-a11y-pre and one sf-a11y-pre-<tool> class per saved tool; amd/src/a11y/init.js removes them as soon as the
+ * widget has applied the exact adjustments. Filters sit on the root element, which (unlike any other element)
+ * does not become the containing block of fixed descendants. The effects here are close, not identical, to the
+ * per-element ones in amd/src/a11y/effects.js.
+ */
+/* The element names inside :is() are in capitals, which match the same elements: in lower case the @extend rules of
+ * Boost (.h1 extends h1 and the like) would multiply these selectors a hundredfold and make the compiler warn. */
+/* stylelint-disable declaration-no-important, max-line-length, selector-type-case -- Must override host page styles until the widget takes over. */
+html.sf-a11y-pre-fontsize {
+    font-size: calc(100% * var(--sf-a11y-pre-fontsize, 1)) !important;
+}
+html.sf-a11y-pre-bold body :is(H1, H2, H3, H4, H5, H6, P, A, DL, DT, DD, LI, OL, TH, TD, SPAN, BLOCKQUOTE, LABEL, BUTTON):not(#sf-a11y-root *) {
+    font-weight: 700 !important;
+}
+html.sf-a11y-pre-lineheight body :is(H1, H2, H3, H4, H5, H6, P, A, DL, DT, DD, LI, OL, TH, TD, SPAN, BLOCKQUOTE, LABEL, BUTTON):not(#sf-a11y-root *) {
+    line-height: 2 !important;
+}
+html.sf-a11y-pre-letterspacing body :is(H1, H2, H3, H4, H5, H6, P, A, DL, DT, DD, LI, OL, TH, TD, SPAN, BLOCKQUOTE, LABEL, BUTTON):not(#sf-a11y-root *) {
+    letter-spacing: 2px !important;
+}
+html.sf-a11y-pre-dyslexia body :is(H1, H2, H3, H4, H5, H6, P, A, DL, DT, DD, LI, OL, TH, TD, SPAN, BLOCKQUOTE, LABEL, BUTTON):not(#sf-a11y-root *) {
+    font-family: SfOpenDyslexic, Arial, sans-serif !important;
+}
+html.sf-a11y-pre-links body a[href]:not(#sf-a11y-root *),
+html.sf-a11y-pre-headings body :is(H1, H2, H3, H4, H5, H6):not(#sf-a11y-root *) {
+    text-decoration-line: underline !important;
+    text-decoration-style: double !important;
+    text-decoration-thickness: 2px !important;
+    text-underline-offset: 3px !important;
+}
+html.sf-a11y-pre-lightcontrast,
+html.sf-a11y-pre-lightcontrast body,
+html.sf-a11y-pre-lightcontrast body :not(#sf-a11y-root, #sf-a11y-root *, svg *, img, video, canvas, iframe) {
+    background-color: #fff !important;
+    background-image: none !important;
+    color: #000 !important;
+}
+html.sf-a11y-pre-darkcontrast,
+html.sf-a11y-pre-darkcontrast body,
+html.sf-a11y-pre-darkcontrast body :not(#sf-a11y-root, #sf-a11y-root *, svg *, img, video, canvas, iframe) {
+    background-color: #000 !important;
+    background-image: none !important;
+    color: #fff !important;
+}
+html.sf-a11y-pre-monochrome {
+    filter: grayscale(100%);
+}
+html.sf-a11y-pre-lowsaturation {
+    filter: saturate(50%);
+}
+html.sf-a11y-pre-highsaturation {
+    filter: saturate(200%);
+}
+html.sf-a11y-pre-highcontrast {
+    filter: contrast(125%);
+}
+html.sf-a11y-pre-protanopia {
+    filter: url(#sf-a11y-protanopia);
+}
+html.sf-a11y-pre-deuteranopia {
+    filter: url(#sf-a11y-deuteranopia);
+}
+html.sf-a11y-pre-tritanopia {
+    filter: url(#sf-a11y-tritanopia);
+}
+html.sf-a11y-pre-hideimages body IMG:not(#sf-a11y-root *),
+html.sf-a11y-pre-hideimages body INPUT[type="image"]:not(#sf-a11y-root *) {
+    opacity: 0 !important;
+}
+/* stylelint-enable declaration-no-important, max-line-length, selector-type-case */
+
+@media (max-width: 600px) {
+    #sf-a11y-root[data-position] {
+        top: auto;
+        bottom: auto;
+        left: auto;
+        right: auto;
+        margin-top: 0;
+    }
+    #sf-a11y-root .sf-a11y-launcher {
+        width: var(--sf-a11y-mobilesize, 56px);
+        height: var(--sf-a11y-mobilesize, 56px);
+    }
+    #sf-a11y-root[data-mobileposition$="left"] {
+        left: var(--sf-a11y-mobileoffsetx, 16px);
+    }
+    #sf-a11y-root[data-mobileposition$="right"] {
+        right: var(--sf-a11y-mobileoffsetx, 16px);
+    }
+    #sf-a11y-root[data-mobileposition^="bottom"] {
+        bottom: var(--sf-a11y-mobileoffsety, 16px);
+    }
+    #sf-a11y-root[data-mobileposition^="top"] {
+        top: var(--sf-a11y-mobileoffsety, 16px);
+    }
+    #sf-a11y-root[data-mobileposition^="center"] {
+        top: 50%;
+        bottom: auto;
+        margin-top: calc(var(--sf-a11y-mobilesize, 56px) / -2);
+    }
+    #sf-a11y-root[data-mobileposition$="left"] .sf-a11y-panel {
+        left: 0;
+        right: auto;
+    }
+    #sf-a11y-root[data-mobileposition$="right"] .sf-a11y-panel {
+        left: auto;
+        right: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    #sf-a11y-root .sf-a11y-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #sf-a11y-root .sf-a11y-card {
+        margin: 0 10px 15px;
+        padding: 14px;
+    }
+    #sf-a11y-root .sf-a11y-profiles {
+        gap: 10px;
+    }
+    #sf-a11y-root .sf-a11y-profile {
+        padding: 12px;
+    }
+    #sf-a11y-root .sf-a11y-toggle {
+        right: 10px;
+        top: 12px;
+        width: 32px;
+    }
+    #sf-a11y-root .sf-a11y-profile[aria-pressed="true"] .sf-a11y-toggle::after {
+        transform: translateX(10px);
+    }
+    #sf-a11y-root .sf-a11y-header {
+        padding: 0 18px;
+    }
+}
+// What the image tools of amd/src/a11y/aids.js need.
+
+/* hideimages: attribute set by JS; opacity keeps layout and the alt text in the accessibility tree. */
+html.sf-a11y-hideimages [data-sf-a11y-image="img"] {
+    /* stylelint-disable-next-line declaration-no-important -- Must override host page styles. */
+    opacity: 0 !important;
+}
+html.sf-a11y-hideimages [data-sf-a11y-image="bg"] {
+    /* stylelint-disable-next-line declaration-no-important -- Must override host page styles. */
+    background-image: none !important;
+}
+
+/* image tooltip (JS sets position:fixed, left/top and pointer-events:none inline). */
+.sf-a11y-image-tip {
+    z-index: 2147483000;
+    max-width: 20rem;
+    padding: .375rem .625rem;
+    background: #191919;
+    color: #fff;
+    border: 1px solid #fff;
+    border-radius: .25rem;
+    font: 16px/1.4 Arial, sans-serif;
+}
+
+/* Launcher in the top navigation bar: it lives outside #sf-a11y-root, so it carries its own icon rules. */
+.sf-a11y-navbar-launcher {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0.25rem 0.5rem;
+    background: transparent;
+    color: inherit;
+}
+.sf-a11y-navbar-launcher[hidden] {
+    display: none;
+}
+.sf-a11y-navbar-launcher svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+.sf-a11y-navbar-launcher svg[fill="none"] {
+    fill: none;
+}
+
+// Where the floating button goes in the pages of this theme. The distances of each position are set above.
+// Below the floating block of the top bar; above the "?" button of Boost, the sticky footer and the site footer, which
+// footeroverlap.js measures.
+$sf-a11y-button: 56px;
+
+// Wide screens read data-position and narrow ones data-mobileposition, with the same breakpoint as above.
+@media (min-width: 601px) {
+    #sf-a11y-root[data-position^="top"] {
+        top: $navbar-height + 16px;
+    }
+
+    #sf-a11y-root[data-position^="bottom"] {
+        bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px));
+    }
+
+    #sf-a11y-root[data-position="bottom-right"] {
+        bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px) + 48px);
+    }
+
+    body.hasstickyfooter #sf-a11y-root[data-position^="bottom"] {
+        bottom: calc(var(--sf-a11y-offsety) + #{$navbar-height} + var(--sf-footer-overlap, 0px));
+    }
+}
+
+@media (max-width: 600px) {
+    #sf-a11y-root[data-mobileposition^="top"] {
+        top: $navbar-height + 16px;
+    }
+
+    #sf-a11y-root[data-mobileposition^="bottom"] {
+        bottom: calc(var(--sf-a11y-mobileoffsety, 16px) + var(--sf-footer-overlap, 0px));
+    }
+
+    body.hasstickyfooter #sf-a11y-root[data-mobileposition^="bottom"] {
+        bottom: calc(var(--sf-a11y-mobileoffsety, 16px) + #{$navbar-height} + var(--sf-footer-overlap, 0px));
+    }
+}
+
+// An open drawer takes the whole height of its side: the button goes to the foot of that side and the drawer ends
+// above it. Both sides have the same rules.
+@include media-breakpoint-up(lg) {
+    // Beside the side menu, whatever its width.
+    body.sf-has-rail #sf-a11y-root[data-position$="left"] {
+        left: calc(#{$sf-rail-offset} + var(--sf-a11y-offsetx));
+    }
+
+    // On the right, the button also stays above the "?" button of Boost.
+    // The zero keeps its unit: it is added inside calc().
+    /* stylelint-disable-next-line length-zero-no-unit */
+    @each $side, $lift in (left: 0px, right: 48px) {
+        body:has(#page.drawers.show-drawer-#{$side}) #sf-a11y-root[data-position$="#{$side}"] {
+            top: auto;
+            bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px) + #{$lift});
+            margin-top: 0;
+        }
+
+        body:has(> #sf-a11y-root[data-position$="#{$side}"]) .drawer.drawer-#{$side}.show {
+            // !important over the heights of Boost and of the pages with the side menu. The drawer starts below the top
+            // bar, up to 52px lower on the pages with the side menu; 28px are the offset of the button and a little air.
+            $taken: $navbar-height + 52px + $sf-a11y-button + 28px + $lift;
+            /* stylelint-disable-next-line declaration-no-important */
+            max-height: calc(100vh - #{$taken} - var(--sf-footer-overlap, 0px)) !important;
+        }
+    }
+}
+
+// Below that the drawers cover the page: the button waits behind them.
+@include media-breakpoint-down(lg) {
+    body:has(.drawer.show) #sf-a11y-root .sf-a11y-launcher {
+        visibility: hidden;
+    }
+}
+
+// Contrast modes: the icons of the top bar inherit their colour from parts the tools leave alone, so they would stay dark
+// on black (or light on white).
+@each $mode, $colour in (darkcontrast: #fff, lightcontrast: #000) {
+    html.sf-a11y-#{$mode} .navbar.fixed-top #usernavigation {
+        .nav-link,
+        .popover-region-toggle,
+        .icon,
+        .sf-a11y-navbar-launcher {
+            color: $colour !important; // stylelint-disable-line declaration-no-important
+        }
+    }
+}
+
+// Enlarged text: the parts with fixed sizes. The month of the calendar block scrolls inside its narrow column, its day
+// numbers stay on one line, and the names at the top of the side menu and of the drawers wrap.
+html.sf-a11y-largetext {
+    .block_calendar_month .calendarwrapper {
+        overflow-x: auto;
+    }
+
+    .block_calendar_month .calendarmonth {
+        table-layout: auto;
+        width: max-content;
+        min-width: 100%;
+    }
+
+    .block_calendar_month .day-number-circle,
+    .block_calendar_month .day-number {
+        width: auto;
+        min-width: 30px;
+        white-space: nowrap;
+    }
+
+    .sf-rail-brand .sf-rail-text,
+    .drawerheading .text-truncate {
+        white-space: normal !important; // stylelint-disable-line declaration-no-important
+        overflow-wrap: anywhere;
+    }
+}
+
+@media print {
+    #sf-a11y-root,
+    #sf-a11y-guide,
+    .sf-a11y-navbar-item {
+        display: none !important; // stylelint-disable-line declaration-no-important
+    }
+}
