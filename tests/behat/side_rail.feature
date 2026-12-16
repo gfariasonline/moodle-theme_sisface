@@ -25,31 +25,31 @@ Feature: Side rail menu
     And I visit "/my/"
     And "body.sf-has-rail .sf-rail" "css_element" should exist
     And ".primary-navigation" "css_element" should not be visible
-    When I click on "Show menu names" "button" in the ".sf-rail" "css_element"
+    When I click on "Menu names" "button" in the ".sf-rail" "css_element"
     Then "body.sf-rail-collapsed" "css_element" should exist
     And I reload the page
     And "body.sf-has-rail.sf-rail-collapsed .sf-rail" "css_element" should exist
     And "[data-action='sf-rail-toggle'][aria-expanded='false']" "css_element" should exist
-    And I click on "Show menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
     And I reload the page
     And "body.sf-rail-collapsed" "css_element" should not exist
 
   Scenario: Opening the rail on a course page does not change the saved choice
     Given I log in as "student1"
     And I visit "/my/"
-    And I click on "Show menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
     And "body.sf-rail-collapsed" "css_element" should exist
     And I am on "Course one" course homepage
     And "body.sf-rail-compact .sf-rail" "css_element" should exist
-    When I click on "Show menu names" "button" in the ".sf-rail" "css_element"
+    When I click on "Menu names" "button" in the ".sf-rail" "css_element"
     Then "body.sf-rail-compact.sf-rail-open" "css_element" should exist
     And I press the escape key
     And "body.sf-rail-open" "css_element" should not exist
     And the focused element is "[data-action='sf-rail-toggle']" "css_element"
-    And I click on "Show menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
     And I click on "#region-main" "css_element"
     And "body.sf-rail-open" "css_element" should not exist
-    And I click on "Show menu names" "button" in the ".sf-rail" "css_element"
+    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
     And I click on "Dashboard" "link" in the ".sf-rail" "css_element"
     And "body.sf-has-rail.sf-rail-collapsed .sf-rail" "css_element" should exist
     And "[data-action='sf-rail-toggle'][aria-expanded='false']" "css_element" should exist
@@ -65,6 +65,29 @@ Feature: Side rail menu
     When I click on ".sf-rail summary" "css_element"
     Then "body.sf-rail-open" "css_element" should exist
     And I should see "Guide" in the ".sf-rail" "css_element"
+
+  Scenario: A group of the collapsed rail opens it for a moment and the saved choice stays
+    Given the custom menu items are:
+      """
+      More help
+      -Guide|/help.php
+      """
+    And I log in as "student1"
+    And I visit "/my/"
+    And I click on "Menu names" "button" in the ".sf-rail" "css_element"
+    And "body.sf-rail-collapsed" "css_element" should exist
+    When I click on ".sf-rail summary" "css_element"
+    Then "body.sf-rail-collapsed.sf-rail-open" "css_element" should exist
+    And I should see "Guide" in the ".sf-rail" "css_element"
+    And I press the escape key
+    And "body.sf-rail-open" "css_element" should not exist
+    And the focused element is "[data-action='sf-rail-toggle']" "css_element"
+    And I click on ".sf-rail summary" "css_element"
+    And I click on "#region-main" "css_element"
+    And "body.sf-rail-open" "css_element" should not exist
+    And I reload the page
+    And "body.sf-rail-collapsed .sf-rail" "css_element" should exist
+    And "[data-action='sf-rail-toggle'][aria-expanded='false']" "css_element" should exist
 
   Scenario: With the menu on top there is no rail
     Given the following config values are set as admin:

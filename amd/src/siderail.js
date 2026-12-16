@@ -16,8 +16,9 @@
 /**
  * Side rail menu: collapses and expands it.
  *
- * On most pages the choice is saved. On course and activity pages the rail stays narrow, opens over the page and
- * closes with Esc or a click outside, and nothing is saved.
+ * On most pages the toggle button saves the choice. On course and activity pages the rail stays narrow and opens over
+ * the page, and so does a collapsed rail when a group of entries is used: then Esc or a click outside closes it and
+ * nothing is saved.
  *
  * @module     theme_sisface/siderail
  * @copyright  2026 GFARIAS
@@ -49,36 +50,52 @@ export const init = () => {
     const compact = !!rail.dataset.compact;
 
     const isExpanded = () => button.getAttribute('aria-expanded') === 'true';
+    const isOverPage = () => document.body.classList.contains(CLASSES.OPEN);
 
-    const setExpanded = (expanded) => {
-        button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-        if (compact) {
-            document.body.classList.toggle(CLASSES.OPEN, expanded);
-            return;
-        }
+    const setExpanded = (expanded) => button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+
+    // Opens or closes the rail over the content; the saved choice stays as it is.
+    const setOverPage = (open) => {
+        document.body.classList.toggle(CLASSES.OPEN, open);
+        setExpanded(open);
+    };
+
+    // Collapses or expands the rail for good, on the pages where it pushes the content.
+    const save = (expanded) => {
+        setExpanded(expanded);
         document.body.classList.toggle(CLASSES.COLLAPSED, !expanded);
         const pending = new Pending('theme_sisface/siderail:save');
         setUserPreference(PREFERENCE, !expanded)
-            .then(() => pending.resolve())
-            .catch(Notification.exception);
+            .catch(Notification.exception)
+            .finally(() => pending.resolve());
     };
 
-    button.addEventListener('click', () => setExpanded(!isExpanded()));
+    button.addEventListener('click', () => {
+        if (compact || isOverPage()) {
+            setOverPage(!isExpanded());
+        } else {
+            save(!isExpanded());
+        }
+    });
 
-    // A group cannot show its entries in the narrow rail: acting on it opens the rail.
+    // A group cannot show its entries in the narrow rail: using it opens the rail over the page.
     rail.addEventListener('click', (e) => {
         const summary = e.target.closest('summary');
         if (summary && !isExpanded()) {
             e.preventDefault();
             summary.parentElement.open = true;
-            setExpanded(true);
+            setOverPage(true);
         }
     });
 
+    const closeOverPage = () => {
+        setOverPage(false);
+        button.focus();
+    };
+
     document.addEventListener('click', (e) => {
-        if (compact && isExpanded() && !rail.contains(e.target)) {
-            setExpanded(false);
-            button.focus();
+        if (isOverPage() && !rail.contains(e.target)) {
+            closeOverPage();
         }
     });
 
@@ -86,9 +103,8 @@ export const init = () => {
         if (e.key !== 'Escape') {
             return;
         }
-        if (compact && isExpanded()) {
-            setExpanded(false);
-            button.focus();
+        if (isOverPage()) {
+            closeOverPage();
         }
         // The name shown beside a narrow entry can be dismissed without moving the pointer or the focus.
         rail.classList.add(CLASSES.NOTIP);

@@ -184,6 +184,18 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
+     * An entry with neither address nor children is plain text, not a link that goes nowhere.
+     */
+    public function test_entry_without_address_is_not_a_link(): void {
+        $this->resetAfterTest();
+        set_config('custommenuitems', 'Just a label');
+        $this->setUser($this->getDataGenerator()->create_user());
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        $this->assertMatchesRegularExpression('~<span class="sf-rail-link[^>]*>(?:(?!</a>|</li>).)*Just a label~s', $html);
+        $this->assertDoesNotMatchRegularExpression('~<a class="sf-rail-link(?![^>]*\shref=)[^>]*>~', $html);
+    }
+
+    /**
      * The rail has its own name, marks the current page and tells the state of its button.
      */
     public function test_markup(): void {

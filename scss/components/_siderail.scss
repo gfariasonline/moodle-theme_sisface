@@ -272,8 +272,8 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
             padding: 0.25rem 0.75rem 0.25rem $sf-rail-narrow;
         }
 
-        // Narrow: the preference on most pages; always on course pages until opened.
-        body.sf-rail-collapsed:not(.sf-rail-compact),
+        // Narrow: the preference on most pages and always on course pages, until opened over the page.
+        body.sf-rail-collapsed:not(.sf-rail-open),
         body.sf-rail-compact:not(.sf-rail-open) {
             .sf-rail {
                 width: $sf-rail-narrow;
@@ -308,8 +308,8 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
             }
         }
 
-        // Opened over a course page.
-        body.sf-rail-compact.sf-rail-open .sf-rail {
+        // Opened over the page: the content keeps the room of the narrow rail.
+        body.sf-rail-open .sf-rail {
             box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3);
         }
     }

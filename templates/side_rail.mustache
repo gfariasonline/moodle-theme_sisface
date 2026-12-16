@@ -68,11 +68,20 @@
                     </details>
                 {{/haschildren}}
                 {{^haschildren}}
-                    <a class="sf-rail-link{{#isactive}} active{{/isactive}}" {{#url}}href="{{url}}"{{/url}} {{#isactive}}aria-current="page"{{/isactive}}>
-                        {{#icon}}<i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>{{/icon}}
-                        {{^icon}}<span class="sf-rail-icon sf-rail-initial" aria-hidden="true">{{initial}}</span>{{/icon}}
-                        <span class="sf-rail-text">{{text}}</span>
-                    </a>
+                    {{#url}}
+                        <a class="sf-rail-link{{#isactive}} active{{/isactive}}" href="{{url}}" {{#isactive}}aria-current="page"{{/isactive}}>
+                            {{#icon}}<i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>{{/icon}}
+                            {{^icon}}<span class="sf-rail-icon sf-rail-initial" aria-hidden="true">{{initial}}</span>{{/icon}}
+                            <span class="sf-rail-text">{{text}}</span>
+                        </a>
+                    {{/url}}
+                    {{^url}}
+                        <span class="sf-rail-link">
+                            {{#icon}}<i class="{{icon}} sf-rail-icon" aria-hidden="true"></i>{{/icon}}
+                            {{^icon}}<span class="sf-rail-icon sf-rail-initial" aria-hidden="true">{{initial}}</span>{{/icon}}
+                            <span class="sf-rail-text">{{text}}</span>
+                        </span>
+                    {{/url}}
                 {{/haschildren}}
             </li>
         {{/items}}
