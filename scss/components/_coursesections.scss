@@ -52,9 +52,12 @@ body.sf-section-cards:is(.format-topics, .format-weeks) .course-content :not(.si
                 background-color: var(--mds-bg-surface-subtle);
             }
         }
+    }
+}
 
-        li.activity + li.activity:not(.dragging) > .activity-item {
-            border-top-color: var(--bs-border-color);
-        }
+// Between two rows, the line. While editing Boost already draws one above each activity, with its button to add more.
+body.sf-section-cards:is(.format-topics, .format-weeks):not(.editing) .course-content :not(.single-section) > ul.section-list {
+    > li.course-section:not(.delegated-section) > .section-item li.activity + li.activity:not(.dragging) > .activity-item {
+        border-top-color: var(--bs-border-color);
     }
 }

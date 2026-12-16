@@ -315,7 +315,10 @@ class palette {
         $onrail = self::readable(self::text_on($colours['railcolor']), $colours['railcolor']);
         $scss .= '$sf-accent-on-rail: ' . self::accent_on($settings, $colours['railcolor'], $onrail) . ";\n";
         $shade = self::mix('#000000', self::LIGHT_TEXT, self::BAND_SCRIM);
-        $scss .= '$sf-accent-on-scrim: ' . self::accent_on($settings, $shade, self::LIGHT_TEXT) . ";\n";
+        $onscrim = self::accent_on($settings, $shade, self::LIGHT_TEXT);
+        // Over a black picture the shade is black: the fill has to read there too.
+        $onscrim = self::contrast($onscrim, '#000000') >= self::MIN_GRAPHIC_CONTRAST ? $onscrim : self::LIGHT_TEXT;
+        $scss .= '$sf-accent-on-scrim: ' . $onscrim . ";\n";
         $scss .= '$sf-band-scrim: ' . self::BAND_SCRIM . ";\n";
         foreach (self::panel($settings) as $mode => $panel) {
             $prefix = $mode === 'dark' ? '$sf-panel-dark-' : '$sf-panel-';

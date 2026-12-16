@@ -338,6 +338,8 @@ final class palette_test extends \advanced_testcase {
             'white band' => [['railcolor' => '#ffffff'], '#212529', '#f5b301'],
             'blue band' => [['railcolor' => '#0d6efd'], '#ffffff', '#f5b301'],
             'dark accent' => [['accentcolor' => '#08265d'], '#ffffff', '#ffffff'],
+            // Reads on the shade over a white picture, and vanishes over a black one.
+            'black accent' => [['accentcolor' => '#000000'], '#ffffff', '#ffffff'],
         ];
     }
 

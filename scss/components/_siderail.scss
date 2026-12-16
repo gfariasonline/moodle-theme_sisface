@@ -600,6 +600,23 @@ body.sf-side-menu .drawer.drawer-primary {
     }
 }
 
+// From md to lg Boost writes the menu in the top bar, without icons or courses: with the side menu, the side panel
+// button and its drawer stay until the rail takes over.
+@media screen {
+    @include media-breakpoint-between(md, lg) {
+        body.sf-side-menu {
+            .primary-navigation {
+                display: none;
+            }
+
+            // !important over the display utility of core.
+            .navbar.fixed-top .navbar-toggler {
+                display: block !important; /* stylelint-disable-line declaration-no-important */
+            }
+        }
+    }
+}
+
 // Below the lg breakpoint the native drawer takes the place of the rail: same colours, same marks. Without the body
 // class (menu on top, guest, visitor) the drawer stays native. Utilities of core such as bg-light are !important.
 @media screen {

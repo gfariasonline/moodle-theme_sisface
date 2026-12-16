@@ -136,6 +136,15 @@ Feature: Side rail menu
     And I click on "Course one" "link" in the ".sf-drawer-menu" "css_element"
     And I should see "Course one" in the ".page-header-headings" "css_element"
 
+  Scenario: On a tablet the side panel button opens the drawer with the menu
+    Given I change window size to "tablet"
+    And I log in as "student1"
+    And I visit "/my/"
+    And ".primary-navigation" "css_element" should not be visible
+    When I click on "Side panel" "button"
+    Then ".drawer-primary .sf-drawer-menu" "css_element" should be visible
+    And I should see "Course one" in the ".sf-drawer-menu" "css_element"
+
   Scenario: With the menu on top the drawer stays native
     Given I change window size to "mobile"
     And the following config values are set as admin:
