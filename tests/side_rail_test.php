@@ -585,6 +585,86 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
+     * The search field looks for courses, or through the site-wide search when it is on and the user may use it.
+     */
+    public function test_search(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+
+        $search = $this->export()['search'];
+        $this->assertStringEndsWith('/course/search.php', $search['action']);
+        $this->assertSame('search', $search['inputname']);
+        $this->assertSame('Search courses', $search['label']);
+        $this->assertFalse($search['hascontext']);
+
+        set_config('enableglobalsearch', 1);
+        $search = $this->export()['search'];
+        $this->assertStringEndsWith('/search/index.php', $search['action']);
+        $this->assertSame('q', $search['inputname']);
+        $this->assertSame('Site-wide search', $search['label']);
+        $this->assertTrue($search['hascontext']);
+        $this->assertSame(\context_system::instance()->id, $search['contextid']);
+
+        // Without the capability, back to the courses.
+        $role = $this->getDataGenerator()->create_role();
+        assign_capability('moodle/search:query', CAP_PROHIBIT, $role, \context_system::instance()->id);
+        role_assign($role, $GLOBALS['USER']->id, \context_system::instance()->id);
+        accesslib_clear_all_caches_for_unit_testing();
+        $this->assertSame('search', $this->export()['search']['inputname']);
+    }
+
+    /**
+     * The rail and the drawer of small screens each have the search form, with ids of their own, and the native field
+     * of the top bar is left out on the pages with the rail.
+     */
+    public function test_search_markup(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        set_config('enableglobalsearch', 1);
+
+        $renderer = $this->get_renderer();
+        $rail = $renderer->standard_top_of_body_html();
+        $this->assertStringContainsString('role="search"', $rail);
+        $this->assertStringContainsString('id="sf-rail-search-input"', $rail);
+        $this->assertStringContainsString('name="q"', $rail);
+        $this->assertStringContainsString('data-action="sf-rail-search"', $rail);
+        $this->assertSame('', $renderer->search_box());
+
+        $drawer = $renderer->sf_drawer_menu();
+        $this->assertStringContainsString('id="sf-drawer-search-input"', $drawer);
+        $this->assertStringNotContainsString('id="sf-rail-search-input"', $drawer);
+
+        // Pages without the rail, such as the front page, and the menu on top keep the native field.
+        $this->assertStringContainsString('name="q"', $this->get_renderer('frontpage')->search_box());
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->assertStringContainsString('name="q"', $this->get_renderer()->search_box());
+    }
+
+    /**
+     * The bar of small screens adds links to the site home and to My courses, only on the pages with the side menu.
+     */
+    public function test_bar_links(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        set_config('enablemycourses', 1);
+
+        $html = $this->get_renderer()->page_heading_menu();
+        $this->assertStringContainsString('sf-bar-link', $html);
+        $this->assertStringContainsString('redirect=0', $html);
+        $this->assertStringContainsString('/my/courses.php', $html);
+        $this->assertStringContainsString('<span class="visually-hidden">Home</span>', $html);
+        $this->assertStringContainsString('<span class="visually-hidden">My courses</span>', $html);
+
+        set_config('enablemycourses', 0);
+        $this->assertStringNotContainsString('/my/courses.php', $this->get_renderer()->page_heading_menu());
+
+        // Not on pages without the rail, nor with the menu on top.
+        $this->assertStringNotContainsString('sf-bar-link', $this->get_renderer('login')->page_heading_menu());
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->assertStringNotContainsString('sf-bar-link', $this->get_renderer()->page_heading_menu());
+    }
+
+    /**
      * The top of the panel shows the logo and the name, only the logo or only the name, as chosen.
      */
     public function test_header_brand(): void {

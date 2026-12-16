@@ -159,20 +159,6 @@ body.sf-side-menu .drawer.drawer-primary {
                 display: none;
             }
 
-            // The rail starts at the top of the window: the top bar starts beside it, without a second site name.
-            .navbar.fixed-top {
-                left: $sf-rail-offset;
-
-                // !important over the display utility of core.
-                .navbar-brand {
-                    display: none !important; /* stylelint-disable-line declaration-no-important */
-                }
-            }
-
-            [data-region="right-hand-drawer"].drawer {
-                z-index: $zindex-fixed + 2;
-            }
-
             #page-wrapper {
                 padding-left: $sf-rail-offset;
             }
@@ -193,9 +179,12 @@ body.sf-side-menu .drawer.drawer-primary {
                 left: $sf-rail-offset;
             }
 
-            // Full-width pages: the left drawer and its button start beside the rail.
+            // Full-width pages: the left drawer and its button start beside the rail, the drawer apart from it.
             &:not(.pagelayout-standard):not(.limitedwidth) {
-                .drawer.drawer-left.show,
+                .drawer.drawer-left.show {
+                    left: calc(#{$sf-rail-offset} + #{$sf-rail-gap});
+                }
+
                 .drawer-toggles .drawer-left-toggle {
                     left: $sf-rail-offset;
                 }
@@ -214,11 +203,12 @@ body.sf-side-menu .drawer.drawer-primary {
             bottom: $sf-rail-gap;
             left: $sf-rail-gap;
             width: $sf-rail-width;
-            padding: $sf-rail-inset 0;
+            // The tools of the top bar lie over the bottom of the rail (_shell.scss): the entries scroll above them.
+            // siderail.js measures them; the fallback is their usual height.
+            padding: $sf-rail-inset 0 calc(var(--sf-rail-foot, 112px) + #{$sf-rail-inset});
             overflow: hidden auto;
             scrollbar-width: thin;
-            // Above the drawers, the sticky footer and, when opened over the page, the top bar; below the message
-            // drawer and the modals. No transform or filter here: the names beside the narrow rail are fixed.
+            // Above the drawers and the sticky footer; below its own foot, the message drawer and the modals. No transform or filter here: the names beside the narrow rail are fixed.
             z-index: $zindex-fixed + 1;
             background-color: var(--sf-panel-bg);
             color: var(--sf-panel-text);
@@ -335,8 +325,17 @@ body.sf-side-menu .drawer.drawer-primary {
             }
 
             .sf-rail-children,
-            summary.sf-rail-link::after {
+            summary.sf-rail-link::after,
+            .sf-rail-search {
                 display: none;
+            }
+
+            .sf-rail-searchbox {
+                padding: 0;
+            }
+
+            .sf-rail-search-open {
+                display: flex;
             }
 
             .sf-rail-header {
@@ -581,6 +580,93 @@ body.sf-side-menu .drawer.drawer-primary {
             height: 100%;
             background-color: var(--sf-panel-progress);
         }
+    }
+
+    // Search field: in the rail, and in the drawer of small screens.
+    .sf-rail-searchbox {
+        padding: 0 $sf-rail-inset $sf-rail-inset;
+    }
+
+    .sf-drawer-search {
+        padding: 0.5rem $sf-rail-inset;
+    }
+
+    .sf-rail-search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        color: var(--sf-panel-text);
+    }
+
+    .sf-rail-search-icon {
+        position: absolute;
+        inset-inline-start: 0.875rem;
+        pointer-events: none;
+    }
+
+    .sf-rail-search-input {
+        width: 100%;
+        min-height: 44px;
+        padding-block: 0;
+        padding-inline: 2.5rem 2.75rem;
+        border: 1px solid color-mix(in srgb, var(--sf-panel-text) 60%, var(--sf-panel-bg));
+        border-radius: $sf-radius-button;
+        background-color: transparent;
+        color: inherit;
+        font-size: 15px;
+        appearance: none;
+
+        // The visible name of the field: the text colour, at full strength.
+        &::placeholder {
+            color: inherit;
+            opacity: 1;
+        }
+
+        &::-webkit-search-cancel-button {
+            display: none;
+        }
+
+        &:focus,
+        &:focus-visible {
+            outline: 3px solid var(--sf-panel-text);
+            outline-offset: -1px;
+            box-shadow: none;
+        }
+    }
+
+    .sf-rail-search-submit {
+        position: absolute;
+        inset-inline-end: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        border-radius: $sf-radius-button;
+        background: transparent;
+        color: inherit;
+
+        &:hover,
+        &:focus {
+            background-color: var(--sf-panel-hover);
+        }
+
+        &:focus-visible {
+            outline: 3px solid var(--sf-panel-text);
+            outline-offset: -3px;
+        }
+    }
+
+    // The arrow points the other way on right-to-left pages.
+    .dir-rtl .sf-rail-search-submit .fa-solid {
+        transform: scaleX(-1);
+    }
+
+    // Only the narrow rail shows the entry that opens the search.
+    .sf-rail-search-open {
+        display: none;
     }
 
     // The drawer is as wide as Boost makes it: the names take the room there is.

@@ -99,7 +99,36 @@ class side_rail {
             'siteinitial' => self::initial($sitename),
             'logourl' => $logo instanceof \core\url ? $logo->out(false) : (string) $logo,
             'homeurl' => (new \moodle_url('/', ['redirect' => 0]))->out(false),
+            'search' => self::search($page),
         ] + rail_courses::export($page, (int) $USER->id);
+    }
+
+    /**
+     * Where the search field of the side menu sends its words: the site-wide search under the same conditions as the
+     * field of the top bar in core, otherwise the search for courses.
+     *
+     * @param \moodle_page $page Page being rendered.
+     * @return array Keys action, inputname, label, hascontext and contextid.
+     */
+    public static function search(\moodle_page $page): array {
+        global $CFG;
+
+        if (!empty($CFG->enableglobalsearch) && has_capability('moodle/search:query', \context_system::instance())) {
+            return [
+                'action' => (new \moodle_url('/search/index.php'))->out(false),
+                'inputname' => 'q',
+                'label' => get_string('sitewidesearch', 'search'),
+                'hascontext' => true,
+                'contextid' => (int) $page->context->id,
+            ];
+        }
+        return [
+            'action' => (new \moodle_url('/course/search.php'))->out(false),
+            'inputname' => 'search',
+            'label' => get_string('searchcourses'),
+            'hascontext' => false,
+            'contextid' => 0,
+        ];
     }
 
     /**

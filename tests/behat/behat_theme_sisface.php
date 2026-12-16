@@ -447,4 +447,69 @@ JS;
             throw new \Behat\Mink\Exception\ExpectationException("Covered controls: {$hits}", $this->getSession());
         }
     }
+
+    /**
+     * Fails unless the first visible element that matches lies where the shell of the side menu puts it, whole inside the
+     * window: beside the side menu, in the foot of the side menu, in the bar at the bottom of small screens or above it.
+     *
+     * @Then /^"(?P<selector_string>(?:[^"]|\\")*)" "css_element" lies (?P<place>[a-z ]+) and inside the window$/
+     * @param string $selector CSS selector.
+     * @param string $place Where it should be.
+     */
+    public function element_lies_in_the_shell(string $selector, string $place): void {
+        $places = [
+            'beside the side menu', 'in the foot of the side menu', 'in the bar at the bottom', 'above the bar at the bottom',
+        ];
+        if (!in_array($place, $places, true)) {
+            throw new \coding_exception("Unknown place: {$place}");
+        }
+        $script = <<<'JS'
+(function(selector, place) {
+    const box = e => e.getBoundingClientRect();
+    const seen = e => box(e).width > 0 && getComputedStyle(e).visibility !== 'hidden';
+    const element = [...document.querySelectorAll(selector)].find(seen);
+    if (!element) {
+        return 'no visible element';
+    }
+    const e = box(element);
+    const out = [];
+    if (e.left < 0 || e.top < 0 || e.right > innerWidth + 0.5 || e.bottom > innerHeight + 0.5) {
+        out.push('outside the window ' + JSON.stringify(e));
+    }
+    const rail = document.querySelector('.sf-rail');
+    const bar = box(document.querySelector('nav.navbar.fixed-top'));
+    const within = (a, b) => a.left >= b.left - 1 && a.right <= b.right + 1 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1;
+    if (place === 'beside the side menu' && (!rail || e.left < box(rail).right)) {
+        out.push('not beside the side menu');
+    }
+    if (place === 'in the foot of the side menu' && (!rail || !within(e, bar) || !within(bar, box(rail)))) {
+        out.push('not in the foot of the side menu');
+    }
+    if (place === 'in the bar at the bottom' && (!within(e, bar) || bar.top < innerHeight / 2)) {
+        out.push('not in the bar at the bottom');
+    }
+    if (place === 'above the bar at the bottom' && (e.bottom > bar.top + 1 || bar.top < innerHeight / 2)) {
+        out.push('not above the bar at the bottom');
+    }
+    return out.join('; ');
+})
+JS;
+        $error = $this->evaluate_script('return ' . $script . '(' . json_encode($selector) . ', ' . json_encode($place) . ');');
+        if ($error !== '') {
+            throw new \Behat\Mink\Exception\ExpectationException("{$selector}: {$error}", $this->getSession());
+        }
+    }
+
+    /**
+     * Fails if the content of the page starts lower than the given distance from the top of the window.
+     *
+     * @Then /^the content of the page starts within (?P<pixels>\d+) pixels of the top of the window$/
+     * @param int $pixels Largest distance.
+     */
+    public function content_starts_at_the_top(int $pixels): void {
+        $top = $this->evaluate_script("return Math.round(document.getElementById('topofscroll').getBoundingClientRect().top);");
+        if ($top > $pixels) {
+            throw new \Behat\Mink\Exception\ExpectationException("The content starts {$top}px from the top", $this->getSession());
+        }
+    }
 }

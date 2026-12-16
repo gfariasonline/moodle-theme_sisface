@@ -1,77 +1,291 @@
-// The rest of the page on the pages with the side menu: the top bar, the drawers and the footer take the shape of
-// the floating panel, so that no strip of colour runs into it. From the lg breakpoint, as the menu itself.
+// The rest of the page on the pages with the side menu (body.sf-has-rail). There is no top bar: from the lg breakpoint
+// the tools of Boost's bar (user menu, notifications, messages, edit mode and the like) are the foot of the rail, and
+// below it the bar floats at the bottom of the window. The nodes stay where Boost prints them, so that its scripts keep
+// working: only the stylesheet moves them. Whatever Boost places below $navbar-height moves up, and the drawers, the
+// footer and the sticky footer take the shape of the floating panels.
 
 $sf-shell-radius: 16px;
 $sf-shell-shadow: 0 4px 24px rgba(24, 52, 97, 0.1);
 $sf-shell-bar: 48px;
+// Height of the bar of small screens.
+$sf-bar-height: 56px;
+// Where the panels opened from the foot of the rail start: beside it.
+$sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
 
-// The block of the user's tools has the colours of the side menu, in both colour modes.
+// Room the bars take at the top and at the bottom of the window, for the floating parts of the theme. Elsewhere the top
+// bar is Boost's; on the pages with the side menu only the bar of small screens takes room, with its gaps and the safe
+// area of the phones without a home button.
+:root {
+    --sf-top-room: #{$navbar-height};
+    /* stylelint-disable-next-line length-zero-no-unit */
+    --sf-bottom-room: 0px;
+}
+
 @media screen {
-    @include media-breakpoint-up(lg) {
-        body.sf-has-rail .navbar.fixed-top #usernavigation {
-            @include sf-panel-colours(
-                $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext,
-                $sf-panel-progress
-            );
-            background-color: var(--sf-panel-bg);
-        }
+    body.sf-has-rail {
+        /* stylelint-disable-next-line length-zero-no-unit */
+        --sf-top-room: 0px;
+    }
 
-        [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top #usernavigation {
-            @include sf-panel-colours(
-                $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover,
-                $sf-panel-dark-activebg, $sf-panel-dark-activetext, $sf-panel-dark-progress
-            );
-        }
-
-        body.sf-has-rail .navbar.fixed-top {
-            @include sf-bar-colours($sf-panel-text, $sf-panel-bg, $sf-panel-hover, $sf-panel-hover);
-        }
-
-        [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top {
-            @include sf-bar-colours($sf-panel-dark-text, $sf-panel-dark-bg, $sf-panel-dark-hover, $sf-panel-dark-hover);
+    @include media-breakpoint-down(lg) {
+        body.sf-has-rail {
+            --sf-bottom-room: #{unquote("calc(#{$sf-bar-height + 2 * $sf-rail-gap} + env(safe-area-inset-bottom, 0px))")};
         }
     }
 }
 
+// The bar has the colours of the side menu, in both colour modes.
+@media screen {
+    body.sf-has-rail .navbar.fixed-top {
+        @include sf-panel-colours(
+            $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext,
+            $sf-panel-progress
+        );
+        @include sf-bar-colours($sf-panel-text, $sf-panel-bg, $sf-panel-hover, $sf-panel-hover);
+    }
+
+    [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top {
+        @include sf-panel-colours(
+            $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover, $sf-panel-dark-activebg,
+            $sf-panel-dark-activetext, $sf-panel-dark-progress
+        );
+        @include sf-bar-colours($sf-panel-dark-text, $sf-panel-dark-bg, $sf-panel-dark-hover, $sf-panel-dark-hover);
+    }
+}
+
+// What the bar keeps, at every width. !important over the display utilities of core, here and below.
+@media screen {
+    body.sf-has-rail {
+        .navbar.fixed-top {
+            top: auto;
+            height: auto;
+            background-color: var(--sf-panel-bg) !important; /* stylelint-disable-line declaration-no-important */
+            box-shadow: none;
+            font-size: 15px;
+
+            // The rail and the drawer hold the name of the site, the menu and the search.
+            .navbar-brand,
+            .primary-navigation,
+            .divider,
+            .userfirstname {
+                display: none !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            #usernavigation {
+                margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            .editmode-switch-form {
+                margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+            }
+
+            // Boost spreads the hidden checkbox over the switch, so that a click anywhere on it reaches the checkbox;
+            // without its name the drawn switch would lie over the middle of it.
+            .editmode-switch-form .mds-switch-indicator {
+                pointer-events: none;
+            }
+
+            // The tips of the panels point at a bar above them.
+            .popover-region-toggle::before,
+            .popover-region-toggle::after {
+                display: none;
+            }
+
+            .popover-region-toggle {
+                margin-top: 0;
+            }
+
+            .count-container {
+                top: 2px;
+            }
+
+            .usermenu .dropdown-toggle {
+                padding-inline: 0.375rem;
+            }
+
+            // Every panel opened from the bar is fixed to the window; the rules below place them.
+            .dropdown-menu,
+            .popover-region-container {
+                position: fixed;
+                top: auto;
+                margin: 0;
+                overflow-y: auto;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            }
+
+            // The carousel of the user menu scrolls in its own parts.
+            .usermenu .dropdown-menu {
+                overflow-y: visible;
+            }
+        }
+
+        #page.drawers,
+        #page {
+            margin-top: 0;
+        }
+
+        // Anchors and focused fields scroll to the top of the window.
+        :target,
+        :focus {
+            scroll-margin-top: 10px;
+        }
+
+        #quiz-timer-wrapper {
+            top: 5px;
+        }
+
+        &.path-mod-assign .gradingtable thead tr,
+        &.path-grade-report-grader .gradeparent tr.heading {
+            top: 0;
+        }
+
+        .stickyfooter {
+            bottom: var(--sf-bottom-room);
+        }
+
+        .btn-footer-popover {
+            bottom: calc(2rem + var(--sf-bottom-room));
+        }
+
+        .btn-footer-communication {
+            bottom: calc(5rem + var(--sf-bottom-room));
+        }
+
+        &.hasstickyfooter {
+            .btn-footer-popover {
+                bottom: calc(1rem + var(--sticky-footer-total-height, 4rem) + var(--sf-bottom-room));
+            }
+
+            .btn-footer-communication {
+                bottom: calc(4rem + var(--sticky-footer-total-height, 4rem) + var(--sf-bottom-room));
+            }
+        }
+
+        [data-region="right-hand-drawer"].drawer {
+            z-index: $zindex-fixed + 3;
+            overflow: hidden;
+            border: 1px solid var(--bs-border-color);
+            border-radius: $sf-shell-radius;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+    }
+}
+
+// From lg: the foot of the rail. The bar lies over the bottom of the rail, which keeps room for it (siderail.js measures
+// it), and has the same width.
 @media screen {
     @include media-breakpoint-up(lg) {
         body.sf-has-rail {
-            // The bar itself is not seen and lets clicks through: only the block of the user's tools is.
             .navbar.fixed-top {
-                // !important over .bg-body of core, as in _navbar.scss.
-                background-color: transparent !important; /* stylelint-disable-line declaration-no-important */
-                box-shadow: none;
-                pointer-events: none;
+                right: auto;
+                bottom: $sf-rail-gap + 1px;
+                left: $sf-rail-gap + 1px;
+                width: $sf-rail-width - 2px;
+                // Above the rail.
+                z-index: $zindex-fixed + 2;
+                padding: $sf-rail-inset 0;
+                border-top: 1px solid var(--sf-panel-border);
+                border-radius: 0 0 ($sf-shell-radius - 1px) ($sf-shell-radius - 1px);
 
                 .container-fluid {
-                    align-items: flex-start;
-                    padding-right: $sf-rail-gap;
+                    padding: 0 $sf-rail-inset;
                 }
 
-                .container-fluid > * {
-                    pointer-events: auto;
+                .navbar-toggler,
+                .container-fluid > .navbar-nav:not(#usernavigation) {
+                    display: none !important; /* stylelint-disable-line declaration-no-important */
                 }
 
                 #usernavigation {
-                    // !important over .h-100 of core.
-                    height: $sf-shell-bar !important; /* stylelint-disable-line declaration-no-important */
-                    margin-top: $sf-rail-gap;
-                    padding-inline: 0.5rem;
-                    border: 1px solid var(--sf-panel-border);
-                    border-radius: $sf-shell-radius;
-                    box-shadow: $sf-shell-shadow;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: 2px;
+                    width: 100%;
+                    height: auto !important; /* stylelint-disable-line declaration-no-important */
                 }
 
-                .popover-region-toggle {
-                    margin-top: 3px;
+                // Edit mode takes a row of its own, on top: its name and the switch.
+                .editmode-switch-form {
+                    order: -1;
+                    flex: 0 0 100%;
+                    min-height: 44px;
+                    margin-bottom: 4px !important; /* stylelint-disable-line declaration-no-important */
+                    padding-inline: 0.5rem;
+                    border-bottom: 1px solid var(--sf-panel-border);
 
-                    &::before {
-                        bottom: -4px;
+                    .mds-switch {
+                        justify-content: space-between;
+                        width: 100%;
                     }
+                }
 
-                    &::after {
-                        bottom: -5px;
+                // The user menu ends the row.
+                .usermenu-container {
+                    margin-inline-start: auto;
+                }
+            }
+
+            // Behat places Boost's bar in the page, where the driver can scroll to it; the foot covers no content.
+            &.behat-site .navbar.fixed-top {
+                position: fixed;
+            }
+
+            // Narrow: one column of icons, and the switch without its name.
+            &.sf-rail-collapsed:not(.sf-rail-open) .navbar.fixed-top {
+                width: $sf-rail-narrow - 2px;
+
+                .container-fluid {
+                    padding: 0;
+                }
+
+                #usernavigation {
+                    flex-direction: column;
+                    flex-wrap: nowrap;
+                }
+
+                .editmode-switch-form {
+                    justify-content: center;
+                    padding-inline: 0;
+
+                    .mds-switch-label {
+                        @include sf-visually-hidden;
                     }
+                }
+
+                .usermenu-container {
+                    margin-inline-start: 0;
+                }
+
+                .usermenu .dropdown-toggle::after {
+                    display: none;
+                }
+            }
+
+            // Menus and panels opened from the foot: beside the rail, upwards from the bottom of the window.
+            .navbar.fixed-top {
+                .dropdown-menu,
+                .popover-region-container {
+                    right: auto;
+                    bottom: $sf-rail-gap;
+                    left: $sf-beside-rail;
+                    max-height: calc(100vh - #{2 * $sf-rail-gap});
+                }
+            }
+
+            [data-region="right-hand-drawer"].drawer,
+            [data-region="right-hand-drawer"].drawer.hidden {
+                top: $sf-rail-gap;
+                right: auto;
+                left: $sf-beside-rail;
+                height: calc(100vh - #{2 * $sf-rail-gap});
+            }
+
+            // The page starts at the top, as the rail.
+            #page.drawers {
+                padding-top: $sf-rail-gap;
+
+                .main-inner {
+                    margin-top: 0;
                 }
             }
 
@@ -80,29 +294,30 @@ $sf-shell-bar: 48px;
                 background-color: transparent !important; /* stylelint-disable-line declaration-no-important */
             }
 
-            // Course index and blocks: floating panels too.
+            // Course index and blocks: floating panels the height of the window, apart from its edges.
             .drawer.drawer-left,
             .drawer.drawer-right {
+                top: 0;
+                height: calc(100vh - var(--sf-footer-overlap, 0px) - #{2 * $sf-rail-gap});
                 margin-block: $sf-rail-gap;
                 overflow: hidden;
                 border: 1px solid var(--bs-border-color);
                 border-radius: $sf-shell-radius;
                 background-color: var(--bs-body-bg);
+                box-shadow: $sf-shell-shadow;
             }
 
-            &:not(.pagelayout-standard):not(.limitedwidth) {
-                .drawer.drawer-left,
-                .drawer.drawer-right {
-                    height: calc(100vh - #{$navbar-height} - var(--sf-footer-overlap, 0px) - #{2 * $sf-rail-gap});
-                }
+            .drawer.drawer-right.show {
+                right: $sf-rail-gap;
+            }
 
-                .drawer.drawer-left.show {
-                    left: calc(#{$sf-rail-offset} + #{$sf-rail-gap});
-                }
+            // The buttons that open them sit at the top corners of the page.
+            .drawer-toggles .drawer-toggler {
+                top: $sf-rail-gap;
+            }
 
-                .drawer.drawer-right.show {
-                    right: $sf-rail-gap;
-                }
+            .drawer-toggles .drawer-right-toggle .btn {
+                margin-right: $sf-rail-gap;
             }
 
             .stickyfooter {
@@ -128,6 +343,128 @@ $sf-shell-bar: 48px;
                         outline-color: currentcolor;
                     }
                 }
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        @include media-breakpoint-up(lg) {
+            body.sf-has-rail .navbar.fixed-top {
+                transition: width 0.2s ease;
+            }
+        }
+    }
+}
+
+// Below lg: a floating bar at the bottom of the window, with the button of the menu drawer, the links to the site home
+// and to My courses, and the tools of Boost's bar. It scrolls sideways if the tools do not fit.
+@media screen {
+    @include media-breakpoint-down(lg) {
+        body.sf-has-rail {
+            .navbar.fixed-top {
+                // As wide as its content, in the middle.
+                right: 0;
+                bottom: calc(#{$sf-rail-gap} + env(safe-area-inset-bottom, 0px));
+                left: 0;
+                width: fit-content;
+                height: $sf-bar-height;
+                max-width: calc(100% - #{2 * $sf-rail-gap});
+                margin-inline: auto;
+                border: 1px solid var(--sf-panel-border);
+                border-radius: $sf-shell-radius;
+                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+
+                .container-fluid {
+                    flex-wrap: nowrap;
+                    gap: 2px;
+                    height: 100%;
+                    padding-inline: 6px;
+                    overflow: auto hidden;
+                    scrollbar-width: none;
+                }
+
+                .navbar-toggler {
+                    display: block !important; /* stylelint-disable-line declaration-no-important */
+                    flex: 0 0 auto;
+                    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+                    padding: 0.25rem 0.5rem !important; /* stylelint-disable-line declaration-no-important */
+                }
+
+                .container-fluid > .navbar-nav:not(#usernavigation) {
+                    display: flex !important; /* stylelint-disable-line declaration-no-important */
+                    flex-direction: row;
+                    flex: 0 0 auto;
+                    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+                    padding: 0 !important; /* stylelint-disable-line declaration-no-important */
+                }
+
+                #usernavigation {
+                    flex: 0 0 auto;
+                    align-items: center;
+                    gap: 2px;
+                }
+
+                .usermenu .dropdown-toggle::after {
+                    display: none;
+                }
+
+                .nav-link,
+                .usermenu .dropdown-toggle,
+                .colourmodemenu .dropdown-toggle,
+                .langmenu .dropdown-toggle {
+                    padding-inline: 0.5rem;
+                }
+
+                .editmode-switch-form .mds-switch-label {
+                    @include sf-visually-hidden;
+                }
+
+                // Menus and panels open above the bar, at its end.
+                .dropdown-menu,
+                .popover-region-container {
+                    right: $sf-rail-gap;
+                    bottom: var(--sf-bottom-room);
+                    left: auto;
+                    max-width: calc(100vw - #{2 * $sf-rail-gap});
+                    max-height: calc(100vh - var(--sf-bottom-room) - #{$sf-rail-gap});
+                }
+
+                // Boost fits the panels of small screens to the top bar.
+                .popover-region:not(.collapsed) .popover-region-container {
+                    width: 380px;
+                    height: 500px;
+                }
+            }
+
+            // Behat places Boost's bar in the page, where the driver can scroll to it.
+            &.behat-site .navbar.fixed-top {
+                position: absolute;
+            }
+
+            // Nothing of the page stays under the bar: the page ends with its room. The wrapper is as tall as the window
+            // and the page runs past it, so the room follows the last part instead of padding the wrapper.
+            #page-wrapper::after {
+                content: "";
+                display: block;
+                flex: 0 0 auto;
+                height: var(--sf-bottom-room);
+            }
+
+            // The drawers start at the top of the window and end above the bar, which stays over them.
+            .drawer.drawer-left,
+            .drawer.drawer-right {
+                top: 0;
+                height: calc(100vh - var(--sf-bottom-room));
+            }
+
+            [data-region="right-hand-drawer"].drawer {
+                top: $sf-rail-gap;
+                height: calc(100vh - var(--sf-bottom-room) - #{$sf-rail-gap});
+                max-width: calc(100vw - #{2 * $sf-rail-gap});
+            }
+
+            [data-region="right-hand-drawer"].drawer:not(.hidden) {
+                right: $sf-rail-gap;
             }
         }
     }

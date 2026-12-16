@@ -1,0 +1,44 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_sisface/bar_links
+
+    Links of the bar of small screens on the pages with the side menu: items of the list of the heading menu.
+
+    @author    Thiago Serrao
+    @copyright 2026 GFARIAS
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * links - Each with url, icon (Font Awesome classes) and text.
+
+    Example context (json):
+    {
+        "links": [
+            {"url": "/?redirect=0", "icon": "fa-solid fa-house", "text": "Home"},
+            {"url": "/my/courses.php", "icon": "fa-solid fa-graduation-cap", "text": "My courses"}
+        ]
+    }
+}}
+{{#links}}
+    <li class="nav-item sf-bar-item">
+        <a class="nav-link sf-bar-link" href="{{url}}" title="{{text}}">
+            <i class="{{icon}} fa-fw" aria-hidden="true"></i>
+            <span class="visually-hidden">{{text}}</span>
+        </a>
+    </li>
+{{/links}}

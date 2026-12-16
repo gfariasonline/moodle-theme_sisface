@@ -23,7 +23,8 @@
     @copyright 2026 GFARIAS
     @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
-    Context variables required for this template: those of theme_sisface/side_rail_menu.
+    Context variables required for this template: those of theme_sisface/side_rail_menu, and search and searchid for
+    theme_sisface/rail_search.
 
     Example context (json):
     {
@@ -31,9 +32,17 @@
             {"text": "Dashboard", "url": "/my/", "icon": "fa-solid fa-gauge", "isactive": true}
         ],
         "hascourses": false,
-        "headingid": "sf-drawer-courses-title"
+        "headingid": "sf-drawer-courses-title",
+        "searchid": "sf-drawer-search-input",
+        "search": {"action": "/course/search.php", "inputname": "search", "label": "Search courses",
+            "hascontext": false, "contextid": 0}
     }
 }}
+{{#search}}
+    <div class="sf-drawer-search">
+        {{> theme_sisface/rail_search}}
+    </div>
+{{/search}}
 <nav class="sf-drawer-menu" aria-label="{{#str}}siderail, theme_sisface{{/str}}">
     {{> theme_sisface/side_rail_menu}}
 </nav>

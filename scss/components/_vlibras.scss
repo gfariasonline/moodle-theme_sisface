@@ -67,6 +67,32 @@ body:has(> #sf-a11y-root > #sf-a11y-panel[open]) {
     }
 }
 
+// Its button lies beside the side menu, where the menus and panels of the foot of the menu open (_shell.scss): it gives
+// way while one of them is open, or while the narrow menu is open over the page. Below lg they open over the page, above
+// the bar.
+@media screen {
+    @include media-breakpoint-up(lg) {
+        body.sf-has-rail.sf-vlibras-left.sf-rail-open,
+        body.sf-has-rail.sf-vlibras-left:has(.navbar.fixed-top .dropdown-menu.show),
+        body.sf-has-rail.sf-vlibras-left:has(.navbar.fixed-top .popover-region:not(.collapsed)),
+        body.sf-has-rail.sf-vlibras-left:has(> #sf-a11y-root[data-placement="navbar"] > #sf-a11y-panel[open]),
+        body.sf-has-rail.sf-vlibras-left:has(.drawer:not(.hidden) .message-app) {
+            #{$sf-vlibras} {
+                visibility: hidden;
+            }
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        body.sf-has-rail:has(.navbar.fixed-top .dropdown-menu.show),
+        body.sf-has-rail:has(.navbar.fixed-top .popover-region:not(.collapsed)) {
+            #{$sf-vlibras} {
+                visibility: hidden;
+            }
+        }
+    }
+}
+
 @media print {
     #{$sf-vlibras} {
         display: none;
@@ -86,10 +112,10 @@ body:has(> #sf-a11y-root > #sf-a11y-panel[open]) {
         body.#{$class}:not(:has(#page.drawers.show-drawer-#{$side}))
             #sf-a11y-root[data-position="center-#{$side}"] .sf-a11y-panel {
             position: fixed;
-            top: $navbar-height + 12px;
+            top: calc(var(--sf-top-room, #{$navbar-height}) + 12px);
             bottom: auto;
             #{$side}: calc(var(--sf-a11y-offsetx) + var(--sf-a11y-size) + 16px);
-            height: unquote("min(720px, calc(100vh - #{$navbar-height + 24px}))");
+            height: unquote("min(720px, calc(100vh - var(--sf-top-room, #{$navbar-height}) - var(--sf-bottom-room, 0px) - 24px))");
             transform: none;
         }
     }

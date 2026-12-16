@@ -30,6 +30,8 @@
       100), iscurrent and ariacurrent.
     * allcoursesurl - Address of My courses, empty when the page is off.
     * headingid - Id of the heading of the course list.
+    * search - The search form: action, inputname, label, hascontext and contextid.
+    * searchid - Id of the search field.
 
     Example context (json):
     {
@@ -41,6 +43,9 @@
         "homeurl": "/?redirect=0",
         "hascourses": true,
         "headingid": "sf-rail-courses-title",
+        "searchid": "sf-rail-search-input",
+        "search": {"action": "/course/search.php", "inputname": "search", "label": "Search courses",
+            "hascontext": false, "contextid": 0},
         "allcoursesurl": "/my/courses.php",
         "courses": [
             {"name": "Biology", "initial": "B", "url": "/course/view.php?id=2", "colour": "#81ecec",
@@ -76,5 +81,18 @@
             </span>
         </button>
     </div>
+    {{#search}}
+        <div class="sf-rail-searchbox">
+            {{> theme_sisface/rail_search}}
+            {{!
+                The narrow rail has no room for the field: this entry opens the rail over the page on it. Without
+                scripts it leads to the search page.
+            }}
+            <a class="sf-rail-link sf-rail-search-open" href="{{action}}" data-action="sf-rail-search">
+                <i class="fa-solid fa-magnifying-glass sf-rail-icon" aria-hidden="true"></i>
+                <span class="sf-rail-text">{{label}}</span>
+            </a>
+        </div>
+    {{/search}}
     {{> theme_sisface/side_rail_menu}}
 </nav>

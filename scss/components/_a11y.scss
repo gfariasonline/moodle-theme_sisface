@@ -635,35 +635,62 @@ html.sf-a11y-hideimages [data-sf-a11y-image="bg"] {
 $sf-a11y-button: 56px;
 
 // Wide screens read data-position and narrow ones data-mobileposition, with the same breakpoint as above.
+// The bars take --sf-top-room and --sf-bottom-room (_shell.scss): Boost's top bar, or the bar of small screens of the
+// pages with the side menu.
 @media (min-width: 601px) {
     #sf-a11y-root[data-position^="top"] {
-        top: $navbar-height + 16px;
+        top: calc(var(--sf-top-room, #{$navbar-height}) + 16px);
     }
 
     #sf-a11y-root[data-position^="bottom"] {
-        bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px));
+        bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px));
     }
 
     #sf-a11y-root[data-position="bottom-right"] {
-        bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px) + 48px);
+        bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px) + 48px);
     }
 
     body.hasstickyfooter #sf-a11y-root[data-position^="bottom"] {
-        bottom: calc(var(--sf-a11y-offsety) + #{$navbar-height} + var(--sf-footer-overlap, 0px));
+        bottom: calc(var(--sf-a11y-offsety) + #{$navbar-height} + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px));
     }
 }
 
 @media (max-width: 600px) {
     #sf-a11y-root[data-mobileposition^="top"] {
-        top: $navbar-height + 16px;
+        top: calc(var(--sf-top-room, #{$navbar-height}) + 16px);
     }
 
     #sf-a11y-root[data-mobileposition^="bottom"] {
-        bottom: calc(var(--sf-a11y-mobileoffsety, 16px) + var(--sf-footer-overlap, 0px));
+        bottom: calc(var(--sf-a11y-mobileoffsety, 16px) + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px));
     }
 
     body.hasstickyfooter #sf-a11y-root[data-mobileposition^="bottom"] {
-        bottom: calc(var(--sf-a11y-mobileoffsety, 16px) + #{$navbar-height} + var(--sf-footer-overlap, 0px));
+        bottom: calc(
+            var(--sf-a11y-mobileoffsety, 16px) + #{$navbar-height} + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px)
+        );
+    }
+}
+
+// The icon of the bar on the pages with the side menu: from lg it is at the foot of the rail, and the card opens beside
+// the rail, upwards; below lg it is in the bar at the bottom, and the card opens above it.
+@media screen {
+    @include media-breakpoint-up(lg) {
+        body.sf-has-rail #sf-a11y-root[data-placement="navbar"] .sf-a11y-panel {
+            top: auto;
+            right: auto;
+            bottom: $sf-rail-gap;
+            left: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
+            height: min(720px, calc(100vh - #{2 * $sf-rail-gap}));
+        }
+    }
+
+    @include media-breakpoint-down(lg) {
+        body.sf-has-rail #sf-a11y-root[data-placement="navbar"] .sf-a11y-panel {
+            inset: $sf-rail-gap $sf-rail-gap var(--sf-bottom-room) auto;
+            width: min(420px, calc(100vw - #{2 * $sf-rail-gap}));
+            max-width: none;
+            height: auto;
+        }
     }
 }
 
@@ -696,6 +723,13 @@ $sf-a11y-button: 56px;
             // !important over the heights of Boost and of the pages with the side menu. The drawer starts below the top
             // bar, up to 52px lower on the pages with the side menu; 28px are the offset of the button and a little air.
             $taken: $navbar-height + 52px + $sf-a11y-button + 28px + $lift;
+            /* stylelint-disable-next-line declaration-no-important */
+            max-height: calc(100vh - #{$taken} - var(--sf-footer-overlap, 0px)) !important;
+        }
+
+        // With the side menu the drawer starts at the top of the window, apart from it by the gap.
+        body.sf-has-rail:has(> #sf-a11y-root[data-position$="#{$side}"]) .drawer.drawer-#{$side}.show {
+            $taken: 2 * $sf-rail-gap + $sf-a11y-button + 28px + $lift;
             /* stylelint-disable-next-line declaration-no-important */
             max-height: calc(100vh - #{$taken} - var(--sf-footer-overlap, 0px)) !important;
         }

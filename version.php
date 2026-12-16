@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'theme_sisface';
-$plugin->version = 2026121700;
+$plugin->version = 2026121701;
 $plugin->requires = 2026100500;
 $plugin->supported = [503, 503];
 $plugin->release = '0.1.0';

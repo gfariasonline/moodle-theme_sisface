@@ -17,7 +17,10 @@
  * Side rail menu: collapses and expands it.
  *
  * The toggle button saves the choice, which holds on every page. A collapsed rail also opens over the page when a group
- * of entries is used: then Esc or a click outside closes it and nothing is saved.
+ * of entries or the search is used: then Esc or a click outside closes it and nothing is saved.
+ *
+ * The tools of the top bar (user menu, notifications, messages, edit mode) sit at the foot of the rail: the stylesheet
+ * places the bar there, and this module tells it the height the foot takes, so the entries scroll above it.
  *
  * @module     theme_sisface/siderail
  * @copyright  2026 GFARIAS
@@ -30,6 +33,8 @@ import Pending from 'core/pending';
 import {setUserPreference} from 'core_user/repository';
 
 const PREFERENCE = 'theme_sisface_railcollapsed';
+
+const FOOT_PROPERTY = '--sf-rail-foot';
 
 const CLASSES = {
     COLLAPSED: 'sf-rail-collapsed',
@@ -46,6 +51,9 @@ export const init = () => {
         return;
     }
     const button = rail.querySelector('[data-action="sf-rail-toggle"]');
+    // The top bar, laid out by the stylesheet as the foot of the rail.
+    const foot = document.querySelector('nav.navbar.fixed-top');
+    const inRail = (target) => rail.contains(target) || (foot && foot.contains(target));
 
     // The name and the icon of the button follow this attribute, through the stylesheet.
     const isExpanded = () => button.dataset.expanded === 'true';
@@ -79,13 +87,22 @@ export const init = () => {
         }
     });
 
-    // A group cannot show its entries in the narrow rail: using it opens the rail over the page.
+    // A group cannot show its entries in the narrow rail, nor is there room for the search field: using them opens
+    // the rail over the page.
     rail.addEventListener('click', (e) => {
+        if (isExpanded()) {
+            return;
+        }
         const summary = e.target.closest('summary');
-        if (summary && !isExpanded()) {
+        if (summary) {
             e.preventDefault();
             summary.parentElement.open = true;
             setOverPage(true);
+        }
+        if (e.target.closest('[data-action="sf-rail-search"]')) {
+            e.preventDefault();
+            setOverPage(true);
+            rail.querySelector('.sf-rail-search-input')?.focus();
         }
     });
 
@@ -95,7 +112,7 @@ export const init = () => {
     };
 
     document.addEventListener('click', (e) => {
-        if (isOverPage() && !rail.contains(e.target)) {
+        if (isOverPage() && !inRail(e.target)) {
             closeOverPage();
         }
     });
@@ -119,4 +136,16 @@ export const init = () => {
         }
     });
     rail.addEventListener('focusin', restoreTips);
+
+    if (foot && typeof ResizeObserver !== 'undefined') {
+        // Whole pixels, and only when they change: the foot changes with the width of the rail and the tools shown.
+        let height = null;
+        new ResizeObserver(() => {
+            const current = Math.ceil(foot.getBoundingClientRect().height);
+            if (current !== height) {
+                height = current;
+                document.body.style.setProperty(FOOT_PROPERTY, current + 'px');
+            }
+        }).observe(foot);
+    }
 };
