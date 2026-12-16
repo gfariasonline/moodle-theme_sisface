@@ -301,4 +301,55 @@ final class palette_test extends \advanced_testcase {
     public static function rail_colour_provider(): array {
         return [['#08265d'], ['#ffffff'], ['#000000'], ['#808080'], ['#777777'], ['#e0445a'], ['#0d8a8a']];
     }
+
+    /**
+     * The side menu panel is light unless the colour style is chosen.
+     */
+    public function test_panel_style(): void {
+        foreach ([[], ['railstyle' => 'light'], ['railstyle' => 'nonsense']] as $settings) {
+            $scss = palette::scss((object) $settings);
+            $this->assertStringContainsString('$sf-panel-bg: #ffffff;', $scss);
+        }
+        $scss = palette::scss((object) ['railstyle' => 'colour']);
+        $this->assertStringContainsString('$sf-panel-bg: #08265d;', $scss);
+        $this->assertStringContainsString('$sf-panel-text: #ffffff;', $scss);
+        $this->assertStringContainsString('$sf-panel-dark-bg: #08265d;', $scss);
+        $this->assertStringContainsString('$sf-rail: #08265d;', $scss);
+    }
+
+    /**
+     * Every text of the panel holds 4.5:1 on its surface, in both styles and colour modes, whatever the colours.
+     *
+     * @dataProvider panel_colour_provider
+     * @param string $colour Colour used as brand colour and as side menu colour.
+     */
+    public function test_panel_keeps_aa_contrast(string $colour): void {
+        foreach (['light', 'colour'] as $style) {
+            $scss = palette::scss((object) ['railstyle' => $style, 'maincolor' => $colour, 'railcolor' => $colour]);
+            foreach (['', 'dark-'] as $mode) {
+                $value = function (string $name) use ($scss, $mode): string {
+                    $pattern = '/\$sf-panel-' . $mode . $name . ': (#[0-9a-f]{3,6});/i';
+                    $this->assertSame(1, preg_match($pattern, $scss, $found), $mode . $name);
+                    return $found[1];
+                };
+                $pairs = [['text', 'bg'], ['text', 'hover'], ['activetext', 'activebg'], ['activetext', 'bg']];
+                foreach ($pairs as [$text, $background]) {
+                    $ratio = palette::contrast($value($text), $value($background));
+                    // The progress bar uses the active text colour on the surface: a graphic needs 3:1.
+                    $min = [$text, $background] === ['activetext', 'bg'] ? 3 : palette::MIN_CONTRAST;
+                    $this->assertGreaterThanOrEqual($min, $ratio, "$style $mode$text on $mode$background");
+                }
+            }
+        }
+    }
+
+    /**
+     * Colours that are hard to read on or with.
+     *
+     * @return array[]
+     */
+    public static function panel_colour_provider(): array {
+        return [['#0d6efd'], ['#ffffff'], ['#ffff00'], ['#000000'], ['#808080'], ['#777777'], ['#e0445a'], ['#0d8a8a'],
+            ['#08265d']];
+    }
 }

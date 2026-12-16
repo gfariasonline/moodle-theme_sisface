@@ -1,13 +1,44 @@
 // Side rail menu: from the lg breakpoint it takes the place of the top bar menu. Below it the native menu stays.
 // Everything that moves the page is limited to body.sf-has-rail. Right-to-left pages are flipped by the compiler.
 
-$sf-rail-width: 232px;
+$sf-rail-width: 264px;
 $sf-rail-narrow: 72px;
+// Space between the floating panel and the window.
+$sf-rail-gap: 12px;
+// Pill: its distance from the sides of the panel, and the width of its icon, which fills a pill of the narrow panel
+// (the panel width less its two borders and the two distances).
+$sf-rail-inset: 8px;
+$sf-rail-icon-box: $sf-rail-narrow - 2px - 2 * $sf-rail-inset;
 // Room the rail takes from the page. Zero without a rail.
 // The unit is needed inside calc().
 /* stylelint-disable-next-line length-zero-no-unit */
 $sf-rail-offset: var(--sf-rail-offset, 0px);
-$sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
+
+// Colours of the panel, shared by the rail and the drawer of small screens. Custom properties, so that the dark
+// colour mode only has to re-point them.
+@mixin sf-panel-colours($bg, $text, $border, $hover, $activebg, $activetext) {
+    --sf-panel-bg: #{$bg};
+    --sf-panel-text: #{$text};
+    --sf-panel-border: #{$border};
+    --sf-panel-hover: #{$hover};
+    --sf-panel-activebg: #{$activebg};
+    --sf-panel-activetext: #{$activetext};
+}
+
+.sf-rail,
+body.sf-side-menu .drawer.drawer-primary {
+    @include sf-panel-colours(
+        $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext
+    );
+}
+
+[data-bs-theme="dark"] .sf-rail,
+[data-bs-theme="dark"] body.sf-side-menu .drawer.drawer-primary {
+    @include sf-panel-colours(
+        $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover, $sf-panel-dark-activebg,
+        $sf-panel-dark-activetext
+    );
+}
 
 .sf-rail {
     display: none;
@@ -116,15 +147,29 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
 @media screen {
     @include media-breakpoint-up(lg) {
         body.sf-has-rail {
-            --sf-rail-offset: #{$sf-rail-width};
+            --sf-rail-offset: #{$sf-rail-gap + $sf-rail-width};
 
             &.sf-rail-collapsed,
             &.sf-rail-compact {
-                --sf-rail-offset: #{$sf-rail-narrow};
+                --sf-rail-offset: #{$sf-rail-gap + $sf-rail-narrow};
             }
 
             .primary-navigation {
                 display: none;
+            }
+
+            // The rail starts at the top of the window: the top bar starts beside it, without a second site name.
+            .navbar.fixed-top {
+                left: $sf-rail-offset;
+
+                // !important over the display utility of core.
+                .navbar-brand {
+                    display: none !important; /* stylelint-disable-line declaration-no-important */
+                }
+            }
+
+            [data-region="right-hand-drawer"].drawer {
+                z-index: $zindex-fixed + 2;
             }
 
             #page-wrapper {
@@ -164,16 +209,21 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
         .sf-rail {
             display: block;
             position: fixed;
-            top: $navbar-height;
-            bottom: 0;
-            left: 0;
+            top: $sf-rail-gap;
+            bottom: $sf-rail-gap;
+            left: $sf-rail-gap;
             width: $sf-rail-width;
-            padding: 0.75rem 0;
+            padding: $sf-rail-inset 0;
             overflow: hidden auto;
-            // Above the drawers and the sticky footer, below the message drawer and the top bar.
-            z-index: $zindex-sticky - 2;
-            background-color: $sf-rail;
-            color: $sf-on-rail;
+            scrollbar-width: thin;
+            // Above the drawers, the sticky footer and, when opened over the page, the top bar; below the message
+            // drawer and the modals. No transform or filter here: the names beside the narrow rail are fixed.
+            z-index: $zindex-fixed + 1;
+            background-color: var(--sf-panel-bg);
+            color: var(--sf-panel-text);
+            border: 1px solid var(--sf-panel-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
             font-size: 15px;
         }
 
@@ -188,11 +238,14 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
         .sf-rail-child {
             display: flex;
             align-items: center;
-            width: 100%;
+            width: calc(100% - #{2 * $sf-rail-inset});
             min-height: 44px;
+            margin: 2px $sf-rail-inset;
+            padding: 0;
             border: 0;
+            border-radius: $sf-radius-button;
             background: transparent;
-            color: $sf-on-rail;
+            color: var(--sf-panel-text);
             text-align: start;
             text-decoration: none;
         }
@@ -205,23 +258,88 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
 
             &:hover,
             &:focus {
-                color: $sf-on-rail;
+                color: var(--sf-panel-text);
                 text-decoration: none;
-                background-color: rgba($sf-rail-shade, 0.16);
+                background-color: var(--sf-panel-hover);
             }
 
             &:focus-visible {
-                outline: 3px solid $sf-on-rail;
+                outline: 3px solid var(--sf-panel-text);
                 outline-offset: -3px;
                 box-shadow: none;
             }
         }
 
+        // Tint and weight: the weight is the cue that does not depend on colour.
         .sf-rail-link.active,
         .sf-rail-child.active {
-            background-color: rgba($sf-rail-shade, 0.24);
-            box-shadow: inset 4px 0 0 $sf-on-rail;
+            background-color: var(--sf-panel-activebg);
+            color: var(--sf-panel-activetext);
             font-weight: 600;
+
+            &:hover,
+            &:focus {
+                background-color: var(--sf-panel-activebg);
+                color: var(--sf-panel-activetext);
+            }
+        }
+
+        .sf-rail-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: $sf-rail-inset;
+
+            .sf-rail-brand {
+                flex: 1 1 auto;
+                min-width: 0;
+                margin-right: 0;
+                font-weight: 700;
+
+                .sf-rail-text {
+                    flex: 1 1 0;
+                    min-width: 0;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+            }
+
+            .sf-rail-toggle {
+                flex: 0 0 44px;
+                justify-content: center;
+                width: 44px;
+                margin-left: 0;
+
+                .sf-rail-icon {
+                    flex-basis: auto;
+                }
+
+                // Icon only: the name is for screen readers, and beside the narrow rail on hover and focus.
+                .sf-rail-text {
+                    @include sf-visually-hidden;
+                }
+            }
+        }
+
+        .sf-rail-logo,
+        .sf-rail-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            vertical-align: middle;
+        }
+
+        .sf-rail-logo {
+            object-fit: contain;
+        }
+
+        .sf-rail-mark {
+            border-radius: $sf-radius-button;
+            background-color: $sf-hero-btn-start;
+            color: $sf-on-hero-btn;
+            font-weight: 700;
         }
 
         summary.sf-rail-link {
@@ -231,11 +349,17 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
                 display: none;
             }
 
+            .sf-rail-text {
+                flex: 1 1 0;
+                min-width: 0;
+            }
+
             &::after {
                 content: "";
+                flex-shrink: 0;
                 width: 0.5rem;
                 height: 0.5rem;
-                margin: 0 1.25rem 0 auto;
+                margin: 0 1rem 0 auto;
                 border: solid currentcolor;
                 border-width: 0 2px 2px 0;
                 transform: rotate(45deg);
@@ -258,7 +382,7 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
         }
 
         .sf-rail-icon {
-            flex: 0 0 $sf-rail-narrow;
+            flex: 0 0 $sf-rail-icon-box;
             text-align: center;
             font-size: 1.125rem;
         }
@@ -276,11 +400,63 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
         }
 
         .sf-rail-children {
-            width: $sf-rail-width;
+            width: $sf-rail-width - 2px;
         }
 
         .sf-rail-child {
-            padding: 0.25rem 0.75rem 0.25rem $sf-rail-narrow;
+            padding: 0.25rem 0.75rem 0.25rem $sf-rail-icon-box;
+        }
+
+        .sf-rail-courses {
+            margin-top: $sf-rail-inset;
+            border-top: 1px solid var(--sf-panel-border);
+        }
+
+        .sf-rail-heading {
+            width: $sf-rail-width - 2px;
+            margin: 0;
+            padding: 0.75rem 1rem 0.25rem;
+            color: inherit;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .sf-rail-course {
+            padding: 0.25rem 0;
+            line-height: 1.3;
+        }
+
+        .sf-rail-tile {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .sf-rail-name {
+            display: -webkit-box;
+            overflow: hidden;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .sf-rail-progress {
+            display: block;
+            height: 4px;
+            margin-top: 0.3rem;
+            overflow: hidden;
+            border-radius: 2px;
+            background-color: var(--sf-panel-border);
+
+            > span {
+                display: block;
+                height: 100%;
+                background-color: var(--sf-panel-activetext);
+            }
         }
 
         // Narrow: the preference on most pages and always on course pages, until opened over the page.
@@ -295,33 +471,60 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
                 display: none;
             }
 
+            .sf-rail-header {
+                flex-direction: column;
+
+                .sf-rail-brand {
+                    flex: 0 0 auto;
+                    width: $sf-rail-icon-box;
+                    margin-right: $sf-rail-inset;
+                }
+
+                .sf-rail-toggle {
+                    flex-basis: auto;
+                    margin-left: $sf-rail-inset;
+                }
+            }
+
+            // The heading stays for screen readers; the line above the list is its visual mark.
+            .sf-rail-heading {
+                @include sf-visually-hidden;
+            }
+
+            .sf-rail-courses {
+                padding-top: $sf-rail-inset;
+            }
+
             // The name stays in the page, out of sight, and shows beside the rail on hover and on focus. Fixed, so
             // the scrolling rail does not cut it; its height in the list comes from its place in the flow.
-            .sf-rail-text {
+            .sf-rail-link .sf-rail-text {
                 @include sf-visually-hidden;
             }
 
             .sf-rail:not(.sf-rail-notip) .sf-rail-link:hover .sf-rail-text,
             .sf-rail:not(.sf-rail-notip) .sf-rail-link:focus-visible .sf-rail-text {
                 position: fixed;
-                left: $sf-rail-narrow;
-                width: auto;
+                left: $sf-rail-gap + $sf-rail-narrow + 4px;
+                width: max-content;
                 height: auto;
                 max-width: 20rem;
                 margin: 0;
                 padding: 0.5rem 0.75rem;
+                overflow: visible;
                 clip-path: none;
-                white-space: nowrap;
-                background-color: $sf-rail;
-                color: $sf-on-rail;
-                border: 1px solid rgba($sf-on-rail, 0.4);
+                white-space: normal;
+                background-color: var(--sf-panel-bg);
+                color: var(--sf-panel-text);
+                border: 1px solid var(--sf-panel-border);
+                border-radius: 8px;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+                font-weight: 400;
             }
         }
 
         // Opened over the page: the content keeps the room of the narrow rail.
         body.sf-rail-open .sf-rail {
-            box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
     }
 
@@ -337,12 +540,12 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
 @media screen {
     @include media-breakpoint-down(lg) {
         body.sf-side-menu .drawer.drawer-primary {
-            background-color: $sf-rail;
-            color: $sf-on-rail;
+            background-color: var(--sf-panel-bg);
+            color: var(--sf-panel-text);
 
             a:focus-visible,
             .btn:focus-visible {
-                outline: 3px solid $sf-on-rail;
+                outline: 3px solid var(--sf-panel-text);
                 outline-offset: -3px;
             }
 
@@ -352,33 +555,33 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
                 }
 
                 .draweractions .btn {
-                    --bs-btn-color: #{$sf-on-rail};
-                    --bs-btn-hover-color: #{$sf-on-rail};
-                    --bs-btn-active-color: #{$sf-on-rail};
-                    background-color: rgba($sf-rail-shade, 0.16);
+                    --bs-btn-color: var(--sf-panel-text);
+                    --bs-btn-hover-color: var(--sf-panel-text);
+                    --bs-btn-active-color: var(--sf-panel-text);
+                    background-color: var(--sf-panel-hover);
 
                     .icon {
                         color: inherit;
                     }
 
                     &:hover {
-                        background-color: rgba($sf-rail-shade, 0.32);
+                        background-color: var(--sf-panel-activebg);
                     }
                 }
             }
 
             .drawercontent .list-group {
                 --bs-list-group-bg: transparent;
-                --bs-list-group-color: #{$sf-on-rail};
-                --bs-list-group-action-color: #{$sf-on-rail};
-                --bs-list-group-action-hover-color: #{$sf-on-rail};
-                --bs-list-group-action-hover-bg: #{rgba($sf-rail-shade, 0.16)};
-                --bs-list-group-action-active-color: #{$sf-on-rail};
-                --bs-list-group-action-active-bg: #{rgba($sf-rail-shade, 0.24)};
-                --bs-list-group-active-color: #{$sf-on-rail};
-                --bs-list-group-active-bg: #{rgba($sf-rail-shade, 0.24)};
-                --bs-list-group-active-border-color: #{rgba($sf-on-rail, 0.2)};
-                --bs-list-group-border-color: #{rgba($sf-on-rail, 0.2)};
+                --bs-list-group-color: var(--sf-panel-text);
+                --bs-list-group-action-color: var(--sf-panel-text);
+                --bs-list-group-action-hover-color: var(--sf-panel-text);
+                --bs-list-group-action-hover-bg: var(--sf-panel-hover);
+                --bs-list-group-action-active-color: var(--sf-panel-activetext);
+                --bs-list-group-action-active-bg: var(--sf-panel-activebg);
+                --bs-list-group-active-color: var(--sf-panel-activetext);
+                --bs-list-group-active-bg: var(--sf-panel-activebg);
+                --bs-list-group-active-border-color: var(--sf-panel-border);
+                --bs-list-group-border-color: var(--sf-panel-border);
 
                 .list-group-item {
                     min-height: 44px;
@@ -394,13 +597,12 @@ $sf-rail-shade: if($sf-on-rail == #fff, #000, #fff);
 
                     &:hover,
                     &:focus {
-                        background-color: rgba($sf-rail-shade, 0.16) !important;
+                        background-color: var(--sf-panel-hover) !important;
                     }
                 }
 
-                // A bar and weight, not only the shade.
+                // Weight, not only the tint.
                 a.list-group-item.active {
-                    box-shadow: inset 4px 0 0 $sf-on-rail;
                     font-weight: 700;
                 }
 

@@ -107,6 +107,17 @@ Feature: Side rail menu
     And I visit "/my/"
     When I click on "Side panel" "button"
     Then "body.sf-side-menu #theme_boost-drawers-primary" "css_element" should be visible
+    And the drawer of the primary menu has the background "rgb(255, 255, 255)"
+
+  Scenario: In the colour style the drawer takes the side menu colour
+    Given the following config values are set as admin:
+      | railstyle | colour | theme_sisface |
+    And the stylesheet of the theme is built again
+    And I change window size to "mobile"
+    And I log in as "student1"
+    And I visit "/my/"
+    When I click on "Side panel" "button"
+    Then "body.sf-side-menu #theme_boost-drawers-primary" "css_element" should be visible
     And the drawer of the primary menu has the background "rgb(8, 38, 93)"
 
   Scenario: With the menu on top the drawer stays native
@@ -116,3 +127,33 @@ Feature: Side rail menu
     And I log in as "student1"
     When I visit "/my/"
     Then "body.sf-side-menu" "css_element" should not exist
+
+  Scenario: The panel names the site once and lists the courses of the student
+    Given the following config values are set as admin:
+      | enablemycourses | 1 |
+    And I log in as "student1"
+    When I visit "/my/"
+    Then "body.sf-has-rail .sf-rail .sf-rail-brand" "css_element" should exist
+    And ".navbar.fixed-top .navbar-brand" "css_element" should not be visible
+    And I should see "My courses" in the ".sf-rail-heading" "css_element"
+    And I should see "Course one" in the ".sf-rail-courses" "css_element"
+    And I should see "All courses" in the ".sf-rail-courses" "css_element"
+    And I click on "Course one" "link" in the ".sf-rail-courses" "css_element"
+    And I should see "Course one" in the ".page-header-headings" "css_element"
+    And ".sf-rail-course.active[aria-current='page']" "css_element" should exist
+
+  Scenario: The narrow rail keeps the course links by name
+    Given I log in as "student1"
+    And I visit "/my/"
+    And I click on "Collapse menu" "button" in the ".sf-rail" "css_element"
+    When I click on "Course one" "link" in the ".sf-rail-courses" "css_element"
+    Then I should see "Course one" in the ".page-header-headings" "css_element"
+    And "body.sf-rail-compact .sf-rail-course.active" "css_element" should exist
+
+  Scenario: The course list can be turned off
+    Given the following config values are set as admin:
+      | railcourses | 0 | theme_sisface |
+    And I log in as "student1"
+    When I visit "/my/"
+    Then "body.sf-has-rail .sf-rail-brand" "css_element" should exist
+    And ".sf-rail-courses" "css_element" should not exist

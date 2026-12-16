@@ -58,6 +58,12 @@ class palette {
     /** @var float Minimum contrast ratio for text (WCAG 2.1 AA). */
     public const MIN_CONTRAST = 4.5;
 
+    /** @var string[] Surfaces of the light side menu in the light scheme: neutral, whatever the brand colour. */
+    private const PANEL_LIGHT = ['bg' => '#ffffff', 'text' => '#2b3140', 'border' => '#e2e6ee', 'hover' => '#f1f3f7'];
+
+    /** @var string[] Its counterpart in the dark colour mode, on the raised surface of Boost (gray-800). */
+    private const PANEL_DARK = ['bg' => '#343a40', 'text' => '#dee2e6', 'border' => '#495057', 'hover' => '#3f464d'];
+
     /**
      * Whether a value is a hex colour, #rgb or #rrggbb.
      *
@@ -130,6 +136,74 @@ class palette {
             }
         }
         return self::hsl_to_hex($h, $s, 0);
+    }
+
+    /**
+     * Returns the colours of the side menu panel, in the light and dark colour modes.
+     *
+     * The light style (setting railstyle, the default) is neutral with the brand colour marking the active entry. The
+     * colour style uses the side menu colour and does not change with the colour mode.
+     *
+     * @param \stdClass $settings Theme settings.
+     * @return array[] Keys light and dark, each with bg, text, border, hover, activebg and activetext (hex).
+     */
+    public static function panel(\stdClass $settings): array {
+        if (($settings->railstyle ?? '') === 'colour') {
+            $bg = self::value($settings, 'railcolor');
+            $text = self::readable(self::text_on($bg), $bg);
+            $shade = $text === self::LIGHT_TEXT ? '#000000' : self::LIGHT_TEXT;
+            $active = self::mix($shade, $bg, 0.24);
+            $panel = [
+                'bg' => $bg,
+                'text' => $text,
+                'border' => self::mix($text, $bg, 0.16),
+                'hover' => self::mix($shade, $bg, 0.16),
+                'activebg' => $active,
+                'activetext' => self::readable($text, $active),
+            ];
+            return ['light' => $panel, 'dark' => $panel];
+        }
+        $main = self::value($settings, 'maincolor');
+        $light = self::mix($main, self::PANEL_LIGHT['bg'], 0.12);
+        $dark = self::mix($main, self::PANEL_DARK['bg'], 0.25);
+        return [
+            'light' => self::PANEL_LIGHT + ['activebg' => $light, 'activetext' => self::link_on($main, $light)],
+            'dark' => self::PANEL_DARK + ['activebg' => $dark, 'activetext' => self::lighten_on($main, $dark)],
+        ];
+    }
+
+    /**
+     * The counterpart of link_on() for dark backgrounds: lightens the colour in 5% steps until it reads.
+     *
+     * @param string $hex Wanted colour.
+     * @param string $background Background colour.
+     * @return string The colour itself when it passes, otherwise the first lighter colour that does, at most white.
+     */
+    private static function lighten_on(string $hex, string $background): string {
+        [$h, $s, $l] = self::rgb_to_hsl(self::rgb($hex));
+        $candidate = $hex;
+        while (self::contrast($candidate, $background) < self::MIN_CONTRAST && $l < 1) {
+            $l = min(1.0, $l + 0.05);
+            $candidate = self::hsl_to_hex($h, $s, $l);
+        }
+        return $candidate;
+    }
+
+    /**
+     * Mixes two colours into an opaque one, so that the contrast is checked on the colour the page shows.
+     *
+     * @param string $colour Colour laid on top.
+     * @param string $base Colour below.
+     * @param float $share Share of the top colour, 0 to 1.
+     * @return string
+     */
+    private static function mix(string $colour, string $base, float $share): string {
+        $mixed = array_map(
+            fn(int $top, int $bottom): int => (int) round($top * $share + $bottom * (1 - $share)),
+            self::rgb($colour),
+            self::rgb($base)
+        );
+        return sprintf('#%02x%02x%02x', ...$mixed);
     }
 
     /**
@@ -208,6 +282,12 @@ class palette {
                 // can be read on gets black or white.
                 $on = $name === 'rail' ? self::readable($on, $colours[$key]) : $on;
                 $scss .= '$sf-on-' . $name . ': ' . $on . ";\n";
+            }
+        }
+        foreach (self::panel($settings) as $mode => $panel) {
+            $prefix = $mode === 'dark' ? '$sf-panel-dark-' : '$sf-panel-';
+            foreach ($panel as $name => $colour) {
+                $scss .= $prefix . $name . ': ' . $colour . ";\n";
             }
         }
         $cta = self::cta_gradient($colours['ctacolor']);

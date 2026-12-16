@@ -63,6 +63,15 @@ class behat_theme_sisface extends behat_base {
     }
 
     /**
+     * Compiles the stylesheet again, as saving a setting of the theme does; setting the config value alone does not.
+     *
+     * @Given /^the stylesheet of the theme is built again$/
+     */
+    public function the_stylesheet_of_the_theme_is_built_again(): void {
+        theme_reset_all_caches();
+    }
+
+    /**
      * Checks the name of the toggle of the side menu: the text it renders, which the narrow menu keeps out of sight.
      *
      * @Then /^the toggle of the side menu is named "(?P<name_string>[^"]*)"$/

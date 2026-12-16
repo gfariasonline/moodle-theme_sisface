@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Student area settings tab of theme_sisface: position and colour of the menu, dashboard and course pages.
+ * Student area settings tab of theme_sisface: position, style and courses of the menu, dashboard and course pages.
  *
  * Included by settings.php, which provides $settings.
  *
@@ -45,6 +45,19 @@ $setting = new admin_setting_configselect(
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 
+$setting = new admin_setting_configselect(
+    'theme_sisface/railstyle',
+    get_string('railstyle', 'theme_sisface'),
+    get_string('railstyle_desc', 'theme_sisface'),
+    'light',
+    [
+        'light' => get_string('railstyle_light', 'theme_sisface'),
+        'colour' => get_string('railstyle_colour', 'theme_sisface'),
+    ]
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
 $default = palette::DEFAULTS['railcolor'];
 $setting = new admin_setting_colour(
     'theme_sisface/railcolor',
@@ -53,6 +66,14 @@ $setting = new admin_setting_colour(
     $default
 );
 $setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$setting = new admin_setting_configcheckbox(
+    'theme_sisface/railcourses',
+    get_string('railcourses', 'theme_sisface'),
+    get_string('railcourses_desc', 'theme_sisface'),
+    1
+);
 $page->add($setting);
 
 $setting = new admin_setting_configcheckbox(

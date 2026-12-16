@@ -33,12 +33,17 @@ final class side_rail_test extends \advanced_testcase {
      * Forces the theme on a fresh page and returns its renderer.
      *
      * @param string $layout Page layout.
+     * @param \stdClass|null $course Course of the page.
      * @return \theme_sisface\output\core_renderer
      */
-    private function get_renderer(string $layout = 'standard'): \theme_sisface\output\core_renderer {
+    private function get_renderer(string $layout = 'standard', ?\stdClass $course = null): \theme_sisface\output\core_renderer {
         global $PAGE;
         $PAGE = new \moodle_page();
-        $PAGE->set_context(\context_system::instance());
+        if ($course) {
+            $PAGE->set_course($course);
+        } else {
+            $PAGE->set_context(\context_system::instance());
+        }
         $PAGE->set_url('/user/preferences.php');
         $PAGE->set_pagelayout($layout);
         $PAGE->force_theme('sisface');
@@ -301,5 +306,222 @@ final class side_rail_test extends \advanced_testcase {
         $this->assertStringNotContainsString('sf-side-menu', $this->get_renderer()->body_css_classes());
         $this->setUser(0);
         $this->assertStringNotContainsString('sf-side-menu', $this->get_renderer()->body_css_classes());
+    }
+
+    /**
+     * Creates a course the user is enrolled in, last accessed at the given time.
+     *
+     * @param \stdClass $user User.
+     * @param array $fields Course fields.
+     * @param int $access Time of the last access; 0 for never.
+     * @return \stdClass
+     */
+    private function enrolled_course(\stdClass $user, array $fields, int $access = 0): \stdClass {
+        global $DB;
+        $course = $this->getDataGenerator()->create_course($fields);
+        $this->getDataGenerator()->enrol_user($user->id, $course->id, 'student');
+        if ($access) {
+            $DB->insert_record('user_lastaccess', ['userid' => $user->id, 'courseid' => $course->id, 'timeaccess' => $access]);
+        }
+        return $course;
+    }
+
+    /**
+     * The exported context for the dashboard, or for the page of a course, with an empty cache unless asked.
+     *
+     * @param \stdClass|null $course Course of the page.
+     * @param bool $purge Whether to empty the cache first.
+     * @return array
+     */
+    private function export(?\stdClass $course = null, bool $purge = true): array {
+        global $PAGE;
+        if ($purge) {
+            \cache::make('theme_sisface', 'railcourses')->purge();
+        }
+        $output = $this->get_renderer($course ? 'course' : 'mydashboard', $course);
+        return side_rail::export($PAGE, $output);
+    }
+
+    /**
+     * At most five courses in progress, the last accessed first; never accessed ones come last.
+     */
+    public function test_courses_order_and_limit(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->enrolled_course($user, ['fullname' => 'Never']);
+        foreach (['One' => 100, 'Six' => 600, 'Three' => 300, 'Two' => 200] as $name => $access) {
+            $this->enrolled_course($user, ['fullname' => $name], $access);
+        }
+        $data = $this->export();
+        $this->assertTrue($data['hascourses']);
+        $this->assertSame(['Six', 'Three', 'Two', 'One', 'Never'], array_column($data['courses'], 'name'));
+
+        $this->enrolled_course($user, ['fullname' => 'Four'], 400);
+        $this->enrolled_course($user, ['fullname' => 'Five'], 500);
+        $this->assertSame(['Six', 'Five', 'Four', 'Three', 'Two'], array_column($this->export()['courses'], 'name'));
+    }
+
+    /**
+     * Hidden courses, courses the user removed from view, ended and completed ones are left out.
+     */
+    public function test_courses_left_out(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+        $this->resetAfterTest();
+        $CFG->enablecompletion = 1;
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->enrolled_course($user, ['fullname' => 'Kept'], 100);
+        $this->enrolled_course($user, ['fullname' => 'Invisible', 'visible' => 0], 200);
+        $hidden = $this->enrolled_course($user, ['fullname' => 'Removed by user'], 300);
+        set_user_preference('block_myoverview_hidden_course_' . $hidden->id, true);
+        $this->enrolled_course($user, ['fullname' => 'Ended', 'startdate' => time() - 20 * DAYSECS,
+            'enddate' => time() - 10 * DAYSECS], 400);
+        $done = $this->enrolled_course($user, ['fullname' => 'Completed', 'enablecompletion' => 1], 500);
+        (new \completion_completion(['userid' => $user->id, 'course' => $done->id]))->mark_complete();
+        $this->assertSame(['Kept'], array_column($this->export()['courses'], 'name'));
+    }
+
+    /**
+     * No section without courses, with the setting off, or for guests.
+     */
+    public function test_courses_section_omitted(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->assertFalse($this->export()['hascourses']);
+        $this->assertStringNotContainsString('sf-rail-courses', $this->get_renderer()->standard_top_of_body_html());
+
+        $this->enrolled_course($user, ['fullname' => 'Kept'], 100);
+        set_config('railcourses', 0, 'theme_sisface');
+        $this->assertFalse($this->export()['hascourses']);
+        $this->assertSame([], $this->export()['courses']);
+
+        unset_config('railcourses', 'theme_sisface');
+        $this->assertTrue($this->export()['hascourses']);
+        $this->setGuestUser();
+        $this->assertFalse($this->export()['hascourses']);
+    }
+
+    /**
+     * Progress is a whole number when completion is tracked, 0 included, and absent otherwise.
+     */
+    public function test_courses_progress(): void {
+        global $CFG;
+        require_once($CFG->libdir . '/completionlib.php');
+        $this->resetAfterTest();
+        $CFG->enablecompletion = 1;
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->enrolled_course($user, ['fullname' => 'Off', 'enablecompletion' => 0], 100);
+        $half = $this->enrolled_course($user, ['fullname' => 'Half', 'enablecompletion' => 1], 200);
+        $none = $this->enrolled_course($user, ['fullname' => 'Zero', 'enablecompletion' => 1], 300);
+        foreach ([$half, $half, $half, $none] as $course) {
+            $page = $this->getDataGenerator()->create_module('page', ['course' => $course->id,
+                'completion' => COMPLETION_TRACKING_MANUAL]);
+            $last = [$course, $page];
+            if ($course === $half) {
+                $pages[] = $page;
+            }
+        }
+        $completion = new \completion_info($half);
+        $completion->update_state(get_fast_modinfo($half)->get_cm($pages[0]->cmid), COMPLETION_COMPLETE, $user->id);
+
+        $courses = array_column($this->export()['courses'], null, 'name');
+        $this->assertFalse($courses['Off']['hasprogress']);
+        $this->assertTrue($courses['Zero']['hasprogress']);
+        $this->assertSame(0, $courses['Zero']['progress']);
+        $this->assertSame(33, $courses['Half']['progress']);
+    }
+
+    /**
+     * The course of the page is marked, on its page as the current page, and is not added when it is not listed.
+     */
+    public function test_current_course(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $listed = $this->enrolled_course($user, ['fullname' => 'Listed'], 900);
+        $old = $this->enrolled_course($user, ['fullname' => 'Old'], 100);
+        foreach ([800, 700, 600, 500] as $access) {
+            $this->enrolled_course($user, ['fullname' => 'Course ' . $access], $access);
+        }
+        $courses = array_column($this->export($listed)['courses'], null, 'name');
+        $this->assertTrue($courses['Listed']['iscurrent']);
+        $this->assertSame('page', $courses['Listed']['ariacurrent']);
+        $this->assertFalse($courses['Course 800']['iscurrent']);
+
+        $names = array_column($this->export($old)['courses'], 'name');
+        $this->assertCount(5, $names);
+        $this->assertNotContains('Old', $names);
+    }
+
+    /**
+     * The list is kept for the session and built again when the user moves to another course.
+     */
+    public function test_courses_cache(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $this->enrolled_course($user, ['fullname' => 'First'], 100);
+        $this->assertCount(1, $this->export()['courses']);
+        $second = $this->enrolled_course($user, ['fullname' => 'Second'], 200);
+        $this->assertCount(1, $this->export(null, false)['courses']);
+        $this->assertCount(2, $this->export($second, false)['courses']);
+        $definition = \cache::make('theme_sisface', 'railcourses');
+        $this->assertInstanceOf(\cache_session::class, $definition);
+    }
+
+    /**
+     * Names are escaped once, each tile has a readable colour and the link to all courses follows My courses.
+     */
+    public function test_courses_markup(): void {
+        global $CFG, $DB, $SITE;
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        $course = $this->enrolled_course($user, ['fullname' => 'R&D basics'], 100);
+        $DB->set_field('course', 'fullname', 'R&D <script>alert(1)</script> basics', ['id' => $course->id]);
+        $SITE->shortname = 'A & B';
+        set_config('coursecolor' . ($course->id % 10 + 1), '#808080', 'core_admin');
+        $CFG->enablemycourses = 1;
+
+        $data = $this->export();
+        $item = $data['courses'][0];
+        $this->assertSame('#808080', $item['colour']);
+        $this->assertGreaterThanOrEqual(4.5, \theme_sisface\local\palette::contrast($item['oncolour'], $item['colour']));
+        $this->assertSame('R', $item['initial']);
+        $this->assertStringContainsString('/my/courses.php', $data['allcoursesurl']);
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        $rail = substr($html, strpos($html, 'class="sf-rail '));
+        $rail = substr($rail, 0, strpos($rail, '</nav>'));
+        $this->assertStringContainsString('R&amp;D', $rail);
+        $this->assertStringContainsString('A &amp; B', $rail);
+        $this->assertStringNotContainsString('&amp;amp;', $rail);
+        $this->assertStringNotContainsString('<script', $rail);
+        $this->assertStringContainsString('All courses', $rail);
+
+        $CFG->enablemycourses = 0;
+        $this->assertSame('', $this->export()['allcoursesurl']);
+        $this->assertStringNotContainsString('All courses', $this->get_renderer()->standard_top_of_body_html());
+    }
+
+    /**
+     * The header links to the site home, with the compact logo or else the initial of the site.
+     */
+    public function test_header(): void {
+        global $SITE;
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $SITE->shortname = 'école';
+        $data = $this->export();
+        $this->assertSame('école', $data['sitename']);
+        $this->assertSame('É', $data['siteinitial']);
+        $this->assertSame('', $data['logourl']);
+        $this->assertStringContainsString('redirect=0', $data['homeurl']);
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        $this->assertStringContainsString('sf-rail-brand', $html);
+        $this->assertStringContainsString('sf-rail-mark', $html);
     }
 }

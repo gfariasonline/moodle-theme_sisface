@@ -24,11 +24,26 @@
       isopen and children.
     * expanded - Whether the names are shown when the page loads.
     * compactpage - Whether the rail opens over the page instead of pushing it.
+    * sitename, siteinitial, homeurl - Site short name, its first letter and the address of the site home.
+    * logourl - Compact logo, empty to show the initial instead.
+    * hascourses, courses - Courses in progress: name, initial, url, colour, oncolour, hasprogress, progress (0 to
+      100), iscurrent and ariacurrent.
+    * allcoursesurl - Address of My courses, empty when the page is off.
 
     Example context (json):
     {
         "expanded": true,
         "compactpage": false,
+        "sitename": "School",
+        "siteinitial": "S",
+        "logourl": "",
+        "homeurl": "/?redirect=0",
+        "hascourses": true,
+        "allcoursesurl": "/my/courses.php",
+        "courses": [
+            {"name": "Biology", "initial": "B", "url": "/course/view.php?id=2", "colour": "#81ecec",
+                "oncolour": "#212529", "hasprogress": true, "progress": 40, "iscurrent": false, "ariacurrent": ""}
+        ],
         "items": [
             {"text": "Dashboard", "url": "/my/", "icon": "fa-solid fa-gauge", "initial": "D", "isactive": true},
             {"text": "Help", "url": "", "icon": "", "initial": "H", "haschildren": true, "isopen": false,
@@ -38,19 +53,28 @@
 }}
 <nav class="sf-rail d-print-none" aria-label="{{#str}}siderail, theme_sisface{{/str}}" data-region="sf-rail"
         data-compact="{{#compactpage}}1{{/compactpage}}">
-    {{!
-        The name says what the button does, so it has no aria-expanded to contradict it, and no aria-controls: the list
-        never hides. The stylesheet shows the icon and the name of the state in data-expanded.
-    }}
-    <button type="button" class="sf-rail-link sf-rail-toggle" data-action="sf-rail-toggle"
-            data-expanded="{{#expanded}}true{{/expanded}}{{^expanded}}false{{/expanded}}">
-        <i class="fa-solid fa-angles-left sf-rail-icon sf-rail-when-expanded" aria-hidden="true"></i>
-        <i class="fa-solid fa-angles-right sf-rail-icon sf-rail-when-collapsed" aria-hidden="true"></i>
-        <span class="sf-rail-text">
-            <span class="sf-rail-when-expanded">{{#str}}siderailcollapse, theme_sisface{{/str}}</span>
-            <span class="sf-rail-when-collapsed">{{#str}}siderailexpand, theme_sisface{{/str}}</span>
-        </span>
-    </button>
+    <div class="sf-rail-header">
+        <a class="sf-rail-link sf-rail-brand" href="{{homeurl}}">
+            <span class="sf-rail-icon" aria-hidden="true">
+                {{#logourl}}<img class="sf-rail-logo" src="{{logourl}}" alt="">{{/logourl}}
+                {{^logourl}}<span class="sf-rail-mark">{{siteinitial}}</span>{{/logourl}}
+            </span>
+            <span class="sf-rail-text">{{sitename}}</span>
+        </a>
+        {{!
+            The name says what the button does, so it has no aria-expanded to contradict it, and no aria-controls: the
+            list never hides. The stylesheet shows the icon and the name of the state in data-expanded.
+        }}
+        <button type="button" class="sf-rail-link sf-rail-toggle" data-action="sf-rail-toggle"
+                data-expanded="{{#expanded}}true{{/expanded}}{{^expanded}}false{{/expanded}}">
+            <i class="fa-solid fa-angles-left sf-rail-icon sf-rail-when-expanded" aria-hidden="true"></i>
+            <i class="fa-solid fa-angles-right sf-rail-icon sf-rail-when-collapsed" aria-hidden="true"></i>
+            <span class="sf-rail-text">
+                <span class="sf-rail-when-expanded">{{#str}}siderailcollapse, theme_sisface{{/str}}</span>
+                <span class="sf-rail-when-collapsed">{{#str}}siderailexpand, theme_sisface{{/str}}</span>
+            </span>
+        </button>
+    </div>
     <ul class="sf-rail-list">
         {{#items}}
             <li>
@@ -94,4 +118,34 @@
             </li>
         {{/items}}
     </ul>
+    {{#hascourses}}
+        <div class="sf-rail-courses">
+            <h2 class="sf-rail-heading" id="sf-rail-courses-title">{{#str}}railcoursesheading, theme_sisface{{/str}}</h2>
+            <ul class="sf-rail-list" aria-labelledby="sf-rail-courses-title">
+                {{#courses}}
+                    <li>
+                        <a class="sf-rail-link sf-rail-course{{#iscurrent}} active{{/iscurrent}}" href="{{url}}"
+                                {{#iscurrent}}aria-current="{{ariacurrent}}"{{/iscurrent}}>
+                            <span class="sf-rail-icon" aria-hidden="true">
+                                <span class="sf-rail-tile" style="background-color: {{colour}}; color: {{oncolour}}">{{initial}}</span>
+                            </span>
+                            <span class="sf-rail-text">
+                                <span class="sf-rail-name">{{name}}</span>
+                                {{#hasprogress}}
+                                    <span class="sf-rail-progress" aria-hidden="true"><span style="width: {{progress}}%"></span></span>
+                                    <span class="visually-hidden">{{#str}}railprogress, theme_sisface, {{progress}}{{/str}}</span>
+                                {{/hasprogress}}
+                            </span>
+                        </a>
+                    </li>
+                {{/courses}}
+            </ul>
+            {{#allcoursesurl}}
+                <a class="sf-rail-link sf-rail-all" href="{{allcoursesurl}}">
+                    <i class="fa-solid fa-table-cells-large sf-rail-icon" aria-hidden="true"></i>
+                    <span class="sf-rail-text">{{#str}}railallcourses, theme_sisface{{/str}}</span>
+                </a>
+            {{/allcoursesurl}}
+        </div>
+    {{/hascourses}}
 </nav>

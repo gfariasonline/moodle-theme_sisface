@@ -83,15 +83,36 @@ class side_rail {
      *
      * @param \moodle_page $page Page being rendered.
      * @param \core_renderer $output Renderer of the page.
-     * @return array Keys items, collapsed (the user's preference) and compactpage.
+     * @return array Keys items, collapsed (the user's preference), compactpage, the header (sitename, siteinitial,
+     *     logourl, homeurl) and the courses of {@see rail_courses::export()}.
      */
     public static function export(\moodle_page $page, \core_renderer $output): array {
+        global $SITE, $USER;
+
         $data = (new primary($page))->export_for_template($output);
+        // Plain text: the template escapes it once.
+        $sitename = trim(format_string($SITE->shortname, true, ['context' => \context_system::instance(), 'escape' => false]));
+        // The logo of the theme settings, else the compact logo of the site.
+        $logo = $output->get_compact_logo_url();
         return [
             'items' => self::items($data['mobileprimarynav']),
             'collapsed' => (bool) get_user_preferences(self::PREFERENCE, false),
             'compactpage' => self::is_compact_page($page),
-        ];
+            'sitename' => $sitename,
+            'siteinitial' => self::initial($sitename),
+            'logourl' => $logo instanceof \core\url ? $logo->out(false) : (string) $logo,
+            'homeurl' => (new \moodle_url('/', ['redirect' => 0]))->out(false),
+        ] + rail_courses::export($page, (int) $USER->id);
+    }
+
+    /**
+     * The first letter of a name, in upper case, for the marks that stand for it.
+     *
+     * @param string $name Plain text.
+     * @return string
+     */
+    public static function initial(string $name): string {
+        return \core_text::strtoupper(\core_text::substr($name, 0, 1));
     }
 
     /**
@@ -155,7 +176,7 @@ class side_rail {
             'text' => $text,
             'url' => $url instanceof \core\url ? $url->out(false) : $decode($url),
             'icon' => self::ICONS[$key] ?? '',
-            'initial' => \core_text::strtoupper(\core_text::substr($text, 0, 1)),
+            'initial' => self::initial($text),
             'isactive' => !empty($node['isactive']),
             'children' => [],
         ];
