@@ -99,8 +99,17 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 top: 2px;
             }
 
-            .usermenu .dropdown-toggle {
-                padding-inline: 0.375rem;
+            // Icons only: the menus say they open with aria-haspopup, and the arrows would not fit the narrow menu
+            // or the bar of phones.
+            .dropdown-toggle::after {
+                display: none;
+            }
+
+            #usernavigation .nav-link,
+            .usermenu .dropdown-toggle,
+            .colourmodemenu .dropdown-toggle,
+            .langmenu .dropdown-toggle {
+                padding-inline: 0.5rem;
             }
 
             // Every panel opened from the bar is fixed to the window; the rules below place them.
@@ -255,10 +264,6 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 .usermenu-container {
                     margin-inline-start: 0;
                 }
-
-                .usermenu .dropdown-toggle::after {
-                    display: none;
-                }
             }
 
             // Menus and panels opened from the foot: beside the rail, upwards from the bottom of the window.
@@ -404,15 +409,11 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                     gap: 2px;
                 }
 
-                .usermenu .dropdown-toggle::after {
-                    display: none;
-                }
-
                 .nav-link,
                 .usermenu .dropdown-toggle,
                 .colourmodemenu .dropdown-toggle,
                 .langmenu .dropdown-toggle {
-                    padding-inline: 0.5rem;
+                    padding-inline: 0.4rem;
                 }
 
                 .editmode-switch-form .mds-switch-label {
