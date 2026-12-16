@@ -89,8 +89,8 @@ class side_rail {
      *
      * @param \moodle_page $page Page being rendered.
      * @param \core_renderer $output Renderer of the page.
-     * @return array Keys items, collapsed (the user's preference), compactpage, the header (sitename, siteinitial,
-     *     logourl, homeurl) and the courses of {@see rail_courses::export()}.
+     * @return array Keys items, collapsed (the user's preference), compactpage, the header (brand, sitename,
+     *     siteinitial, logourl, homeurl) and the courses of {@see rail_courses::export()}.
      */
     public static function export(\moodle_page $page, \core_renderer $output): array {
         global $SITE, $USER;
@@ -98,12 +98,17 @@ class side_rail {
         $data = (new primary($page))->export_for_template($output);
         // Plain text: the template escapes it once.
         $sitename = trim(format_string($SITE->shortname, true, ['context' => \context_system::instance(), 'escape' => false]));
-        // The logo of the theme settings, else the compact logo of the site.
-        $logo = $output->get_compact_logo_url();
+        // What the top of the panel shows. A setting that was never saved is both.
+        $brand = get_config('theme_sisface', 'railbrand');
+        $brand = in_array($brand, ['logo', 'text'], true) ? $brand : 'both';
+        // The logo of the theme settings, else the compact logo of the site. With only the name there is no image: the
+        // initial stands for the site in the narrow panel, which has no room for the name.
+        $logo = $brand === 'text' ? '' : $output->get_compact_logo_url();
         return [
             'items' => self::items($data['mobileprimarynav']),
             'collapsed' => (bool) get_user_preferences(self::PREFERENCE, false),
             'compactpage' => self::is_compact_page($page),
+            'brand' => $brand,
             'sitename' => $sitename,
             'siteinitial' => self::initial($sitename),
             'logourl' => $logo instanceof \core\url ? $logo->out(false) : (string) $logo,

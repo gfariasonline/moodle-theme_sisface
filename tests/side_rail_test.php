@@ -583,4 +583,25 @@ final class side_rail_test extends \advanced_testcase {
         $this->assertStringContainsString('sf-rail-brand', $html);
         $this->assertStringContainsString('sf-rail-mark', $html);
     }
+
+    /**
+     * The top of the panel shows the logo and the name, only the logo or only the name, as chosen.
+     */
+    public function test_header_brand(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        set_config('logocompact', '/logo.png', 'core_admin');
+
+        foreach (['' => 'both', 'both' => 'both', 'logo' => 'logo', 'text' => 'text', 'other' => 'both'] as $saved => $used) {
+            set_config('railbrand', $saved, 'theme_sisface');
+            $data = $this->export();
+            $this->assertSame($used, $data['brand'], $saved);
+            // Only the name: no image, the initial stands for the site in the narrow panel.
+            $this->assertSame($used === 'text', $data['logourl'] === '', $saved);
+            $html = $this->get_renderer()->standard_top_of_body_html();
+            $this->assertStringContainsString('sf-rail-brand-' . $used, $html);
+            // The link keeps the name of the site in every case.
+            $this->assertMatchesRegularExpression('~sf-rail-brand-.*?<span class="sf-rail-text">[^<]+</span>~s', $html);
+        }
+    }
 }

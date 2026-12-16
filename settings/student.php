@@ -68,6 +68,19 @@ $setting = new admin_setting_colour(
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 
+$setting = new admin_setting_configselect(
+    'theme_sisface/railbrand',
+    get_string('railbrand', 'theme_sisface'),
+    get_string('railbrand_desc', 'theme_sisface'),
+    'both',
+    [
+        'both' => get_string('railbrand_both', 'theme_sisface'),
+        'logo' => get_string('railbrand_logo', 'theme_sisface'),
+        'text' => get_string('railbrand_text', 'theme_sisface'),
+    ]
+);
+$page->add($setting);
+
 $setting = new admin_setting_configcheckbox(
     'theme_sisface/railcourses',
     get_string('railcourses', 'theme_sisface'),

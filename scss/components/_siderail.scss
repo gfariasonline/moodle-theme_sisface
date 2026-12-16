@@ -336,6 +336,37 @@ body.sf-side-menu .drawer.drawer-primary {
             object-fit: contain;
         }
 
+        // Only the logo: it has the room of the name, so a wide one is not shrunk into the square of the icons.
+        .sf-rail-header .sf-rail-brand-logo {
+            .sf-rail-icon {
+                flex: 0 1 auto;
+                min-width: $sf-rail-icon-box;
+                padding-inline: 0.25rem;
+                text-align: start;
+            }
+
+            .sf-rail-logo {
+                width: auto;
+                min-width: 36px;
+                max-width: 100%;
+            }
+
+            .sf-rail-text {
+                @include sf-visually-hidden;
+            }
+        }
+
+        // Only the name: the initial is for the narrow panel.
+        .sf-rail-header .sf-rail-brand-text {
+            .sf-rail-icon {
+                display: none;
+            }
+
+            .sf-rail-text {
+                padding-inline-start: 0.75rem;
+            }
+        }
+
         .sf-rail-mark {
             border-radius: $sf-radius-button;
             background-color: $sf-hero-btn-start;
@@ -482,6 +513,23 @@ body.sf-side-menu .drawer.drawer-primary {
                     flex-basis: auto;
                     margin-left: $sf-rail-inset;
                 }
+            }
+
+            // Narrow, both choices show a square: the logo, or the initial.
+            .sf-rail-header .sf-rail-brand-logo {
+                .sf-rail-icon {
+                    flex: 0 0 $sf-rail-icon-box;
+                    padding-inline: 0;
+                    text-align: center;
+                }
+
+                .sf-rail-logo {
+                    width: 36px;
+                }
+            }
+
+            .sf-rail-header .sf-rail-brand-text .sf-rail-icon {
+                display: inline-block;
             }
 
             // The heading stays for screen readers; the line above the list is its visual mark.
