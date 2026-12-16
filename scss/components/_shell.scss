@@ -140,3 +140,25 @@ $sf-shell-bar: 48px;
 .stickyfooter .course-linear-navigation {
     max-width: none;
 }
+
+// The colour chosen for the pages, in the light colour mode. The login frame has its own background.
+:root:not([data-bs-theme="dark"]) body:not(.pagelayout-login) {
+    background-color: $sf-page-bg;
+
+    // Strips Boost paints with its own page colour.
+    #page.drawers .main-inner,
+    #page .secondary-navigation,
+    #page .secondary-navigation .navigation,
+    #page #region-main,
+    #page #page-content,
+    #page .collapsesections,
+    #page .course-content {
+        background-color: transparent;
+    }
+
+    // The course index and the blocks are panels, like the cards.
+    .drawer.drawer-left,
+    .drawer.drawer-right {
+        background-color: #fff;
+    }
+}

@@ -86,7 +86,7 @@ final class palette_test extends \advanced_testcase {
         foreach (['#0d6efd', '#ffee00', '#000000', '#2e9e4f'] as $main) {
             $scss = palette::scss((object) ['maincolor' => $main]);
             $this->assertSame(1, preg_match('/\$link-color: (#[0-9a-f]{6});/', $scss, $found), $main);
-            $this->assertGreaterThanOrEqual(4.5, palette::contrast($found[1], '#f8f9fa'), $main);
+            $this->assertGreaterThanOrEqual(4.5, palette::contrast($found[1], palette::DEFAULTS['pagecolor']), $main);
             $this->assertStringContainsString('$primary: ' . $main . ";\n", $scss);
         }
     }
