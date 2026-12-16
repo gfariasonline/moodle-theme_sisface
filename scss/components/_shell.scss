@@ -180,9 +180,22 @@ $sf-shell-bar: 48px;
     }
 
     // While editing, the "?" button of Boost floats over the menus at the end of each row: they end before it.
+    // Below xl an open block drawer leaves no room to spare: there the button goes to the corner, over the drawer.
     @include media-breakpoint-up(md) {
-        body.editing.path-course-view #region-main {
+        body.editing.path-course-view #page.drawers:not(.show-drawer-right) :is(#region-main, .sf-courseband) {
             padding-inline-end: 3rem;
+        }
+    }
+
+    @include media-breakpoint-up(xl) {
+        body.editing.path-course-view #page.drawers.show-drawer-right :is(#region-main, .sf-courseband) {
+            padding-inline-end: 3rem;
+        }
+    }
+
+    @include media-breakpoint-between(md, xl) {
+        body.editing.path-course-view #page.drawers.show-drawer-right .btn-footer-popover {
+            right: 2rem;
         }
     }
 }

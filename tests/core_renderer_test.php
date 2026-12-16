@@ -98,6 +98,22 @@ final class core_renderer_test extends \advanced_testcase {
     }
 
     /**
+     * The phone drawer is light, so the white logo made for the blue top bar is not used in it.
+     */
+    public function test_drawer_logo_is_seen_on_the_drawer(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $renderer = $this->get_renderer();
+        $this->assertStringEndsWith('/logo_white', (string) $renderer->get_compact_logo_url());
+        $this->assertStringEndsWith('/logo', (string) $renderer->sf_drawer_logo_url());
+
+        set_config('navposition', 'top', 'theme_sisface');
+        // The theme of a page is read once.
+        $PAGE = new \moodle_page();
+        $this->assertStringEndsWith('/logo', (string) $this->get_renderer()->sf_drawer_logo_url());
+    }
+
+    /**
      * The course image is shown to whoever reads the course. While editing, and without an image, the band is flat.
      */
     public function test_course_band_image(): void {

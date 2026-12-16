@@ -36,7 +36,8 @@ $sf-courseband-clear-narrow: 8rem;
 
 .sf-courseband-photo .sf-courseband-inner {
     padding-top: $sf-courseband-clear-narrow;
-    border: 0;
+    // The edge of a picture as light as the page.
+    border-color: rgba(0, 0, 0, 0.125);
 
     @include media-breakpoint-up(md) {
         padding-top: $sf-courseband-clear;

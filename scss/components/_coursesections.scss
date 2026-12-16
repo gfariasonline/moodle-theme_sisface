@@ -32,6 +32,11 @@ body.sf-section-cards:is(.format-topics, .format-weeks):not(.editing) .course-co
     }
 }
 
+// While editing, the padding of the card brings the two lines of Boost close enough to read as a double rule.
+body.editing.sf-section-cards .course-content li.course-section > .section-item .section-content-inner {
+    border-top: 0;
+}
+
 // Inside a card the activities are rows parted by a line, not boxes inside a box. Only colours and the block padding
 // change: widths of the borders, positions and the side padding stay as Boost's, which drag and drop, bulk editing and
 // the focus outline rely on. A dragged activity keeps Boost's frame.

@@ -33,6 +33,9 @@ use theme_sisface\local\vlibras;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class core_renderer extends \theme_boost\output\core_renderer {
+    /** @var string|null The menu of the phone drawer, once built. */
+    private ?string $drawermenu = null;
+
     /** @var array|null Context of the side menu, read once for the rail and the drawer. */
     private ?array $sfsidemenu = null;
 
@@ -53,13 +56,28 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string HTML, empty without the side menu, so that the drawer keeps Boost's list.
      */
     public function sf_drawer_menu(): string {
-        if (!side_rail::uses_side_menu($this->page->theme)) {
-            return '';
+        // The drawer template asks twice: once for the menu and once for its absence.
+        if ($this->drawermenu === null) {
+            $this->drawermenu = !side_rail::uses_side_menu($this->page->theme) ? '' : $this->render_from_template(
+                'theme_sisface/drawer_menu',
+                ['headingid' => 'sf-drawer-courses-title'] + $this->sf_side_menu()
+            );
         }
-        return $this->render_from_template(
-            'theme_sisface/drawer_menu',
-            ['headingid' => 'sf-drawer-courses-title'] + $this->sf_side_menu()
-        );
+        return $this->drawermenu;
+    }
+
+    /**
+     * The logo of the header of the phone drawer. The drawer is light, or has the colour of the side menu, so the logo
+     * chosen for the top bar may not be seen on it.
+     *
+     * @return \moodle_url|\core\url|string
+     */
+    public function sf_drawer_logo_url() {
+        if (side_rail::uses_side_menu($this->page->theme)) {
+            return $this->rail_logo_url(true);
+        }
+        $url = $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo') ?: parent::get_compact_logo_url(300, 300);
+        return $url ?: $this->default_logo('logo', '#ffffff');
     }
 
     /**
