@@ -28,7 +28,8 @@ class dashboard_band {
     /**
      * Whether the page gets the band: the own dashboard of a logged in user, with the setting on.
      *
-     * The layout alone is not enough: the editor of the default dashboard uses it too, in the system context.
+     * The layout alone is not enough: the editor of the default dashboard uses it too, in the system context, and the
+     * messages page in the user context. The page type tells the dashboard from the messages.
      *
      * @param \moodle_page $page Page.
      * @return bool
@@ -37,7 +38,7 @@ class dashboard_band {
         global $USER;
 
         return get_config('theme_sisface', 'dashboardband') !== '0'
-            && $page->pagelayout === 'mydashboard'
+            && $page->pagelayout === 'mydashboard' && $page->pagetype === 'my-index'
             && isloggedin() && !isguestuser()
             && $page->context->contextlevel == CONTEXT_USER
             && $page->context->instanceid == $USER->id;
@@ -45,6 +46,8 @@ class dashboard_band {
 
     /**
      * Returns the data of the band for the current user.
+     *
+     * The user id must be that of the current user: the greeting and the progress are read from the session.
      *
      * Call it only for a page that gets the band: the greeting may be the once-per-session message of the site.
      *

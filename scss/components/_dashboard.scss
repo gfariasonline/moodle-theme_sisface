@@ -3,6 +3,10 @@
 
 $sf-dashboard-width: 1200px;
 
+// The dashboard. The messages page has the same layout, and "My courses" the same page type: both are needed. The id
+// is inside :where() so that it adds no weight to the rules.
+$sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
+
 .sf-dashband {
     margin-bottom: 1rem;
     padding: 1.25rem 1.5rem;
@@ -110,7 +114,7 @@ $sf-dashboard-width: 1200px;
 
 // Course cards of the course overview block, in the look of the front page cards. No lift on hover and no clipping:
 // each card holds a menu that must be able to hang over its neighbours.
-.pagelayout-mydashboard .block_myoverview {
+#{$sf-page} .block_myoverview {
     [data-region="courses-view"] {
         container: sf-overview / inline-size;
     }
@@ -135,13 +139,13 @@ $sf-dashboard-width: 1200px;
     }
 }
 
-[data-bs-theme="dark"] .pagelayout-mydashboard .block_myoverview .course-card {
+[data-bs-theme="dark"] #{$sf-page} .block_myoverview .course-card {
     border-color: var(--bs-border-color);
     box-shadow: none;
 }
 
 // The content area measures itself for the two columns (at the end of this file).
-.pagelayout-mydashboard #region-main {
+#{$sf-page} #region-main {
     container: sf-dashboard / inline-size;
 }
 
@@ -149,7 +153,7 @@ $sf-dashboard-width: 1200px;
 // Boost's width.
 @media screen {
     @include media-breakpoint-up(md) {
-        body.pagelayout-mydashboard.limitedwidth {
+        body#{$sf-page}.limitedwidth {
             #page.drawers .main-inner,
             #page.drawers .footer-popover,
             .header-maxwidth,
@@ -161,7 +165,7 @@ $sf-dashboard-width: 1200px;
 
     // The drawers and their buttons anchor to the wider column, with or without the rail (its room is then zero).
     @include media-breakpoint-up(lg) {
-        body.pagelayout-mydashboard.limitedwidth {
+        body#{$sf-page}.limitedwidth {
             @include sf-rail-anchors($sf-dashboard-width);
         }
     }
@@ -183,7 +187,7 @@ $sf-dashboard-width: 1200px;
 
 // The number of cards in a row follows the width of the block, not of the window: the block may share the row with the
 // timeline.
-$sf-card: ".pagelayout-mydashboard .block_myoverview .card-grid > .col";
+$sf-card: "#{$sf-page} .block_myoverview .card-grid > .col";
 
 @include sf-container("sf-overview (max-width: 459.98px)") {
     #{$sf-card} {
@@ -216,7 +220,7 @@ $sf-card: ".pagelayout-mydashboard .block_myoverview .card-grid > .col";
 // Course overview and timeline side by side when the content area, not the window, is 900px wide, and only while the
 // two follow each other: the columns take the blocks in their own order, so nothing is moved against the reading order.
 // Never while editing.
-$sf-region: "body.pagelayout-mydashboard:not(.editing) #block-region-content";
+$sf-region: "body#{$sf-page}:not(.editing) #block-region-content";
 $sf-overviewfirst: "#{$sf-region}:has(> .block_myoverview + span + a + .block_timeline)";
 $sf-timelinefirst: "#{$sf-region}:has(> .block_timeline + span + a + .block_myoverview)";
 $sf-wide: "sf-dashboard (min-width: 900px)";

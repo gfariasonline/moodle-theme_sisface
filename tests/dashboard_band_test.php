@@ -75,15 +75,20 @@ final class dashboard_band_test extends \advanced_testcase {
      *
      * @param string $layout Page layout.
      * @param \context|null $context Page context; by default that of the current user.
+     * @param string $pagetype Page type.
      * @return string HTML.
      */
-    private function header_html(string $layout = 'mydashboard', ?\context $context = null): string {
+    private function header_html(
+        string $layout = 'mydashboard',
+        ?\context $context = null,
+        string $pagetype = 'my-index'
+    ): string {
         global $PAGE, $USER;
         $PAGE = new \moodle_page();
         $PAGE->set_context($context ?? \context_user::instance($USER->id));
         $PAGE->set_url('/my/index.php');
         $PAGE->set_pagelayout($layout);
-        $PAGE->set_pagetype('my-index');
+        $PAGE->set_pagetype($pagetype);
         $PAGE->set_heading('Dashboard');
         $PAGE->force_theme('sisface');
         $renderer = $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL);
@@ -151,6 +156,8 @@ final class dashboard_band_test extends \advanced_testcase {
         $html = $this->header_html();
         $this->assertStringContainsString('role="progressbar"', $html);
         $this->assertStringContainsString('aria-valuenow="0"', $html);
+        // The name of the bar says which course it measures.
+        $this->assertStringContainsString('aria-labelledby="sf-dashband-name sf-dashband-percent"', $html);
     }
 
     /**
@@ -184,6 +191,17 @@ final class dashboard_band_test extends \advanced_testcase {
         $this->assertSame(1, substr_count($second, '<h1'));
         $this->assertStringNotContainsString('Welcome, Ana!', $second);
         $this->assertSame(1, substr_count($second, 'Hello, Ana!'));
+    }
+
+    /**
+     * The messages page shares the layout and the context of the dashboard: no band there, and no message consumed.
+     */
+    public function test_no_band_on_the_messages_page(): void {
+        global $USER;
+        $this->student();
+        $html = $this->header_html('mydashboard', null, 'message-index');
+        $this->assertStringNotContainsString('sf-dashband', $html);
+        $this->assertTrue(empty($USER->core_welcome_message));
     }
 
     /**
