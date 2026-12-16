@@ -143,8 +143,8 @@ final class a11y_configuration_test extends \advanced_testcase {
     public function test_theme_settings_have_their_own_defaults_and_fixed_dimensions(): void {
         $config = configuration::from_theme(new \stdClass());
         $this->assertSame('navbar', $config['placement']);
-        $this->assertSame('center-left', $config['position']);
-        $this->assertSame('center-left', $config['mobileposition']);
+        $this->assertSame('center-right', $config['position']);
+        $this->assertSame('center-right', $config['mobileposition']);
         $this->assertSame(\theme_sisface\local\palette::DEFAULTS['maincolor'], $config['colour']);
         $this->assertSame(\theme_sisface\local\palette::text_on($config['colour']), $config['textcolour']);
         $this->assertSame([56, 56, 20, 20, 12, 12], [$config['size'], $config['mobilesize'], $config['offsetx'],

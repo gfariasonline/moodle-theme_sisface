@@ -88,7 +88,7 @@ foreach (['position', 'mobileposition'] as $name) {
         'theme_sisface/a11y' . $name,
         get_string('a11y_' . $name, 'theme_sisface'),
         get_string('a11y_' . $name . '_desc', 'theme_sisface'),
-        'center-left',
+        'center-right',
         $positions
     ));
 }

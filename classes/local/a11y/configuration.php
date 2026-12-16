@@ -87,7 +87,7 @@ final class configuration {
         }
         foreach (['position', 'mobileposition'] as $name) {
             if (!in_array($raw->$name ?? '', self::POSITIONS, true)) {
-                $raw->$name = 'center-left';
+                $raw->$name = 'center-right';
             }
         }
         $raw->colour = self::hex($settings->a11ycolour ?? '') ?? self::hex(palette::value($settings, 'maincolor'));
