@@ -158,9 +158,9 @@ const matrix = tool => `<filter id="sf-a11y-${tool}"><feColorMatrix type="matrix
 const FILTERS = `<svg id="sf-a11y-filters"><defs>${matrix('deuteranopia')}</defs></svg>`;
 const ALL_FILTERS = `<svg id="sf-a11y-filters"><defs>${['protanopia', 'deuteranopia', 'tritanopia'].map(matrix).join('')}</defs></svg>`;
 const withDialog = window => {
-    // jsdom does not implement the modal dialog API; model only what the widget relies on.
+    // jsdom does not implement the dialog API; model only what the widget relies on.
     const proto = window.HTMLDialogElement.prototype;
-    proto.showModal = function() {
+    proto.show = function() {
         this.setAttribute('open', '');
     };
     proto.close = function() {
@@ -261,6 +261,26 @@ test('Alt+A leaves typing, other letters and open Moodle modals alone, and retur
     assert.equal(panel.open, false);
     assert.equal(document.activeElement, before, 'focus goes back to where the user was, not to the launcher');
     widget.destroy();
+});
+test('the panel is a card beside the page: the button opens and closes it, and so does Escape', () => {
+    const dom = new JSDOM('<body><div id="sf-a11y-root"></div></body>', {url: 'https://example.test'});
+    globalThis.document = dom.window.document;
+    globalThis.window = dom.window;
+    withDialog(dom.window);
+    const widget = init({tools: ['bold'], labels: {}, scope: 'toggle', persist: false});
+    const panel = document.getElementById('sf-a11y-panel');
+    const launcher = document.querySelector('.sf-a11y-launcher');
+    launcher.click();
+    assert.equal(panel.open, true);
+    assert.equal(panel.hasAttribute('aria-modal'), false, 'the page stays usable');
+    launcher.click();
+    assert.equal(panel.open, false);
+    assert.equal(launcher.getAttribute('aria-expanded'), 'false');
+    launcher.click();
+    press(document.body, {key: 'Escape'});
+    assert.equal(panel.open, false);
+    widget.destroy();
+    press(document.body, {key: 'Escape'});
 });
 test('the shortcut can be disabled by the administrator', () => {
     const dom = new JSDOM('<body><div id="sf-a11y-root"></div></body>', {url: 'https://example.test'});

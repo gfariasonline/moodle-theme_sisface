@@ -84,32 +84,54 @@
     width: 36px;
     height: 36px;
 }
+// A floating card: the page around it stays visible and usable. Beside the floating button it grows from the edge of the
+// screen where the button sits.
 #sf-a11y-root .sf-a11y-panel {
-    inset: 0 auto 0 0;
+    --sf-a11y-panelheight: min(720px, calc(100vh - var(--sf-a11y-offsety) - 32px));
+    position: absolute;
+    inset: auto;
     margin: 0;
-    width: 500px;
-    max-width: 100vw;
-    height: 100dvh;
+    width: 420px;
+    max-width: calc(100vw - var(--sf-a11y-size) - var(--sf-a11y-offsetx) - 40px);
+    height: var(--sf-a11y-panelheight);
     max-height: none;
     overflow: hidden;
     padding: 0;
-    border: 0;
-    border-radius: 0;
+    border: 1px solid #dfe3ea;
+    border-radius: 16px;
     background: #eff1f5;
     color: #202124;
-    box-shadow: 0 10px 50px #252c6126;
+    box-shadow: 0 16px 48px #101a3333;
     font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 #sf-a11y-root .sf-a11y-panel[open] {
     display: flex;
     flex-direction: column;
 }
-#sf-a11y-root[data-position$="right"] .sf-a11y-panel {
-    left: auto;
-    right: 0;
+#sf-a11y-root[data-position$="left"] .sf-a11y-panel {
+    left: calc(100% + 16px);
 }
-#sf-a11y-root .sf-a11y-panel::backdrop {
-    background: #0000000a;
+#sf-a11y-root[data-position$="right"] .sf-a11y-panel {
+    right: calc(100% + 16px);
+}
+#sf-a11y-root[data-position^="center"] .sf-a11y-panel {
+    top: 50%;
+    transform: translateY(-50%);
+}
+#sf-a11y-root[data-position^="bottom"] .sf-a11y-panel {
+    bottom: 0;
+}
+#sf-a11y-root[data-position^="top"] .sf-a11y-panel {
+    top: 0;
+}
+// Icon of the top bar: the card drops below it.
+#sf-a11y-root[data-placement="navbar"] .sf-a11y-panel {
+    position: fixed;
+    top: 72px;
+    right: 12px;
+    width: 420px;
+    max-width: calc(100vw - 24px);
+    height: min(720px, calc(100vh - 84px));
 }
 #sf-a11y-root .sf-a11y-header {
     display: flex;
@@ -370,7 +392,7 @@
     pointer-events: none;
     z-index: 2147483646;
 }
-/* Native dialogs sit above the page overlay. Mirror the mask inside the panel. */
+/* The card keeps the reading mask of the page inside it. */
 html.sf-a11y-guide-on #sf-a11y-root .sf-a11y-panel[open]::after {
     content: '';
     position: absolute;
@@ -506,13 +528,30 @@ html.sf-a11y-pre-hideimages body INPUT[type="image"]:not(#sf-a11y-root *) {
         bottom: auto;
         margin-top: calc(var(--sf-a11y-mobilesize, 56px) / -2);
     }
-    #sf-a11y-root[data-mobileposition$="left"] .sf-a11y-panel {
-        left: 0;
-        right: auto;
+    // Small screens: the card takes the width and leaves the button free below (or above) it.
+    #sf-a11y-root[data-mobileposition] .sf-a11y-panel {
+        position: fixed;
+        inset: 8px 8px calc(var(--sf-a11y-mobilesize, 56px) + var(--sf-a11y-mobileoffsety, 16px) + 12px);
+        width: auto;
+        max-width: none;
+        height: auto;
+        transform: none;
     }
-    #sf-a11y-root[data-mobileposition$="right"] .sf-a11y-panel {
-        left: auto;
-        right: 0;
+    #sf-a11y-root[data-mobileposition^="top"] .sf-a11y-panel {
+        inset: calc(var(--sf-a11y-mobilesize, 56px) + var(--sf-a11y-mobileoffsety, 16px) + 12px) 8px 8px;
+    }
+    #sf-a11y-root[data-mobileposition="center-left"] .sf-a11y-panel {
+        inset: 8px 8px 8px calc(var(--sf-a11y-mobilesize, 56px) + var(--sf-a11y-mobileoffsetx, 16px) + 12px);
+    }
+    #sf-a11y-root[data-mobileposition="center-right"] .sf-a11y-panel {
+        inset: 8px calc(var(--sf-a11y-mobilesize, 56px) + var(--sf-a11y-mobileoffsetx, 16px) + 12px) 8px 8px;
+    }
+    #sf-a11y-root[data-placement="navbar"] .sf-a11y-panel {
+        position: fixed;
+        inset: 68px 8px 8px;
+        width: auto;
+        max-width: none;
+        height: auto;
     }
 }
 
@@ -644,6 +683,13 @@ $sf-a11y-button: 56px;
             top: auto;
             bottom: calc(var(--sf-a11y-offsety) + var(--sf-footer-overlap, 0px) + #{$lift});
             margin-top: 0;
+        }
+
+        body:has(#page.drawers.show-drawer-#{$side}) #sf-a11y-root[data-position$="#{$side}"] .sf-a11y-panel {
+            top: auto;
+            bottom: 0;
+            height: min(720px, calc(100vh - var(--sf-a11y-offsety) - var(--sf-footer-overlap, 0px) - #{$lift + 32px}));
+            transform: none;
         }
 
         body:has(> #sf-a11y-root[data-position$="#{$side}"]) .drawer.drawer-#{$side}.show {

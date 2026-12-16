@@ -149,7 +149,6 @@ export const init = config => {
     const panel = make('dialog', '', 'sf-a11y-panel');
     panel.id = 'sf-a11y-panel';
     panel.setAttribute('aria-labelledby', 'sf-a11y-title');
-    panel.setAttribute('aria-modal', 'true');
     const header = make('header', '', 'sf-a11y-header');
     const heading = make('h2', label('title'));
     heading.id = 'sf-a11y-title';
@@ -323,14 +322,24 @@ export const init = config => {
         }
         const active = doc.activeElement;
         returnFocus = active && active !== doc.body && active !== doc.documentElement ? active : null;
-        panel.showModal();
+        // A card beside the page, not a modal: the page stays usable and the button can close it again.
+        panel.show();
         launcher.setAttribute('aria-expanded', 'true');
         close.focus();
         modalObserver.observe(doc.body, {attributes: true,
             attributeFilter: ['class', 'aria-hidden', 'aria-modal', 'open'], subtree: true});
         return true;
     };
-    launcher.addEventListener('click', openPanel);
+    const togglePanel = () => (panel.open ? closePanel() : openPanel());
+    launcher.addEventListener('click', togglePanel);
+    // Only a modal dialog reports Escape by itself.
+    const onEscape = event => {
+        if (event.key === 'Escape' && panel.open && !event.defaultPrevented) {
+            event.preventDefault();
+            closePanel();
+        }
+    };
+    doc.addEventListener('keydown', onEscape);
     // Alt+A toggles the panel. Ctrl, Meta and Shift are left alone so AltGr layouts and browser or screen reader
     // commands keep working, and so is typing in a field (Option+A types a character on macOS). The letter is matched
     // by event.key when it is an ASCII letter (AZERTY has A elsewhere) and by the physical key otherwise (macOS
@@ -351,9 +360,6 @@ export const init = config => {
     if (shortcut) {
         doc.addEventListener('keydown', onShortcut);
     }
-    panel.addEventListener('cancel', event => {
-        event.preventDefault(); closePanel();
-    });
     panel.addEventListener('close', () => {
         modalObserver.disconnect(); launcher.setAttribute('aria-expanded', 'false');
     });
@@ -414,9 +420,10 @@ export const init = config => {
     render();
     const widget = {destroy: () => {
         doc.removeEventListener('keydown', onShortcut);
+        doc.removeEventListener('keydown', onEscape);
         closePanel();
         if (navbarLauncher) {
-            launcher.removeEventListener('click', openPanel);
+            launcher.removeEventListener('click', togglePanel);
             launcher.replaceChildren();
             launcher.hidden = true;
         }
