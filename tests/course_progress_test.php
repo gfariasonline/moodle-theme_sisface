@@ -207,10 +207,10 @@ final class course_progress_test extends \advanced_testcase {
     /**
      * The activity is passed over in favour of the one after it.
      *
-     * @dataProvider skipped_provider
      * @param string $modname Module.
      * @param array $record Fields of the module.
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('skipped_provider')]
     public function test_next_skips(string $modname, array $record): void {
         [$course, $student] = $this->tracked_course();
         $this->activity($course, 'Skipped', $record, $modname);
@@ -354,6 +354,21 @@ final class course_progress_test extends \advanced_testcase {
         $teacher = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
         $this->setUser($teacher);
         $this->assertSame($none, course_progress::band(get_course($course->id), $teacher->id));
+    }
+
+    /**
+     * The single activity format lists one activity only: no status that would point at another.
+     */
+    public function test_no_status_in_the_single_activity_format(): void {
+        [$course, $student] = $this->tracked_course(['format' => 'singleactivity', 'activitytype' => 'page']);
+        // Outside section 0, so that the course page stays instead of redirecting to the activity.
+        $this->activity($course, 'Not listed');
+        $none = ['state' => 'none', 'progress' => null, 'nextname' => null, 'nexturl' => null];
+        $this->assertSame($none, course_progress::band(get_course($course->id), $student->id));
+        $html = $this->header_html($course, 'course-view-singleactivity');
+        $this->assertStringContainsString('sf-courseband', $html);
+        $this->assertStringNotContainsString('sf-courseband-status', $html);
+        $this->assertStringNotContainsString('Not listed', $html);
     }
 
     /**

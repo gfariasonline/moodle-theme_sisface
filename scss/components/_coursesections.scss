@@ -14,8 +14,20 @@ body.sf-section-cards:is(.format-topics, .format-weeks) .course-content :not(.si
         }
     }
 
-    // The highlighted section: a thicker edge, besides the badge core prints with its name.
+    // The highlighted section: a thicker edge, besides the badge core prints with its name. The edge replaces the bar
+    // Boost draws beside the section, so that there is one mark only.
     > li.course-section.current > .section-item {
         border: 3px solid var(--bs-link-color);
+
+        &::before {
+            content: none;
+        }
+    }
+}
+
+// A section without activities would end in an empty grey strip. While editing it holds the buttons to add content.
+body.sf-section-cards:is(.format-topics, .format-weeks):not(.editing) .course-content {
+    .section-content-inner:not(:has(> :not(ul))):not(:has(> ul > *)) {
+        display: none;
     }
 }

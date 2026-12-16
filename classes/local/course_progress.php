@@ -80,15 +80,19 @@ class course_progress {
     /**
      * What the course page says about the progress of the current user.
      *
-     * States: none (no progress is tracked for this user), start, continue, complete, and blocked (something is still
-     * to be done, but no activity can be offered: restricted, or without a page of its own).
+     * States: none (no progress is tracked for this user, or the format lists a single activity), start, continue,
+     * complete, and blocked (something is still to be done, but no activity can be offered: restricted, or without a
+     * page of its own).
      *
      * @param \stdClass $course Course as returned by get_course().
      * @param int $userid User: the current one, as in percentage().
      * @return array state, progress (whole number or null), nextname (HTML or null), nexturl (or null).
      */
     public static function band(\stdClass $course, int $userid): array {
-        $raw = \core_completion\progress::get_course_progress_percentage($course, $userid);
+        // The single activity format does not list the other activities, so there is nothing to send the user to.
+        $raw = $course->format === 'singleactivity'
+            ? null
+            : \core_completion\progress::get_course_progress_percentage($course, $userid);
         $band = ['state' => 'none', 'progress' => self::floor_percentage($raw), 'nextname' => null, 'nexturl' => null];
         if ($raw === null) {
             return $band;
