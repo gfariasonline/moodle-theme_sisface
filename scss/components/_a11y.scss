@@ -710,3 +710,25 @@ html.sf-a11y-largetext {
         display: none !important; // stylelint-disable-line declaration-no-important
     }
 }
+
+// Tritanopia: the filter turns the blue of links and main buttons into a pale lavender, far below 4.5:1. Greys pass
+// through it unchanged, so links take the colour of the text around them, with an underline, and main buttons dark grey.
+html.sf-a11y-tritanopia {
+    body a:not(.btn):not([class*="sf-rail-"]),
+    .sf-rail .active {
+        color: inherit !important; // stylelint-disable-line declaration-no-important
+        text-decoration: underline;
+    }
+
+    .btn-primary {
+        --bs-btn-color: #fff;
+        --bs-btn-bg: #212529;
+        --bs-btn-border-color: #fff;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: #000;
+        --bs-btn-hover-border-color: #fff;
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: #000;
+        --bs-btn-active-border-color: #fff;
+    }
+}

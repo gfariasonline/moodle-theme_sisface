@@ -400,4 +400,15 @@ class behat_theme_sisface extends behat_base {
             }
         }
     }
+
+    /**
+     * Skips a scenario on sites without the plugin whose bar the theme gives way to.
+     *
+     * @Given the plugin local_sisaccessibility is installed
+     */
+    public function the_accessibility_plugin_is_installed(): void {
+        if (\core_component::get_component_directory('local_sisaccessibility') === null) {
+            throw new \Moodle\BehatExtension\Exception\SkippedException();
+        }
+    }
 }

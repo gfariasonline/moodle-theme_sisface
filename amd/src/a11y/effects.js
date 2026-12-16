@@ -1,6 +1,24 @@
 // This file is part of Moodle - http://moodle.org/
-// Copyright 2026 Thiago Serrão. GNU GPL v3 or later.
-/** @module theme_sisface/a11y/effects */
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * @module     theme_sisface/a11y/effects
+ * @copyright  2026 GFARIAS
+ * @author     Thiago Serrao
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 import {textSelector, iconSelector, textStyles, highlightStyles, filters as siennaFilters, contrastStyles}
     from 'theme_sisface/a11y/sienna';
 import {colourVisionFilters, readMatrix, applyMatrix} from 'theme_sisface/a11y/colourvision';
@@ -280,7 +298,7 @@ export const createEffects = (doc = document) => {
         guide?.remove();
         guide = null;
         doc.documentElement.classList.remove('sf-a11y-cursor', 'sf-a11y-animations', 'sf-a11y-guide-on',
-            'sf-a11y-largetext', ...Object.keys(contrastStyles).map(tool => `sf-a11y-${tool}`));
+            'sf-a11y-largetext', 'sf-a11y-tritanopia', ...Object.keys(contrastStyles).map(tool => `sf-a11y-${tool}`));
         if (doc.documentElement.getAttribute('class') === '') {
             doc.documentElement.removeAttribute('class');
         }
@@ -308,7 +326,11 @@ export const createEffects = (doc = document) => {
             doc.addEventListener('focusin', focusGuide);
         }
         doc.documentElement.classList.toggle('sf-a11y-animations', !!state.animations);
-        // For the parts of the theme that need their own rules: icons of the top bar and blocks with fixed widths.
+        // For the parts of the theme that need their own rules: icons of the top bar, blocks with fixed widths and, with
+        // tritanopia, the links and main buttons.
+        if (state.tritanopia) {
+            doc.documentElement.classList.add('sf-a11y-tritanopia');
+        }
         if (state.fontsize > 1) {
             doc.documentElement.classList.add('sf-a11y-largetext');
         }

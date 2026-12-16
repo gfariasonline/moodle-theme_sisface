@@ -50,7 +50,8 @@ Feature: Accessibility bar of the theme
     And the focused element is "#sf-a11y-root .sf-a11y-launcher" "css_element"
 
   Scenario: The installed plugin keeps its own bar and the theme stays quiet
-    Given the following config values are set as admin:
+    Given the plugin local_sisaccessibility is installed
+    And the following config values are set as admin:
       | enabled | 1 | local_sisaccessibility |
     And I log in as "student1"
     When I visit "/my/"
