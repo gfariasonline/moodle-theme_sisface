@@ -16,7 +16,8 @@ $sf-rail-offset: var(--sf-rail-offset, 0px);
 
 // Colours of the panel, shared by the rail and the drawer of small screens. Custom properties, so that the dark
 // colour mode only has to re-point them.
-@mixin sf-panel-colours($bg, $text, $border, $hover, $activebg, $activetext) {
+@mixin sf-panel-colours($bg, $text, $border, $hover, $activebg, $activetext, $progress) {
+    --sf-panel-progress: #{$progress};
     --sf-panel-bg: #{$bg};
     --sf-panel-text: #{$text};
     --sf-panel-border: #{$border};
@@ -28,7 +29,8 @@ $sf-rail-offset: var(--sf-rail-offset, 0px);
 .sf-rail,
 body.sf-side-menu .drawer.drawer-primary {
     @include sf-panel-colours(
-        $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext
+        $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext,
+        $sf-panel-progress
     );
 }
 
@@ -36,7 +38,7 @@ body.sf-side-menu .drawer.drawer-primary {
 [data-bs-theme="dark"] body.sf-side-menu .drawer.drawer-primary {
     @include sf-panel-colours(
         $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover, $sf-panel-dark-activebg,
-        $sf-panel-dark-activetext
+        $sf-panel-dark-activetext, $sf-panel-dark-progress
     );
 }
 
@@ -483,7 +485,7 @@ body.sf-side-menu .drawer.drawer-primary {
             > span {
                 display: block;
                 height: 100%;
-                background-color: var(--sf-panel-activetext);
+                background-color: var(--sf-panel-progress);
             }
         }
 

@@ -32,10 +32,11 @@ class palette {
         'headingcolor' => '#08265d',
         'sectioncolor' => '#f1f7ff',
         'ctacolor' => '#1e2e5c',
-        'footercolor' => '#0d6efd',
+        'footercolor' => '#08265d',
         'bottombarcolor' => '#18181b',
         'railcolor' => '#08265d',
         'pagecolor' => '#eef3fa',
+        'accentcolor' => '#f5b301',
     ];
 
     /** @var string Second end of the banner button gradient for the default brand colour, as in the design. */
@@ -55,6 +56,12 @@ class palette {
 
     /** @var float Minimum contrast ratio for text (WCAG 2.1 AA). */
     public const MIN_CONTRAST = 4.5;
+
+    /** @var float Minimum contrast ratio for graphics, such as the fill of a progress bar. */
+    public const MIN_GRAPHIC_CONTRAST = 3;
+
+    /** @var float Black laid over the course image behind the text of the band: white holds 4.5:1 over any picture. */
+    public const BAND_SCRIM = 0.6;
 
     /** @var string[] Surfaces of the light side menu in the light scheme: neutral, whatever the brand colour. */
     private const PANEL_LIGHT = ['bg' => '#ffffff', 'text' => '#2b3140', 'border' => '#e2e6ee', 'hover' => '#f1f3f7'];
@@ -159,15 +166,36 @@ class palette {
                 'activebg' => $active,
                 'activetext' => self::readable($text, $active),
             ];
+            $panel['progress'] = self::accent_on($settings, $bg, $panel['activetext']);
             return ['light' => $panel, 'dark' => $panel];
         }
         $main = self::value($settings, 'maincolor');
         $light = self::mix($main, self::PANEL_LIGHT['bg'], 0.12);
         $dark = self::mix($main, self::PANEL_DARK['bg'], 0.25);
-        return [
+        $panels = [
             'light' => self::PANEL_LIGHT + ['activebg' => $light, 'activetext' => self::link_on($main, $light)],
             'dark' => self::PANEL_DARK + ['activebg' => $dark, 'activetext' => self::lighten_on($main, $dark)],
         ];
+        foreach ($panels as $mode => $panel) {
+            // No accent on a white surface: it is for dark ones.
+            $panels[$mode]['progress'] = $mode === 'dark'
+                ? self::accent_on($settings, $panel['bg'], $panel['activetext'])
+                : $panel['activetext'];
+        }
+        return $panels;
+    }
+
+    /**
+     * The accent colour, where it reads as a graphic on a background, else another colour.
+     *
+     * @param \stdClass $settings Theme settings.
+     * @param string $background Colour behind the graphic.
+     * @param string $fallback Colour used when the accent does not reach 3:1.
+     * @return string Hex colour.
+     */
+    public static function accent_on(\stdClass $settings, string $background, string $fallback): string {
+        $accent = self::value($settings, 'accentcolor');
+        return self::contrast($accent, $background) >= self::MIN_GRAPHIC_CONTRAST ? $accent : $fallback;
     }
 
     /**
@@ -282,6 +310,13 @@ class palette {
                 $scss .= '$sf-on-' . $name . ': ' . $on . ";\n";
             }
         }
+        // The progress fill of the bands: over the flat rail colour, and over the shade of a course image, taken as if
+        // the image were white, the worst case.
+        $onrail = self::readable(self::text_on($colours['railcolor']), $colours['railcolor']);
+        $scss .= '$sf-accent-on-rail: ' . self::accent_on($settings, $colours['railcolor'], $onrail) . ";\n";
+        $shade = self::mix('#000000', self::LIGHT_TEXT, self::BAND_SCRIM);
+        $scss .= '$sf-accent-on-scrim: ' . self::accent_on($settings, $shade, self::LIGHT_TEXT) . ";\n";
+        $scss .= '$sf-band-scrim: ' . self::BAND_SCRIM . ";\n";
         foreach (self::panel($settings) as $mode => $panel) {
             $prefix = $mode === 'dark' ? '$sf-panel-dark-' : '$sf-panel-';
             foreach ($panel as $name => $colour) {

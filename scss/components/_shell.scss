@@ -10,7 +10,8 @@ $sf-shell-bar: 48px;
     @include media-breakpoint-up(lg) {
         body.sf-has-rail .navbar.fixed-top #usernavigation {
             @include sf-panel-colours(
-                $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext
+                $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext,
+                $sf-panel-progress
             );
             background-color: var(--sf-panel-bg);
         }
@@ -18,7 +19,7 @@ $sf-shell-bar: 48px;
         [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top #usernavigation {
             @include sf-panel-colours(
                 $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover,
-                $sf-panel-dark-activebg, $sf-panel-dark-activetext
+                $sf-panel-dark-activebg, $sf-panel-dark-activetext, $sf-panel-dark-progress
             );
         }
 

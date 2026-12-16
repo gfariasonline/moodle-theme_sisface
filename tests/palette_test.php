@@ -303,6 +303,69 @@ final class palette_test extends \advanced_testcase {
     }
 
     /**
+     * The footer is dark navy unless chosen otherwise, and the accent colour is gold.
+     */
+    public function test_footer_and_accent_defaults(): void {
+        $this->assertSame(palette::DEFAULTS['headingcolor'], palette::DEFAULTS['footercolor']);
+        $this->assertSame('#f5b301', palette::DEFAULTS['accentcolor']);
+        $scss = palette::scss((object) []);
+        $this->assertStringContainsString('$sf-footer: #08265d;', $scss);
+        $this->assertStringContainsString('$sf-on-footer: #ffffff;', $scss);
+    }
+
+    /**
+     * The accent fills the progress of the bands only while it reads at 3:1 there, else the band text colour does.
+     *
+     * @dataProvider accent_provider
+     * @param array $settings Theme settings.
+     * @param string $onrail Expected fill on the flat band.
+     * @param string $onscrim Expected fill on the shade over a picture.
+     */
+    public function test_accent_on_the_bands(array $settings, string $onrail, string $onscrim): void {
+        $scss = palette::scss((object) $settings);
+        $this->assertStringContainsString('$sf-accent-on-rail: ' . $onrail . ';', $scss);
+        $this->assertStringContainsString('$sf-accent-on-scrim: ' . $onscrim . ';', $scss);
+    }
+
+    /**
+     * Accent and band colours: the defaults, a light band, a mid tone band and a dark accent.
+     *
+     * @return array[]
+     */
+    public static function accent_provider(): array {
+        return [
+            'defaults' => [[], '#f5b301', '#f5b301'],
+            'white band' => [['railcolor' => '#ffffff'], '#212529', '#f5b301'],
+            'blue band' => [['railcolor' => '#0d6efd'], '#ffffff', '#f5b301'],
+            'dark accent' => [['accentcolor' => '#08265d'], '#ffffff', '#ffffff'],
+        ];
+    }
+
+    /**
+     * The shade over a picture is strong enough for white text, and for the default accent as a graphic, on white.
+     */
+    public function test_band_scrim_contrast(): void {
+        $this->assertSame(1, preg_match('/\$sf-band-scrim: (0\.\d+);/', palette::scss((object) []), $found));
+        $channel = (int) round(255 * (1 - (float) $found[1]));
+        $overwhite = sprintf('#%02x%02x%02x', $channel, $channel, $channel);
+        $this->assertGreaterThanOrEqual(palette::MIN_CONTRAST, palette::contrast('#ffffff', $overwhite));
+        $this->assertGreaterThanOrEqual(3, palette::contrast(palette::DEFAULTS['accentcolor'], $overwhite));
+    }
+
+    /**
+     * The progress of the side menu takes the accent on dark panels only: never gold on a white one.
+     */
+    public function test_accent_on_the_side_menu(): void {
+        $light = palette::panel((object) []);
+        $this->assertSame($light['light']['activetext'], $light['light']['progress']);
+        $this->assertSame('#f5b301', $light['dark']['progress']);
+        $colour = palette::panel((object) ['railstyle' => 'colour']);
+        $this->assertSame('#f5b301', $colour['light']['progress']);
+        $white = palette::panel((object) ['railstyle' => 'colour', 'railcolor' => '#ffffff']);
+        $this->assertSame($white['light']['activetext'], $white['light']['progress']);
+    }
+
+    /**
      * The side menu panel is light unless the colour style is chosen.
      */
     public function test_panel_style(): void {
