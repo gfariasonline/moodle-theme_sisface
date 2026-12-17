@@ -37,6 +37,7 @@ $tabs = [
     'student' => 'studentsettings',
     'accessibility' => 'accessibilitysettings',
     'footer' => 'footersettings',
+    'exportimport' => 'exportimportsettings',
 ];
 
 // Shortcut category under Site administration > Appearance, with one link per settings tab. Boost's tab loader
@@ -48,6 +49,17 @@ if ($hassiteconfig && !$ADMIN->locate('theme_sisface_shortcuts')) {
             'theme_sisface_shortcut_' . $tab,
             get_string($stringid, 'theme_sisface'),
             new moodle_url('/admin/settings.php', ['section' => 'themesettingsisface'], 'theme_sisface_' . $tab)
+        ));
+    }
+
+    // The two pages of the Export and import tab. Hidden: the tab links to them, they are not menu entries.
+    foreach (['export' => 'exportsettings', 'import' => 'importsettings'] as $sfpage => $sfstring) {
+        $ADMIN->add('theme_sisface_shortcuts', new admin_externalpage(
+            'theme_sisface_' . $sfpage,
+            get_string($sfstring, 'theme_sisface'),
+            new moodle_url('/theme/sisface/' . $sfpage . '.php'),
+            'moodle/site:config',
+            true
         ));
     }
 }

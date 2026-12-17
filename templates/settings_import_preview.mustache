@@ -1,0 +1,135 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+{{!
+    @template theme_sisface/settings_import_preview
+
+    What importing a settings file would do: a table of the settings that change, the ones ignored or not valid with the
+    reason, and the buttons that confirm or cancel.
+
+    @author    Thiago Serrao
+    @copyright 2026 GFARIAS
+    @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * from - Plain text about the file.
+    * summary - Plain text with the counts.
+    * haschanges - Whether any setting changes.
+    * changes - Each with label, name, current, new, currentempty and newempty.
+    * hasignored, ignored - Each with name and reason.
+    * hasinvalid, invalid - Each with name and reason.
+    * actionurl, token, sesskey - To confirm or cancel.
+
+    Example context (json):
+    {
+        "from": "File exported 2026-12-17T10:00:00Z by version 0.1.0, on Moodle 5.3.",
+        "summary": "1 to change, 2 already the same, 1 ignored, 1 not valid.",
+        "haschanges": true,
+        "changes": [
+            {"label": "Main colour", "name": "maincolor", "current": "#0d6efd", "new": "#112233", "currentempty": false, "newempty": false}
+        ],
+        "hasignored": true,
+        "ignored": [{"name": "navbarlogo", "reason": "Uploaded files are not imported."}],
+        "hasinvalid": true,
+        "invalid": [{"name": "slidercount", "reason": "Not one of the available options."}],
+        "actionurl": "https://example.com/theme/sisface/import.php",
+        "token": "abc123",
+        "sesskey": "xyz"
+    }
+}}
+<div class="sf-import-preview">
+    <p>{{from}}</p>
+    <p role="status"><strong>{{summary}}</strong></p>
+
+    {{#haschanges}}
+        <div class="table-responsive mb-4">
+            <table class="table table-striped table-sm generaltable">
+                <caption>{{#str}} importchangesheading, theme_sisface {{/str}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} importcolsetting, theme_sisface {{/str}}</th>
+                        <th scope="col">{{#str}} importcolcurrent, theme_sisface {{/str}}</th>
+                        <th scope="col">{{#str}} importcolnew, theme_sisface {{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#changes}}
+                        <tr>
+                            <th scope="row" class="fw-normal">{{label}} <code class="text-break">{{name}}</code></th>
+                            <td>{{#currentempty}}<em>{{#str}} importempty, theme_sisface {{/str}}</em>{{/currentempty}}{{^currentempty}}<code class="text-break">{{current}}</code>{{/currentempty}}</td>
+                            <td>{{#newempty}}<em>{{#str}} importempty, theme_sisface {{/str}}</em>{{/newempty}}{{^newempty}}<code class="text-break">{{new}}</code>{{/newempty}}</td>
+                        </tr>
+                    {{/changes}}
+                </tbody>
+            </table>
+        </div>
+    {{/haschanges}}
+    {{^haschanges}}
+        <p class="alert alert-info" role="status">{{#str}} importnothing, theme_sisface {{/str}}</p>
+    {{/haschanges}}
+
+    {{#hasinvalid}}
+        <div class="table-responsive mb-4">
+            <table class="table table-sm generaltable">
+                <caption>{{#str}} importinvalidheading, theme_sisface {{/str}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} importcolname, theme_sisface {{/str}}</th>
+                        <th scope="col">{{#str}} importcolreason, theme_sisface {{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#invalid}}
+                        <tr>
+                            <th scope="row" class="fw-normal"><code class="text-break">{{name}}</code></th>
+                            <td>{{reason}}</td>
+                        </tr>
+                    {{/invalid}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasinvalid}}
+
+    {{#hasignored}}
+        <div class="table-responsive mb-4">
+            <table class="table table-sm generaltable">
+                <caption>{{#str}} importignoredheading, theme_sisface {{/str}}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}} importcolname, theme_sisface {{/str}}</th>
+                        <th scope="col">{{#str}} importcolreason, theme_sisface {{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#ignored}}
+                        <tr>
+                            <th scope="row" class="fw-normal"><code class="text-break">{{name}}</code></th>
+                            <td>{{reason}}</td>
+                        </tr>
+                    {{/ignored}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasignored}}
+
+    <form method="post" action="{{actionurl}}" class="d-flex flex-wrap gap-2 mt-3">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="token" value="{{token}}">
+        {{#haschanges}}
+            <button type="submit" class="btn btn-primary" name="confirm" value="1">{{#str}} importconfirm, theme_sisface {{/str}}</button>
+        {{/haschanges}}
+        <button type="submit" class="btn btn-secondary" name="cancel" value="1">{{#str}} cancel, moodle {{/str}}</button>
+    </form>
+</div>

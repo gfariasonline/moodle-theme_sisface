@@ -1,0 +1,17 @@
+{
+    "component": "theme_sisface",
+    "format": 1,
+    "release": "0.1.0",
+    "version": 2026121707,
+    "moodle": "5.3",
+    "exported": "2026-12-17T10:00:00Z",
+    "settings": {
+        "faqtitle": "Imported questions",
+        "maincolor": "#112233",
+        "navbarlogo": "/logo.png",
+        "nosuchsetting": "anything",
+        "sliderautoplay": "1",
+        "sliderinterval": "99",
+        "slidercount": "2"
+    }
+}
