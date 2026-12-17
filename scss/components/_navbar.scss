@@ -102,6 +102,11 @@
             padding-inline: 0.75rem;
         }
 
+        // The background of the notification button must not reach the switch of edit mode.
+        #usernavigation .editmode-switch-form {
+            margin-inline-end: 0.625rem;
+        }
+
         // Notification and message toggles sit inside a 60px region that anchors the panel's caret and the
         // count badge to its bottom and top: centre the 40px toggle with a margin, and move the caret to the
         // panel edge (the toggle now ends 10px above it).
