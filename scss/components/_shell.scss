@@ -657,10 +657,11 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
     }
 }
 
-// The front page has no side menu: its whole top bar floats, clear of the edges of the window, with the corners of the
-// panels and its own colour (setting navbarcolor). It ends above $navbar-height, so the page offset stays Boost's.
+// Every page that keeps the top bar (the front page, guests, and all pages when the menu is placed at the top) has the same
+// bar: it floats, clear of the edges of the window, with the corners of the panels and its own colour (setting
+// navbarcolor). It ends above $navbar-height, so the page offset stays Boost's. The pages with the side menu have none.
 @media screen {
-    body.pagelayout-frontpage .navbar.fixed-top {
+    body:not(.sf-has-rail) .navbar.fixed-top {
         top: $sf-rail-gap;
         right: $sf-rail-gap;
         left: $sf-rail-gap;
