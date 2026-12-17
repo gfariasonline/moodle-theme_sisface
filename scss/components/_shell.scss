@@ -275,7 +275,10 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 position: fixed;
             }
 
-            // Narrow: one column of icons, and the switch without its name.
+            // Narrow: two columns of icons, the user menu first, and the switch without its name on a row of its own. Each
+            // cell is half of the foot (35px) wide and 40px tall, over the 24px minimum of WCAG 2.5.8 (and the 32px
+            // the rest of the theme keeps), with no gap between them. The nodes are in the DOM in reading order, which
+            // siderail.js sets, so Tab goes along each row and then down.
             &.sf-rail-collapsed:not(.sf-rail-open) .navbar.fixed-top {
                 width: $sf-rail-narrow - 2px;
 
@@ -284,8 +287,41 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 }
 
                 #usernavigation {
-                    flex-direction: column;
-                    flex-wrap: nowrap;
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    justify-content: flex-start;
+
+                    > :not(.editmode-switch-form, .divider) {
+                        display: flex;
+                        flex: 0 0 50%;
+                        justify-content: center;
+                        max-width: 50%;
+                    }
+
+                    .usermenu,
+                    .usermenu .dropdown,
+                    .usermenu .dropdown-toggle,
+                    .popover-region-toggle,
+                    .sf-a11y-navbar-launcher,
+                    .langmenu,
+                    .langmenu .dropdown-toggle,
+                    .colourmodemenu,
+                    .colourmodemenu .dropdown-toggle {
+                        width: 100%;
+                    }
+
+                    .nav-link,
+                    .usermenu .dropdown-toggle,
+                    .colourmodemenu .dropdown-toggle,
+                    .langmenu .dropdown-toggle {
+                        justify-content: center;
+                        padding-inline: 0;
+                    }
+
+                    // The accessibility button asks for 40px; the cell has 35.
+                    .sf-a11y-navbar-launcher {
+                        min-width: 0;
+                    }
                 }
 
                 .editmode-switch-form {
