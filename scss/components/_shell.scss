@@ -105,6 +105,18 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 display: none;
             }
 
+            // The language menu shows its icon; the toggle is named by its aria-label.
+            .langmenu {
+                .langbutton,
+                .caret {
+                    display: none;
+                }
+
+                .icon {
+                    margin: 0 !important; /* stylelint-disable-line declaration-no-important */
+                }
+            }
+
             #usernavigation .nav-link,
             .usermenu .dropdown-toggle,
             .colourmodemenu .dropdown-toggle,
@@ -148,8 +160,14 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
             top: 0;
         }
 
+        // Above the bar; while hidden it slides past the bar too, so no edge of it shows behind the bar.
         .stickyfooter {
             bottom: var(--sf-bottom-room);
+            transform: translateY(calc(100% + var(--sf-bottom-room)));
+        }
+
+        &.hasstickyfooter .stickyfooter {
+            transform: translateY(0);
         }
 
         .btn-footer-popover {

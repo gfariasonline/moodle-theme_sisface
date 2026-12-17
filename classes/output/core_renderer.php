@@ -369,12 +369,29 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns Boost's items of the top bar followed by the icon of the accessibility bar.
+     * Returns Boost's items of the top bar followed by the icon of the accessibility bar. Where the side menu is, the
+     * language menu comes first for logged-in users too: Boost prints it only for guests and visitors, and the foot of
+     * the side menu and the bar of small screens hold the language with the other tools.
      *
      * @return string HTML fragment.
      */
     public function navbar_plugin_output() {
-        return parent::navbar_plugin_output() . renderer_support::launcher_html($this->page, $this);
+        return $this->rail_language_menu() . parent::navbar_plugin_output()
+            . renderer_support::launcher_html($this->page, $this);
+    }
+
+    /**
+     * Returns Boost's language menu for a logged-in user on a page with the side menu, or '' when Boost already prints it
+     * (guests, visitors), when the side menu is off or when the site offers a single language.
+     *
+     * @return string HTML fragment.
+     */
+    public function rail_language_menu(): string {
+        if (!isloggedin() || isguestuser() || !side_rail::is_enabled($this->page, $this->page->theme)) {
+            return '';
+        }
+        $menu = (new \core\output\language_menu($this->page))->export_for_template($this);
+        return empty($menu) ? '' : $this->render_from_template('theme_boost/language_menu', $menu);
     }
 
     /**

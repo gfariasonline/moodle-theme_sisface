@@ -665,6 +665,46 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
+     * Where the side menu is, a logged-in user gets Boost's language menu among the tools of the top bar, which Boost
+     * prints only for guests and visitors; only when the site offers more than one language.
+     */
+    public function test_rail_language_menu(): void {
+        global $CFG;
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+
+        // A single language: no menu.
+        $this->assertSame('', $this->get_renderer()->rail_language_menu());
+
+        // A second language pack.
+        make_writable_directory($CFG->dataroot . '/lang/xx');
+        $langconfig = "<?php\n\$string['thislanguage'] = 'Xx';\n\$string['parentlanguage'] = '';\n";
+        file_put_contents($CFG->dataroot . '/lang/xx/langconfig.php', $langconfig);
+        \cache::make('core', 'langmenu')->purge();
+        get_string_manager(true);
+
+        $html = $this->get_renderer()->rail_language_menu();
+        $this->assertStringContainsString('id="lang-menu-toggle"', $html);
+        $this->assertStringContainsString('Xx', $html);
+        $this->assertStringContainsString($html, $this->get_renderer()->navbar_plugin_output());
+
+        // Not for guests (Boost prints it), nor without the rail, nor with the menu on top, nor with the menu turned off.
+        $this->assertSame('', $this->get_renderer('login')->rail_language_menu());
+        set_config('langmenu', 0);
+        $this->assertSame('', $this->get_renderer()->rail_language_menu());
+        set_config('langmenu', 1);
+        set_config('navposition', 'top', 'theme_sisface');
+        $this->assertSame('', $this->get_renderer()->rail_language_menu());
+        set_config('navposition', 'side', 'theme_sisface');
+        $this->setGuestUser();
+        $this->assertSame('', $this->get_renderer()->rail_language_menu());
+
+        remove_dir($CFG->dataroot . '/lang/xx');
+        \cache::make('core', 'langmenu')->purge();
+        get_string_manager(true);
+    }
+
+    /**
      * The top of the panel shows the logo and the name, only the logo or only the name, as chosen.
      */
     public function test_header_brand(): void {
