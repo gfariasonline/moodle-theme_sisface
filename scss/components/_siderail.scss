@@ -386,6 +386,15 @@ img.logo.sf-logo-dark {
             }
         }
 
+        // The small logo waits for the narrow panel.
+        .sf-rail-small {
+            display: none;
+            width: 36px;
+            height: 36px;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+
         .sf-rail-mark {
             border-radius: $sf-radius-button;
             background-color: $sf-hero-btn-start;
@@ -469,6 +478,24 @@ img.logo.sf-logo-dark {
 
                 .sf-rail-mark-wide {
                     display: inline-flex;
+                }
+            }
+
+            // With a small logo, it is all that the top shows. The extra classes outweigh the rules of each choice above.
+            .sf-rail .sf-rail-header .sf-rail-brand-hassmall {
+                .sf-rail-icon {
+                    display: inline-block;
+                    flex: 0 0 $sf-rail-icon-box;
+                    padding-inline: 0;
+                    text-align: center;
+
+                    > * {
+                        display: none;
+                    }
+
+                    > .sf-rail-small {
+                        display: inline-block;
+                    }
                 }
             }
 

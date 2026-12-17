@@ -146,6 +146,24 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
+     * The small logo of the side menu, a square symbol: it goes beside the name and alone in the narrow menu. The one
+     * uploaded for it, else the placeholder of the theme when neither the theme nor the site has a logo of its own.
+     *
+     * @return string URL, empty to keep what the menu shows without a small logo.
+     */
+    public function rail_small_logo_url(): string {
+        $url = $this->page->theme->setting_file_url('logosmall', 'logosmall');
+        if (!$url) {
+            $panel = palette::panel($this->page->theme->settings)['light'];
+            if ($this->theme_logo_url(self::needs_light_text($panel['bg'])) || parent::get_compact_logo_url(300, 300)) {
+                return '';
+            }
+            $url = $this->default_logo('logo_mark', $panel['bg']);
+        }
+        return $url instanceof \core\url ? $url->out(false) : $url;
+    }
+
+    /**
      * The logo of the side menu in the dark colour mode of Moodle, where the panel is dark: only when the theme has a
      * logo for dark backgrounds and the light panel did not already use it.
      *

@@ -781,6 +781,31 @@ final class side_rail_test extends \advanced_testcase {
     }
 
     /**
+     * The small logo stands beside the name in the place of the logo, and alone in the narrow menu with the other choices.
+     */
+    public function test_small_logo(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertContains('logosmall', theme_sisface_file_areas());
+        $this->upload_logo('navbarlogo', 300, 100);
+        $this->assertSame('', $this->export()['smallurl']);
+
+        $this->upload_logo('logosmall', 64, 64);
+        $data = $this->export();
+        $this->assertStringContainsString('/logosmall/', $data['logourl']);
+        $this->assertFalse($data['logowide']);
+        $this->assertSame('', $data['smallurl']);
+
+        foreach (['logo', 'text'] as $brand) {
+            set_config('railbrand', $brand, 'theme_sisface');
+            $this->assertStringContainsString('/logosmall/', $this->export()['smallurl'], $brand);
+            $html = $this->get_renderer()->standard_top_of_body_html();
+            $this->assertStringContainsString('sf-rail-brand-hassmall', $html);
+            $this->assertStringContainsString('class="sf-rail-small"', $html);
+        }
+    }
+
+    /**
      * The site logo is also measured, when the theme has none.
      */
     public function test_wide_site_logo(): void {

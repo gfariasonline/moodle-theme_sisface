@@ -70,6 +70,17 @@ $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 
 $setting = new admin_setting_configstoredfile(
+    'theme_sisface/logosmall',
+    get_string('logosmall', 'theme_sisface'),
+    get_string('logosmall_desc', 'theme_sisface'),
+    'logosmall',
+    0,
+    ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.webp']]
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$setting = new admin_setting_configstoredfile(
     'theme_sisface/favicon',
     get_string('themefavicon', 'theme_sisface'),
     get_string('themefavicon_desc', 'theme_sisface'),

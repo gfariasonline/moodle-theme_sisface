@@ -77,7 +77,8 @@ class side_rail {
      * @param \moodle_page $page Page being rendered.
      * @param \core_renderer $output Renderer of the page.
      * @return array Keys items, collapsed (the user's preference), the header (brand, sitename,
-     *     siteinitial, logourl, logodarkurl, logowide, homeurl) and the courses of {@see rail_courses::export()}.
+     *     siteinitial, logourl, logodarkurl, logowide, smallurl,
+     *     homeurl) and the courses of {@see rail_courses::export()}.
      */
     public static function export(\moodle_page $page, \core_renderer $output): array {
         global $SITE, $USER;
@@ -88,11 +89,14 @@ class side_rail {
         // What the top of the panel shows. A setting that was never saved is both.
         $brand = get_config('theme_sisface', 'railbrand');
         $brand = in_array($brand, ['logo', 'text'], true) ? $brand : 'both';
-        // The logo of the theme settings, else the compact logo of the site. With only the name there is no image: the
-        // initial stands for the site in the narrow panel, which has no room for the name.
-        $logo = $brand === 'text' ? '' : $output->rail_logo_url($brand === 'logo');
+        // The small logo, when there is one, is what stands beside the name and in the narrow panel.
+        $small = $output->rail_small_logo_url();
+        $smallbeside = $brand === 'both' && $small !== '';
+        // Otherwise the logo of the theme settings, else the compact logo of the site. With only the name there is no
+        // image: the initial stands for the site in the narrow panel, which has no room for the name.
+        $logo = $smallbeside ? $small : ($brand === 'text' ? '' : $output->rail_logo_url($brand === 'logo'));
         // A wide logo takes the room of the name when the panel is open, and gives way to the initial when it is narrow.
-        $wide = $logo !== '' && $output->rail_logo_is_wide();
+        $wide = !$smallbeside && $logo !== '' && $output->rail_logo_is_wide();
         return [
             'items' => self::items($data['mobileprimarynav']),
             'collapsed' => (bool) get_user_preferences(self::PREFERENCE, false),
@@ -100,8 +104,10 @@ class side_rail {
             'sitename' => $sitename,
             'siteinitial' => self::initial($sitename),
             'logourl' => $logo instanceof \core\url ? $logo->out(false) : (string) $logo,
-            'logodarkurl' => $logo === '' ? '' : $output->rail_logo_dark_url(),
+            'logodarkurl' => $smallbeside || $logo === '' ? '' : $output->rail_logo_dark_url(),
             'logowide' => $wide,
+            // Beside the name it is already the logo.
+            'smallurl' => $smallbeside ? '' : $small,
             'homeurl' => (new \moodle_url('/', ['redirect' => 0]))->out(false),
             'search' => self::search($page),
         ] + rail_courses::export($page, (int) $USER->id);
