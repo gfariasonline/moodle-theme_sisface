@@ -41,7 +41,7 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
             $sf-panel-bg, $sf-panel-text, $sf-panel-border, $sf-panel-hover, $sf-panel-activebg, $sf-panel-activetext,
             $sf-panel-progress
         );
-        @include sf-bar-colours($sf-panel-text, $sf-panel-bg, $sf-panel-hover, $sf-panel-hover);
+        @include sf-bar-colours($sf-panel-text, $sf-panel-bg, $sf-panel-hover, $sf-panel-hover, false);
     }
 
     [data-bs-theme="dark"] body.sf-has-rail .navbar.fixed-top {
@@ -49,7 +49,7 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
             $sf-panel-dark-bg, $sf-panel-dark-text, $sf-panel-dark-border, $sf-panel-dark-hover, $sf-panel-dark-activebg,
             $sf-panel-dark-activetext, $sf-panel-dark-progress
         );
-        @include sf-bar-colours($sf-panel-dark-text, $sf-panel-dark-bg, $sf-panel-dark-hover, $sf-panel-dark-hover);
+        @include sf-bar-colours($sf-panel-dark-text, $sf-panel-dark-bg, $sf-panel-dark-hover, $sf-panel-dark-hover, false);
     }
 }
 
