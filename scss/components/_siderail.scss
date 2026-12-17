@@ -143,6 +143,33 @@ body.sf-side-menu .drawer.drawer-primary {
             left: Min(#{$r-both}, #{$right-clamp});
         }
     }
+
+    // Below xl there is no room to push the column aside (the shell keeps it where it is, see _shell.scss): an open drawer
+    // floats over it, at its own edge of the window, and the buttons of the closed drawers stay at the column.
+    // !important over the formulas above and over those of Boost, which follow the shifted column.
+    @include media-breakpoint-between(lg, xl) {
+        /* stylelint-disable declaration-no-important */
+        .drawer.drawer-left,
+        .drawer.drawer-left.show {
+            right: auto !important;
+            left: calc(#{$sf-rail-offset} + #{$sf-rail-gap}) !important;
+        }
+
+        .drawer.drawer-right,
+        .drawer.drawer-right.show {
+            right: auto !important;
+            left: calc(100% - #{$right} - #{$sf-rail-gap}) !important;
+        }
+
+        .drawer-toggles .drawer-left-toggle {
+            right: Min(#{$l-none}, #{$button-left-clamp}) !important;
+        }
+
+        .drawer-toggles .drawer-right-toggle {
+            left: Min(#{$r-none}, #{$button}) !important;
+        }
+        /* stylelint-enable declaration-no-important */
+    }
 }
 
 // Screen only: nothing of the rail reaches paper.

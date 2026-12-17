@@ -388,6 +388,21 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
         }
     }
 
+    // From lg to xl the window holds the rail, the column and little more: an open drawer would leave the column a few
+    // hundred pixels. Boost pushes the page aside with margins; here the page keeps the margins and the padding it has with
+    // the drawers closed, and the drawers float over it (their anchors are in _siderail.scss).
+    @include media-breakpoint-between(lg, xl) {
+        body.sf-has-rail #page.drawers {
+            &.show-drawer-left,
+            &.show-drawer-right {
+                margin-right: 0;
+                margin-left: 0;
+                padding-right: 3rem;
+                padding-left: 3rem;
+            }
+        }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
         @include media-breakpoint-up(lg) {
             body.sf-has-rail .navbar.fixed-top {
@@ -585,7 +600,8 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
     }
 
     // While editing, the "?" button of Boost floats over the menus at the end of each row: they end before it.
-    // Below xl an open block drawer leaves no room to spare: there the button goes to the corner, over the drawer.
+    // Below lg an open block drawer leaves no room to spare: there the button goes to the corner, over the drawer. From
+    // lg to xl the drawer floats over the column and Boost keeps the button beside the drawer, where it stays reachable.
     @include media-breakpoint-up(md) {
         body.editing.path-course-view #page.drawers:not(.show-drawer-right) :is(#region-main, .sf-courseband) {
             padding-inline-end: 3rem;
@@ -598,7 +614,7 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
         }
     }
 
-    @include media-breakpoint-between(md, xl) {
+    @include media-breakpoint-between(md, lg) {
         body.editing.path-course-view #page.drawers.show-drawer-right .btn-footer-popover {
             right: 2rem;
         }
