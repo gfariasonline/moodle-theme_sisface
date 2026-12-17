@@ -1150,7 +1150,7 @@ final class frontpage_sections_test extends \advanced_testcase {
     }
 
     /**
-     * The FAQ tab is registered between the front page and the student area.
+     * The FAQ tab is registered between the front page and the navigation and courses tab.
      */
     public function test_faq_tab_is_registered(): void {
         global $CFG;
