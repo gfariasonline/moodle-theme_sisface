@@ -33,6 +33,9 @@ use theme_sisface\local\vlibras;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class core_renderer extends \theme_boost\output\core_renderer {
+    /** Width over height from which a logo is wide: it does not fit the square of the icons of the narrow side menu. */
+    public const WIDE_LOGO_RATIO = 2;
+
     /** @var string|null The menu of the phone drawer, once built. */
     private ?string $drawermenu = null;
 
@@ -76,24 +79,57 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if (side_rail::uses_side_menu($this->page->theme)) {
             return $this->rail_logo_url(true);
         }
-        $url = $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo') ?: parent::get_compact_logo_url(300, 300);
+        $url = $this->theme_logo_url(false) ?: parent::get_compact_logo_url(300, 300);
         return $url ?: $this->default_logo('logo', '#ffffff');
+    }
+
+    /**
+     * The logo of the header of the phone drawer for the dark colour mode, when the theme has a logo for dark
+     * backgrounds that differs from the one of the light mode.
+     *
+     * @return string URL, empty when the drawer keeps the same logo.
+     */
+    public function sf_drawer_logo_dark_url(): string {
+        return side_rail::uses_side_menu($this->page->theme) ? $this->rail_logo_dark_url() : '';
+    }
+
+    /**
+     * The logo uploaded in the theme settings, in the version for the background: the one for dark backgrounds when the
+     * background asks for light text and the theme has it, else the ordinary one.
+     *
+     * @param bool $lighttext Whether the background is dark, so that it asks for light text.
+     * @return string|null Protocol relative URL.
+     */
+    private function theme_logo_url(bool $lighttext): ?string {
+        $url = $lighttext ? $this->page->theme->setting_file_url('navbarlogodark', 'navbarlogodark') : null;
+        return $url ?: $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo');
+    }
+
+    /**
+     * Whether text on a background is light, so that the background is dark.
+     *
+     * @param string $background Colour.
+     * @return bool
+     */
+    private static function needs_light_text(string $background): bool {
+        return palette::text_on($background) === palette::LIGHT_TEXT;
     }
 
     /**
      * Returns the logo shown in the navbar: the one uploaded in the theme settings, if any.
      *
      * Boost shows the navbar logo only when this method returns something, so a theme logo also
-     * makes the navbar display it when the site has no compact logo.
+     * makes the navbar display it when the site has no compact logo. On a dark bar the logo for dark backgrounds is
+     * used, when there is one.
      *
      * @param int $maxwidth The maximum width, or null when the maximum width does not matter.
      * @param int $maxheight The maximum height, or null when the maximum height does not matter.
      * @return \moodle_url|string|false A (protocol relative) URL string for the theme logo, else the parent's value.
      */
     public function get_compact_logo_url($maxwidth = 300, $maxheight = 300) {
-        $url = $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo');
-        return $url ?: (parent::get_compact_logo_url($maxwidth, $maxheight)
-            ?: $this->default_logo('logo', palette::value($this->page->theme->settings, 'navbarcolor')));
+        $background = palette::value($this->page->theme->settings, 'navbarcolor');
+        $url = $this->theme_logo_url(self::needs_light_text($background));
+        return $url ?: (parent::get_compact_logo_url($maxwidth, $maxheight) ?: $this->default_logo('logo', $background));
     }
 
     /**
@@ -104,9 +140,79 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return \moodle_url|\core\url|string
      */
     public function rail_logo_url(bool $alone) {
-        $url = $this->page->theme->setting_file_url('navbarlogo', 'navbarlogo') ?: parent::get_compact_logo_url(300, 300);
         $panel = palette::panel($this->page->theme->settings)['light'];
+        $url = $this->theme_logo_url(self::needs_light_text($panel['bg'])) ?: parent::get_compact_logo_url(300, 300);
         return $url ?: $this->default_logo($alone ? 'logo' : 'logo_mark', $panel['bg']);
+    }
+
+    /**
+     * The logo of the side menu in the dark colour mode of Moodle, where the panel is dark: only when the theme has a
+     * logo for dark backgrounds and the light panel did not already use it.
+     *
+     * @return string URL, empty when the menu keeps the logo of the light mode.
+     */
+    public function rail_logo_dark_url(): string {
+        $panels = palette::panel($this->page->theme->settings);
+        $dark = $this->theme_logo_url(self::needs_light_text($panels['dark']['bg']));
+        $light = $this->theme_logo_url(self::needs_light_text($panels['light']['bg']));
+        return $dark && $dark !== $light ? $dark : '';
+    }
+
+    /**
+     * Whether the logo of the side menu is wide: uploaded (to the theme or to the site) and at least twice as wide as
+     * it is high. Such a logo does not fit the square of the icons of the narrow menu.
+     *
+     * @return bool
+     */
+    public function rail_logo_is_wide(): bool {
+        $panel = palette::panel($this->page->theme->settings)['light'];
+        $names = [['navbarlogo', 'theme_sisface']];
+        if (self::needs_light_text($panel['bg'])) {
+            array_unshift($names, ['navbarlogodark', 'theme_sisface']);
+        }
+        $names[] = ['logocompact', 'core_admin'];
+        foreach ($names as [$name, $component]) {
+            $saved = get_config($component, $name);
+            // The first logo that exists is the one that is shown.
+            if (is_string($saved) && trim($saved, '/') !== '') {
+                return self::file_is_wide($component, $name, $saved);
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether an image file of the system context is at least twice as wide as it is high.
+     *
+     * The shape is kept by the hash of the content, which never changes for that hash, so the file is read once.
+     *
+     * @param string $component Component of the file.
+     * @param string $area File area.
+     * @param string $path Path and name, as saved in the setting.
+     * @return bool
+     */
+    private static function file_is_wide(string $component, string $area, string $path): bool {
+        $path = '/' . ltrim($path, '/');
+        $file = get_file_storage()->get_file(
+            \context_system::instance()->id,
+            $component,
+            $area,
+            0,
+            dirname($path) === '/' ? '/' : dirname($path) . '/',
+            basename($path)
+        );
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        $cache = \cache::make('theme_sisface', 'logoshape');
+        $hash = $file->get_contenthash();
+        $ratio = $cache->get($hash);
+        if ($ratio === false) {
+            $info = $file->get_imageinfo();
+            $ratio = $info && !empty($info['height']) ? round($info['width'] / $info['height'], 3) : 0;
+            $cache->set($hash, $ratio);
+        }
+        return $ratio >= self::WIDE_LOGO_RATIO;
     }
 
     /**

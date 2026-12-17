@@ -61,7 +61,13 @@
             class="aabtn text-reset d-flex align-items-center h-100"
         >
             {{# output.should_display_navbar_logo }}
-                <img src="{{output.sf_drawer_logo_url}}" class="logo" alt="{{sitename}}">
+                {{#output.sf_drawer_logo_dark_url}}
+                    <img src="{{output.sf_drawer_logo_url}}" class="logo sf-logo-light" alt="{{sitename}}">
+                    <img src="{{output.sf_drawer_logo_dark_url}}" class="logo sf-logo-dark" alt="">
+                {{/output.sf_drawer_logo_dark_url}}
+                {{^output.sf_drawer_logo_dark_url}}
+                    <img src="{{output.sf_drawer_logo_url}}" class="logo" alt="{{sitename}}">
+                {{/output.sf_drawer_logo_dark_url}}
             {{/ output.should_display_navbar_logo }}
             {{^ output.should_display_navbar_logo }}
                 <span class="sitename" title="{{{ sitename }}}">{{{ sitename }}}</span>

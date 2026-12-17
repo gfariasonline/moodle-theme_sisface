@@ -59,6 +59,17 @@ $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 
 $setting = new admin_setting_configstoredfile(
+    'theme_sisface/navbarlogodark',
+    get_string('navbarlogodark', 'theme_sisface'),
+    get_string('navbarlogodark_desc', 'theme_sisface'),
+    'navbarlogodark',
+    0,
+    ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.webp']]
+);
+$setting->set_updatedcallback('theme_reset_all_caches');
+$page->add($setting);
+
+$setting = new admin_setting_configstoredfile(
     'theme_sisface/favicon',
     get_string('themefavicon', 'theme_sisface'),
     get_string('themefavicon_desc', 'theme_sisface'),

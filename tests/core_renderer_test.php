@@ -98,6 +98,77 @@ final class core_renderer_test extends \advanced_testcase {
     }
 
     /**
+     * Stores an image in a file area of the theme and saves it in the setting of that name.
+     *
+     * @param string $area File area and setting.
+     * @param string $name File name.
+     * @param int $width Width in pixels.
+     * @param int $height Height in pixels.
+     */
+    private function upload_logo(string $area, string $name, int $width = 100, int $height = 40): void {
+        $image = imagecreatetruecolor($width, $height);
+        ob_start();
+        imagepng($image);
+        $content = ob_get_clean();
+        $file = get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'theme_sisface',
+            'filearea' => $area,
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => $name,
+        ], $content);
+        set_config($area, $file->get_filepath() . $file->get_filename(), 'theme_sisface');
+    }
+
+    /**
+     * Returns the renderer of a new page, so that the settings saved since the last one are read.
+     *
+     * @return \theme_sisface\output\core_renderer
+     */
+    private function fresh_renderer(): \theme_sisface\output\core_renderer {
+        global $PAGE;
+        $PAGE = new \moodle_page();
+        return $this->get_renderer();
+    }
+
+    /**
+     * The logo for dark backgrounds is served from the public areas of the theme.
+     */
+    public function test_dark_logo_area_is_public(): void {
+        $this->assertContains('navbarlogodark', theme_sisface_file_areas());
+    }
+
+    /**
+     * On the blue top bar the logo for dark backgrounds is used, when there is one; else the ordinary logo.
+     */
+    public function test_navbar_logo_for_dark_background(): void {
+        $this->resetAfterTest();
+        $this->upload_logo('navbarlogo', 'normal.png');
+        $this->assertStringEndsWith('/normal.png', (string) $this->fresh_renderer()->get_compact_logo_url());
+
+        $this->upload_logo('navbarlogodark', 'white.png');
+        $url = (string) $this->fresh_renderer()->get_compact_logo_url();
+        $this->assertStringContainsString('/theme_sisface/navbarlogodark/', $url);
+        $this->assertStringEndsWith('/white.png', $url);
+
+        // A light bar asks for dark text: the ordinary logo.
+        set_config('navbarcolor', '#ffffff', 'theme_sisface');
+        $this->assertStringEndsWith('/normal.png', (string) $this->fresh_renderer()->get_compact_logo_url());
+    }
+
+    /**
+     * Only a logo for dark backgrounds, with a dark bar: it is the one shown; on a light bar the theme has none.
+     */
+    public function test_dark_logo_alone(): void {
+        $this->resetAfterTest();
+        $this->upload_logo('navbarlogodark', 'white.png');
+        $this->assertStringEndsWith('/white.png', (string) $this->fresh_renderer()->get_compact_logo_url());
+        set_config('navbarcolor', '#ffffff', 'theme_sisface');
+        $this->assertStringEndsWith('/logo', (string) $this->fresh_renderer()->get_compact_logo_url());
+    }
+
+    /**
      * The phone drawer is light, so the white logo made for the blue top bar is not used in it.
      */
     public function test_drawer_logo_is_seen_on_the_drawer(): void {
