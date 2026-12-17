@@ -20,7 +20,8 @@
  * of entries or the search is used: then Esc or a click outside closes it and nothing is saved.
  *
  * The tools of the top bar (user menu, notifications, messages, edit mode) sit at the foot of the rail: the stylesheet
- * places the bar there, and this module tells it the height the foot takes, so the entries scroll above it.
+ * places the bar there, and this module tells it the height the foot takes, so the entries scroll above it. It also puts
+ * the tools in the DOM in the order they show in the foot, so that the Tab key follows what the eye sees.
  *
  * @module     theme_sisface/siderail
  * @copyright  2026 GFARIAS
@@ -36,10 +37,35 @@ const PREFERENCE = 'theme_sisface_railcollapsed';
 
 const FOOT_PROPERTY = '--sf-rail-foot';
 
+// From this width the bar is the foot of the rail; below it the tools keep Boost's own order.
+const FOOT_QUERY = '(min-width: 992px)';
+
 const CLASSES = {
     COLLAPSED: 'sf-rail-collapsed',
     OPEN: 'sf-rail-open',
     NOTIP: 'sf-rail-notip',
+};
+
+/**
+ * Keep the tools of the foot in the order they show in: the user menu first, the edit mode strip last, the rest as
+ * Boost prints them. CSS order does not change the Tab sequence, so the nodes themselves move; Boost's scripts find them
+ * by id and class, not by position. Below the foot breakpoint they return to Boost's order.
+ *
+ * @param {HTMLElement} foot The top bar.
+ */
+const orderTools = (foot) => {
+    const tools = foot.querySelector('#usernavigation');
+    if (!tools || typeof window.matchMedia !== 'function') {
+        return;
+    }
+    const original = [...tools.children];
+    const first = original.filter((node) => node.matches('.usermenu-container'));
+    const last = original.filter((node) => node.matches('.editmode-switch-form'));
+    const middle = original.filter((node) => !first.includes(node) && !last.includes(node));
+    const query = window.matchMedia(FOOT_QUERY);
+    const place = () => (query.matches ? [...first, ...middle, ...last] : original).forEach((node) => tools.append(node));
+    place();
+    query.addEventListener('change', place);
 };
 
 /**
@@ -53,6 +79,9 @@ export const init = () => {
     const button = rail.querySelector('[data-action="sf-rail-toggle"]');
     // The top bar, laid out by the stylesheet as the foot of the rail.
     const foot = document.querySelector('nav.navbar.fixed-top');
+    if (foot) {
+        orderTools(foot);
+    }
     const inRail = (target) => rail.contains(target) || (foot && foot.contains(target));
 
     // The name and the icon of the button follow this attribute, through the stylesheet.

@@ -2,7 +2,17 @@
 const SRC = new URL('../../amd/src/', import.meta.url);
 const BOOTSTRAP = 'data:text/javascript,export const Carousel = globalThis.sfCarouselStub;';
 
+// Moodle core modules the side menu script imports; nothing in the tests reaches them.
+const CORE = {
+    'core/notification': 'data:text/javascript,export default {exception: () => {}};',
+    'core/pending': 'data:text/javascript,export default class {resolve() {}};',
+    'core_user/repository': 'data:text/javascript,export const setUserPreference = () => Promise.resolve();',
+};
+
 export const resolve = (specifier, context, next) => {
+    if (CORE[specifier]) {
+        return {url: CORE[specifier], shortCircuit: true};
+    }
     if (specifier === 'bootstrap') {
         return {url: BOOTSTRAP, shortCircuit: true};
     }
