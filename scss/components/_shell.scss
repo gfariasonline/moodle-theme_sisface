@@ -445,6 +445,13 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                     padding: 0 !important; /* stylelint-disable-line declaration-no-important */
                 }
 
+                // Under 360px there is no room for Home and My courses beside the tools: the menu drawer has both.
+                @media (max-width: 359.98px) {
+                    .container-fluid > .navbar-nav:not(#usernavigation) {
+                        display: none !important; /* stylelint-disable-line declaration-no-important */
+                    }
+                }
+
                 #usernavigation {
                     flex: 0 0 auto;
                     align-items: center;
