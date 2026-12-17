@@ -207,6 +207,8 @@ body.sf-side-menu .drawer.drawer-primary {
             // siderail.js measures them; the fallback is their usual height.
             padding: $sf-rail-inset 0 calc(var(--sf-rail-foot, 112px) + #{$sf-rail-inset});
             overflow: hidden auto;
+            // Keyboard focus scrolls an entry clear of the foot, not just to the edge of the list under it.
+            scroll-padding-block: $sf-rail-inset calc(var(--sf-rail-foot, 112px) + #{$sf-rail-inset});
             scrollbar-width: thin;
             // Above the drawers and the sticky footer; below its own foot, the message drawer and the modals. No transform or filter here: the names beside the narrow rail are fixed.
             z-index: $zindex-fixed + 1;
