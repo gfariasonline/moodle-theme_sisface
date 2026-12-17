@@ -403,6 +403,12 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                     height: 100%;
                     padding-inline: 6px;
                     overflow: auto hidden;
+
+                    // The smallest phones: every tool still fits.
+                    @media (max-width: 379.98px) {
+                        gap: 0;
+                        padding-inline: 2px;
+                    }
                     scrollbar-width: none;
                 }
 
@@ -424,18 +430,22 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 #usernavigation {
                     flex: 0 0 auto;
                     align-items: center;
-                    gap: 2px;
                 }
 
+                // Narrow enough for every tool on a 360px phone; each target stays at least 24px wide.
                 .nav-link,
                 .usermenu .dropdown-toggle,
-                .colourmodemenu .dropdown-toggle,
-                .langmenu .dropdown-toggle {
-                    padding-inline: 0.4rem;
+                .colourmodemenu .dropdown-toggle {
+                    padding-inline: 0.3rem;
                 }
 
                 .editmode-switch-form .mds-switch-label {
                     @include sf-visually-hidden;
+                }
+
+                // No room for the language in the bar of phones: the user menu has it (Language), as in Boost.
+                .langmenu {
+                    display: none;
                 }
 
                 // Menus and panels open above the bar, at its end.
