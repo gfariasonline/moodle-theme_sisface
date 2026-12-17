@@ -231,24 +231,42 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                     height: auto !important; /* stylelint-disable-line declaration-no-important */
                 }
 
-                // Edit mode takes a row of its own, on top: its name and the switch.
+                // Edit mode takes a row of its own, at the bottom, as a small tinted strip: the switch and its name.
                 .editmode-switch-form {
-                    order: -1;
+                    order: 2;
                     flex: 0 0 100%;
-                    min-height: 44px;
-                    margin-bottom: 4px !important; /* stylelint-disable-line declaration-no-important */
+                    min-height: 36px;
+                    margin-top: 6px !important; /* stylelint-disable-line declaration-no-important */
                     padding-inline: 0.5rem;
-                    border-bottom: 1px solid var(--sf-panel-border);
+                    border-radius: 8px;
+                    background-color: var(--sf-panel-hover, rgba(128, 128, 128, 0.14));
+                    font-size: 13px;
 
                     .mds-switch {
-                        justify-content: space-between;
+                        flex-direction: row-reverse;
+                        justify-content: flex-end;
+                        gap: 0.5rem;
                         width: 100%;
                     }
                 }
 
-                // The user menu ends the row.
+                // The user menu starts the row, the tools follow.
                 .usermenu-container {
-                    margin-inline-start: auto;
+                    order: -1;
+                    margin-inline-end: auto;
+                }
+
+                // Five tools and the user menu fit one row of the wide menu.
+                #usernavigation {
+                    gap: 0;
+                    flex-wrap: wrap;
+
+                    .nav-link,
+                    .usermenu .dropdown-toggle,
+                    .colourmodemenu .dropdown-toggle,
+                    .langmenu .dropdown-toggle {
+                        padding-inline: 0.35rem;
+                    }
                 }
             }
 
@@ -280,7 +298,7 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 }
 
                 .usermenu-container {
-                    margin-inline-start: 0;
+                    margin-inline-end: 0;
                 }
             }
 
