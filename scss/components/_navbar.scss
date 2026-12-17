@@ -209,6 +209,22 @@
         outline-offset: 2px;
     }
 
+    // An open menu button gets Boost's white outline of a pressed button: the background says enough.
+    .usermenu .dropdown .dropdown-toggle,
+    .langmenu .dropdown .dropdown-toggle,
+    .colourmodemenu .dropdown .dropdown-toggle {
+        --bs-btn-hover-border-color: transparent;
+        --bs-btn-active-border-color: transparent;
+    }
+
+    // An item clicked with the mouse keeps no ring and no filled background; the keyboard still shows both.
+    .dropdown-menu .dropdown-item:focus:not(:focus-visible, :hover, .active) {
+        color: var(--bs-dropdown-link-color);
+        background-color: transparent;
+        outline: 0;
+        box-shadow: none;
+    }
+
     // Panels opened from the bar keep Boost's colours, so give back the body font.
     .dropdown-menu,
     .popover-region-container {

@@ -688,3 +688,18 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
         }
     }
 }
+
+// The menus of the floating bar come in gently.
+@media screen and (prefers-reduced-motion: no-preference) {
+    body:not(.sf-has-rail) .navbar.fixed-top .dropdown-menu.show {
+        animation: sf-menu-in 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    // translate, not transform: Bootstrap positions the panels with the latter.
+    @keyframes sf-menu-in {
+        from {
+            opacity: 0;
+            translate: 0 -8px;
+        }
+    }
+}

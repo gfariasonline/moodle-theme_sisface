@@ -425,7 +425,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
     /**
      * Returns Boost's output followed by the early snippet of the accessibility bar and by the side rail, on the pages
-     * that have them.
+     * that have them. The other pages get the menus of the top bar that open with the mouse.
      *
      * @return string HTML fragment.
      */
@@ -436,6 +436,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $context['expanded'] = !$context['collapsed'];
             $html .= $this->render_from_template('theme_sisface/side_rail', $context);
             $this->page->requires->js_call_amd('theme_sisface/siderail', 'init');
+        } else {
+            // The pages that keep the top bar open its menus with the mouse.
+            $this->page->requires->js_call_amd('theme_sisface/navhover', 'init');
         }
         return $html;
     }
