@@ -504,11 +504,25 @@ $sf-beside-rail: calc(#{$sf-rail-offset} + #{$sf-rail-inset});
                 height: var(--sf-bottom-room);
             }
 
-            // The drawers start at the top of the window and end above the bar, which stays over them.
+            // The drawers are floating panels, as from lg: apart from the edges of the window, with rounded corners, from the
+            // top down to a gap above the bar. The bar and the backdrop stay as Boost layers them: the backdrop dims the
+            // whole window and the bar stays over it, to close the menu from.
             .drawer.drawer-left,
             .drawer.drawer-right {
-                top: 0;
-                height: calc(100vh - var(--sf-bottom-room));
+                top: $sf-rail-gap;
+                height: calc(100vh - var(--sf-bottom-room) - #{$sf-rail-gap});
+                overflow: hidden;
+                border: 1px solid var(--bs-border-color);
+                border-radius: $sf-shell-radius;
+                box-shadow: $sf-shell-shadow;
+            }
+
+            .drawer.drawer-left.show {
+                left: $sf-rail-gap;
+            }
+
+            .drawer.drawer-right.show {
+                right: $sf-rail-gap;
             }
 
             [data-region="right-hand-drawer"].drawer {
