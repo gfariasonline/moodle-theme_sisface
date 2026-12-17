@@ -46,6 +46,21 @@ body.sf-side-menu .drawer.drawer-primary {
     display: none;
 }
 
+// The logo of the phone drawer for dark backgrounds, beside the ordinary one: the dark colour mode of Moodle swaps them.
+img.logo.sf-logo-dark {
+    display: none;
+}
+
+[data-bs-theme="dark"] {
+    img.logo.sf-logo-light {
+        display: none;
+    }
+
+    img.logo.sf-logo-dark {
+        display: inline;
+    }
+}
+
 // Boost anchors the drawers and their buttons beside a centred column, measuring from the window edges. The rail
 // moves that centre by half its width, and the left edge of the window by all of it. These mirror the rules of
 // drawer.scss and layout.scss for .pagelayout-standard and body.limitedwidth; $content is the width of the column.
@@ -298,6 +313,21 @@ body.sf-side-menu .drawer.drawer-primary {
             object-fit: contain;
         }
 
+        // A logo for dark backgrounds, beside the ordinary one: the dark colour mode of Moodle swaps them.
+        .sf-rail-logo-dark {
+            display: none;
+        }
+
+        [data-bs-theme="dark"] & {
+            .sf-rail-logo-light {
+                display: none;
+            }
+
+            .sf-rail-logo-dark {
+                display: inline-flex;
+            }
+        }
+
         // Only the logo: it has the room of the name, so a wide one is not shrunk into the square of the icons.
         .sf-rail-header .sf-rail-brand-logo {
             .sf-rail-icon {
@@ -315,6 +345,33 @@ body.sf-side-menu .drawer.drawer-primary {
 
             .sf-rail-text {
                 @include sf-visually-hidden;
+            }
+        }
+
+        // A wide logo: open, it is whole, as high as an icon, and takes the room of the name, which the button of the
+        // toggle keeps clear of. Narrow, the initial stands for it. The text is for screen readers, as in the logo alone.
+        .sf-rail-header .sf-rail-brand-wide {
+            .sf-rail-icon {
+                flex: 1 1 auto;
+                min-width: 0;
+                padding-inline: 0.25rem;
+                text-align: start;
+            }
+
+            .sf-rail-logo {
+                width: auto;
+                min-width: 0;
+                max-width: 100%;
+                height: 36px;
+                justify-content: flex-start;
+            }
+
+            .sf-rail-text {
+                @include sf-visually-hidden;
+            }
+
+            .sf-rail-mark-wide {
+                display: none;
             }
         }
 
@@ -397,6 +454,22 @@ body.sf-side-menu .drawer.drawer-primary {
 
             .sf-rail-header .sf-rail-brand-text .sf-rail-icon {
                 display: inline-block;
+            }
+
+            .sf-rail-header .sf-rail-brand-wide {
+                .sf-rail-icon {
+                    flex: 0 0 $sf-rail-icon-box;
+                    padding-inline: 0;
+                    text-align: center;
+                }
+
+                .sf-rail-logo {
+                    display: none;
+                }
+
+                .sf-rail-mark-wide {
+                    display: inline-flex;
+                }
             }
 
             // The heading stays for screen readers; the line above the list is its visual mark.

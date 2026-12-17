@@ -26,6 +26,9 @@
     * brand - What the top shows: both, logo or text.
     * sitename, siteinitial, homeurl - Site short name, its first letter and the address of the site home.
     * logourl - Compact logo, empty to show the initial instead.
+    * logodarkurl - Logo for the dark colour mode, when it differs from logourl.
+    * logowide - Whether the logo is wide: it takes the room of the name when the menu is open, and the initial
+      stands for it when the menu is narrow.
     * hascourses, courses - Courses in progress: name, initial, url, colour, oncolour, hasprogress, progress (0 to
       100), iscurrent and ariacurrent.
     * allcoursesurl - Address of My courses, empty when the page is off.
@@ -40,6 +43,8 @@
         "siteinitial": "S",
         "brand": "both",
         "logourl": "",
+        "logodarkurl": "",
+        "logowide": false,
         "homeurl": "/?redirect=0",
         "hascourses": true,
         "headingid": "sf-rail-courses-title",
@@ -60,10 +65,12 @@
 }}
 <nav class="sf-rail d-print-none" aria-label="{{#str}}siderail, theme_sisface{{/str}}" data-region="sf-rail">
     <div class="sf-rail-header">
-        <a class="sf-rail-link sf-rail-brand sf-rail-brand-{{brand}}" href="{{homeurl}}">
+        <a class="sf-rail-link sf-rail-brand sf-rail-brand-{{brand}}{{#logowide}} sf-rail-brand-wide{{/logowide}}" href="{{homeurl}}">
             <span class="sf-rail-icon" aria-hidden="true">
-                {{#logourl}}<img class="sf-rail-logo" src="{{logourl}}" alt="">{{/logourl}}
+                {{#logourl}}<img class="sf-rail-logo{{#logodarkurl}} sf-rail-logo-light{{/logodarkurl}}" src="{{logourl}}" alt="">{{/logourl}}
+                {{#logodarkurl}}<img class="sf-rail-logo sf-rail-logo-dark" src="{{logodarkurl}}" alt="">{{/logodarkurl}}
                 {{^logourl}}<span class="sf-rail-mark">{{siteinitial}}</span>{{/logourl}}
+                {{#logowide}}<span class="sf-rail-mark sf-rail-mark-wide">{{siteinitial}}</span>{{/logowide}}
             </span>
             <span class="sf-rail-text">{{sitename}}</span>
         </a>

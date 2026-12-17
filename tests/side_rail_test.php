@@ -724,4 +724,114 @@ final class side_rail_test extends \advanced_testcase {
             $this->assertMatchesRegularExpression('~sf-rail-brand-.*?<span class="sf-rail-text">[^<]+</span>~s', $html);
         }
     }
+
+    /**
+     * Stores an image in a file area and saves it in the setting of that name.
+     *
+     * @param string $area File area and setting of the theme.
+     * @param int $width Width in pixels.
+     * @param int $height Height in pixels.
+     */
+    private function upload_logo(string $area, int $width, int $height): void {
+        $image = imagecreatetruecolor($width, $height);
+        ob_start();
+        imagepng($image);
+        $content = ob_get_clean();
+        get_file_storage()->delete_area_files(\context_system::instance()->id, 'theme_sisface', $area);
+        $file = get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'theme_sisface',
+            'filearea' => $area,
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => $area . '.png',
+        ], $content);
+        set_config($area, $file->get_filepath() . $file->get_filename(), 'theme_sisface');
+    }
+
+    /**
+     * An uploaded logo twice as wide as high is wide: the open menu gives it the room of the name, the narrow one the
+     * initial. A square one, a placeholder and the name alone are not.
+     */
+    public function test_wide_logo(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+
+        $this->assertFalse($this->export()['logowide']);
+
+        $this->upload_logo('navbarlogo', 80, 80);
+        $this->assertFalse($this->export()['logowide']);
+
+        $this->upload_logo('navbarlogo', 200, 100);
+        $data = $this->export();
+        $this->assertTrue($data['logowide']);
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        $this->assertStringContainsString('sf-rail-brand-both sf-rail-brand-wide', $html);
+        $this->assertStringContainsString('sf-rail-mark-wide', $html);
+
+        // Only the name: no image, so nothing is wide.
+        set_config('railbrand', 'text', 'theme_sisface');
+        $this->assertFalse($this->export()['logowide']);
+
+        // Narrower than twice: not wide.
+        set_config('railbrand', 'both', 'theme_sisface');
+        $this->upload_logo('navbarlogo', 190, 100);
+        $this->assertFalse($this->export()['logowide']);
+        $this->assertStringNotContainsString('sf-rail-mark-wide', $this->get_renderer()->standard_top_of_body_html());
+    }
+
+    /**
+     * The site logo is also measured, when the theme has none.
+     */
+    public function test_wide_site_logo(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $image = imagecreatetruecolor(300, 100);
+        ob_start();
+        imagepng($image);
+        $content = ob_get_clean();
+        get_file_storage()->create_file_from_string([
+            'contextid' => \context_system::instance()->id,
+            'component' => 'core_admin',
+            'filearea' => 'logocompact',
+            'itemid' => 0,
+            'filepath' => '/',
+            'filename' => 'site.png',
+        ], $content);
+        set_config('logocompact', '/site.png', 'core_admin');
+        $this->assertTrue($this->export()['logowide']);
+    }
+
+    /**
+     * The panel is dark in the light mode of a dark colour: the logo for dark backgrounds is used, and Moodle's dark mode
+     * has its own copy of it only when the light mode did not use it already.
+     */
+    public function test_logo_for_dark_background(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->upload_logo('navbarlogo', 100, 40);
+        $this->upload_logo('navbarlogodark', 100, 40);
+
+        // Light panel: the ordinary logo; the dark colour mode has the one for dark backgrounds, and both are in the markup.
+        $data = $this->export();
+        $this->assertStringContainsString('/navbarlogo/', $data['logourl']);
+        $this->assertStringContainsString('/navbarlogodark/', $data['logodarkurl']);
+        $html = $this->get_renderer()->standard_top_of_body_html();
+        $this->assertStringContainsString('sf-rail-logo sf-rail-logo-dark', $html);
+        $this->assertStringContainsString('sf-rail-logo sf-rail-logo-light', $html);
+
+        // A coloured panel is the same in both modes, and dark: one logo, the one for dark backgrounds.
+        set_config('railstyle', 'colour', 'theme_sisface');
+        set_config('railcolor', '#0a1f44', 'theme_sisface');
+        $data = $this->export();
+        $this->assertStringContainsString('/navbarlogodark/', $data['logourl']);
+        $this->assertSame('', $data['logodarkurl']);
+
+        // Without the logo for dark backgrounds the ordinary one is kept in the two modes.
+        set_config('navbarlogodark', '', 'theme_sisface');
+        set_config('railstyle', 'light', 'theme_sisface');
+        $data = $this->export();
+        $this->assertStringContainsString('/navbarlogo/', $data['logourl']);
+        $this->assertSame('', $data['logodarkurl']);
+    }
 }

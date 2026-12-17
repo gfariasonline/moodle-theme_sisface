@@ -34,4 +34,11 @@ $definitions = [
         // Enrolments and courses that changed: see db/events.php.
         'invalidationevents' => ['theme_sisface_courses'],
     ],
+    // Width over height of the uploaded logos, by the hash of their content: reading an image is not for every page.
+    'logoshape' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'staticacceleration' => true,
+        'staticaccelerationsize' => 10,
+    ],
 ];
