@@ -35,6 +35,10 @@ admin_externalpage_setup('theme_sisface_export');
 require_capability('moodle/site:config', context_system::instance());
 
 if (optional_param('download', 0, PARAM_BOOL)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        // The file holds the settings of the site: only the button of the page asks for it, never an address.
+        redirect($PAGE->url, get_string('errorpostonly', 'theme_sisface'), null, \core\output\notification::NOTIFY_ERROR);
+    }
     require_sesskey();
     $json = settings_export::json();
     \core\session\manager::write_close();

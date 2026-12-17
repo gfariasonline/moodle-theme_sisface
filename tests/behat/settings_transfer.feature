@@ -58,3 +58,25 @@ Feature: Export and import of the theme settings
     And ".sf-import-preview" "css_element" should not exist
     When I visit "/admin/settings.php?section=themesettingsisface"
     Then the field with xpath "//input[@name='s_theme_sisface_faqtitle']" matches value "Old title"
+
+  Scenario: SCSS that the compiler refuses is listed as not valid and is not saved
+    When I visit "/theme/sisface/import.php"
+    And I upload "theme/sisface/tests/fixtures/settings_import_scss.json" file to "Settings file" filemanager
+    And I press "Review the file"
+    Then I should see "To change: 1" in the ".sf-import-preview" "css_element"
+    And I should see "scss" in the "Settings with a value that is not valid" "table"
+    And I should see "does not compile" in the "Settings with a value that is not valid" "table"
+    When I press "Confirm and import"
+    Then I should see "Settings imported: 1"
+    When I visit "/admin/settings.php?section=themesettingsisface"
+    Then the field with xpath "//input[@name='s_theme_sisface_faqtitle']" matches value "Imported questions"
+
+  Scenario: Confirming, cancelling and downloading are refused when asked from an address
+    When I visit "/theme/sisface/import.php?confirm=1&token=abc"
+    Then I should see "This action can only be sent with the buttons of the page."
+    And I should see "Choose a settings file exported from this theme"
+    When I visit "/theme/sisface/import.php?cancel=1"
+    Then I should see "This action can only be sent with the buttons of the page."
+    When I visit "/theme/sisface/export.php?download=1"
+    Then I should see "This action can only be sent with the buttons of the page."
+    And "Download the settings file" "button" should exist
