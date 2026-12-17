@@ -27,7 +27,8 @@
     * from - Plain text about the file.
     * summary - Plain text with the counts.
     * haschanges - Whether any setting changes.
-    * changes - Each with label, name, current, new, currentempty and newempty.
+    * changes - Each with label, name, current, new (short texts), currentfull, newfull (whole values), currentdetails, newdetails,
+      risky, currentempty and newempty.
     * hasignored, ignored - Each with name and reason.
     * hasinvalid, invalid - Each with name and reason.
     * actionurl, token, sesskey - To confirm or cancel.
@@ -38,7 +39,7 @@
         "summary": "1 to change, 2 already the same, 1 ignored, 1 not valid.",
         "haschanges": true,
         "changes": [
-            {"label": "Main colour", "name": "maincolor", "current": "#0d6efd", "new": "#112233", "currentempty": false, "newempty": false}
+            {"label": "Main colour", "name": "maincolor", "current": "#0d6efd", "new": "#112233", "currentfull": "#0d6efd", "newfull": "#112233", "currentdetails": false, "newdetails": false, "risky": false, "currentempty": false, "newempty": false}
         ],
         "hasignored": true,
         "ignored": [{"name": "navbarlogo", "reason": "Uploaded files are not imported."}],
@@ -51,7 +52,7 @@
 }}
 <div class="sf-import-preview">
     <p>{{from}}</p>
-    <p role="status"><strong>{{summary}}</strong></p>
+    <p><strong>{{summary}}</strong></p>
 
     {{#haschanges}}
         <div class="table-responsive mb-4">
@@ -68,8 +69,19 @@
                     {{#changes}}
                         <tr>
                             <th scope="row" class="fw-normal">{{label}} <code class="text-break">{{name}}</code></th>
-                            <td>{{#currentempty}}<em>{{#str}} importempty, theme_sisface {{/str}}</em>{{/currentempty}}{{^currentempty}}<code class="text-break">{{current}}</code>{{/currentempty}}</td>
-                            <td>{{#newempty}}<em>{{#str}} importempty, theme_sisface {{/str}}</em>{{/newempty}}{{^newempty}}<code class="text-break">{{new}}</code>{{/newempty}}</td>
+                            <td>
+                                {{#currentempty}}<em>{{#str}} importempty, theme_sisface {{/str}}</em>{{/currentempty}}{{^currentempty}}<code class="text-break">{{current}}</code>{{/currentempty}}
+                                {{#currentdetails}}
+                                    <details class="mt-1"><summary>{{#str}} importshowfull, theme_sisface {{/str}}</summary><pre class="text-wrap mb-0">{{currentfull}}</pre></details>
+                                {{/currentdetails}}
+                            </td>
+                            <td>
+                                {{#newempty}}<em>{{#str}} importempty, theme_sisface {{/str}}</em>{{/newempty}}{{^newempty}}<code class="text-break">{{new}}</code>{{/newempty}}
+                                {{#risky}}<span class="badge text-bg-warning text-wrap d-block mt-1">{{#str}} importriskyvalue, theme_sisface {{/str}}</span>{{/risky}}
+                                {{#newdetails}}
+                                    <details class="mt-1"><summary>{{#str}} importshowfull, theme_sisface {{/str}}</summary><pre class="text-wrap mb-0">{{newfull}}</pre></details>
+                                {{/newdetails}}
+                            </td>
                         </tr>
                     {{/changes}}
                 </tbody>
@@ -77,7 +89,7 @@
         </div>
     {{/haschanges}}
     {{^haschanges}}
-        <p class="alert alert-info" role="status">{{#str}} importnothing, theme_sisface {{/str}}</p>
+        <p class="alert alert-info">{{#str}} importnothing, theme_sisface {{/str}}</p>
     {{/haschanges}}
 
     {{#hasinvalid}}

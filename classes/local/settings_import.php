@@ -44,6 +44,12 @@ final class settings_import {
     /** @var int Characters of a value shown in the preview. */
     private const EXCERPT = 200;
 
+    /** @var int Characters of a name from the file shown in a list. */
+    private const NAME_LENGTH = 100;
+
+    /** @var string What makes a value worth a second look: an address, an import, a script. */
+    private const RISKY = '/url\(|@import|<script|javascript:/i';
+
     /** @var string Name of the session slot of the reviewed import. */
     private const SESSION = 'theme_sisface_import';
 
@@ -129,8 +135,9 @@ final class settings_import {
      * Compares the values of a file with the site, and saves nothing.
      *
      * @param array $values Setting name => value, from {@see self::parse()}.
-     * @return array With the keys changes (name, label, current and new), unchanged (count), ignored and invalid (name
-     *               and reason) and values (name => value to save, for the changes only).
+     * @return array With the keys changes (name, label, current and new as short texts, currentfull and newfull whole,
+     *               risky), unchanged (count), ignored and invalid (name and reason) and values (name => value to
+     *               save, for the changes only).
      */
     public static function plan(array $values): array {
         require_capability('moodle/site:config', \context_system::instance());
@@ -140,26 +147,29 @@ final class settings_import {
         foreach ($values as $name => $value) {
             $name = (string) $name;
             if (!isset($registry[$name])) {
-                $plan['ignored'][] = ['name' => $name, 'reason' => get_string('reasonunknown', 'theme_sisface')];
+                $plan['ignored'][] = [
+                    'name' => self::display_name($name),
+                    'reason' => get_string('reasonunknown', 'theme_sisface'),
+                ];
                 continue;
             }
             $setting = $registry[$name];
             if (settings_registry::kind($setting) === null) {
-                $plan['ignored'][] = ['name' => $name, 'reason' => get_string('reasonfile', 'theme_sisface')];
+                $plan['ignored'][] = ['name' => self::display_name($name), 'reason' => get_string('reasonfile', 'theme_sisface')];
                 continue;
             }
             if (settings_registry::is_locked($setting)) {
-                $plan['ignored'][] = ['name' => $name, 'reason' => get_string('reasonlocked', 'theme_sisface')];
+                $plan['ignored'][] = ['name' => self::display_name($name), 'reason' => get_string('reasonlocked', 'theme_sisface')];
                 continue;
             }
             if (!is_string($value) && !is_int($value)) {
-                $plan['invalid'][] = ['name' => $name, 'reason' => get_string('reasontype', 'theme_sisface')];
+                $plan['invalid'][] = ['name' => self::display_name($name), 'reason' => get_string('reasontype', 'theme_sisface')];
                 continue;
             }
             $value = (string) $value;
             $error = settings_registry::check($setting, $value);
             if ($error !== null) {
-                $plan['invalid'][] = ['name' => $name, 'reason' => $error];
+                $plan['invalid'][] = ['name' => self::display_name($name), 'reason' => $error];
                 continue;
             }
             $new = settings_registry::predict($setting, $value);
@@ -173,6 +183,9 @@ final class settings_import {
                 'label' => trim(strip_tags((string) $setting->visiblename)),
                 'current' => self::excerpt($current),
                 'new' => self::excerpt($new),
+                'currentfull' => $current,
+                'newfull' => $new,
+                'risky' => (bool) preg_match(self::RISKY, $new),
             ];
             $plan['values'][$name] = $value;
         }
@@ -185,7 +198,7 @@ final class settings_import {
     }
 
     /**
-     * Saves values, checking each one again, then rebuilds the theme caches once.
+     * Saves values, checking each one again, then rebuilds the theme caches once, even if something fails half way.
      *
      * Each value goes through write_setting() of its setting, as in the settings form, so the change is logged in the
      * configuration log. A tab that lists its boxes by a saved number, such as the slides, gets the boxes of the new number
@@ -203,46 +216,67 @@ final class settings_import {
             $pending[(string) $name] = $value;
         }
         $result = ['changed' => 0, 'failed' => []];
+        // Update callbacks of the settings that changed, each once: the caches go even when something fails half way.
+        $callbacks = [];
 
-        for ($round = 0; $round < 3 && $pending; $round++) {
-            $registry = settings_registry::load();
-            $progress = false;
-            foreach ($pending as $name => $value) {
-                if (!isset($registry[$name])) {
-                    continue;
-                }
-                unset($pending[$name]);
-                $progress = true;
-                $setting = $registry[$name];
-                $reason = null;
-                if (settings_registry::kind($setting) === null) {
-                    $reason = get_string('reasonfile', 'theme_sisface');
-                } else if (settings_registry::is_locked($setting)) {
-                    $reason = get_string('reasonlocked', 'theme_sisface');
-                } else if (!is_string($value) && !is_int($value)) {
-                    $reason = get_string('reasontype', 'theme_sisface');
-                } else {
-                    $before = settings_registry::current_value($setting);
-                    $reason = settings_registry::check($setting, (string) $value)
-                        ?? settings_registry::save($setting, (string) $value);
-                    if ($reason === null && settings_registry::current_value($setting) !== $before) {
-                        $result['changed']++;
+        try {
+            for ($round = 0; $round < 3 && $pending; $round++) {
+                $registry = settings_registry::load();
+                $progress = false;
+                foreach ($pending as $name => $value) {
+                    if (!isset($registry[$name])) {
+                        continue;
+                    }
+                    unset($pending[$name]);
+                    $progress = true;
+                    $setting = $registry[$name];
+                    $reason = null;
+                    if (settings_registry::kind($setting) === null) {
+                        $reason = get_string('reasonfile', 'theme_sisface');
+                    } else if (settings_registry::is_locked($setting)) {
+                        $reason = get_string('reasonlocked', 'theme_sisface');
+                    } else if (!is_string($value) && !is_int($value)) {
+                        $reason = get_string('reasontype', 'theme_sisface');
+                    } else {
+                        $before = settings_registry::current_value($setting);
+                        try {
+                            $reason = settings_registry::check($setting, (string) $value)
+                                ?? settings_registry::save($setting, (string) $value);
+                        } finally {
+                            if (settings_registry::current_value($setting) !== $before) {
+                                $result['changed']++;
+                                $callback = $setting->updatedcallback;
+                                if (!empty($callback) && is_string($callback)) {
+                                    $callbacks[$callback] ??= $setting->get_full_name();
+                                }
+                            }
+                        }
+                    }
+                    if ($reason !== null) {
+                        $result['failed'][] = ['name' => $name, 'reason' => $reason];
                     }
                 }
-                if ($reason !== null) {
-                    $result['failed'][] = ['name' => $name, 'reason' => $reason];
+                if (!$progress) {
+                    break;
                 }
             }
-            if (!$progress) {
-                break;
+            foreach (array_keys($pending) as $name) {
+                $result['failed'][] = ['name' => $name, 'reason' => get_string('reasonunknown', 'theme_sisface')];
             }
-        }
-        foreach (array_keys($pending) as $name) {
-            $result['failed'][] = ['name' => $name, 'reason' => get_string('reasonunknown', 'theme_sisface')];
-        }
-
-        if ($result['changed'] > 0) {
-            theme_reset_all_caches();
+        } finally {
+            if ($result['changed'] > 0) {
+                $callbacks['theme_reset_all_caches'] ??= '';
+                foreach ($callbacks as $callback => $fullname) {
+                    if (!is_callable($callback)) {
+                        continue;
+                    }
+                    try {
+                        $callback($fullname);
+                    } catch (\Throwable $exception) {
+                        debugging('Update callback ' . $callback . ' failed: ' . $exception->getMessage(), DEBUG_DEVELOPER);
+                    }
+                }
+            }
         }
         return $result;
     }
@@ -326,6 +360,16 @@ final class settings_import {
             $registry += $added;
         }
         return $registry;
+    }
+
+    /**
+     * A name from the file, cut so that a long one cannot take over a list. The caller escapes it.
+     *
+     * @param string $name The name.
+     * @return string
+     */
+    public static function display_name(string $name): string {
+        return \core_text::strlen($name) > self::NAME_LENGTH ? \core_text::substr($name, 0, self::NAME_LENGTH) . '…' : $name;
     }
 
     /**

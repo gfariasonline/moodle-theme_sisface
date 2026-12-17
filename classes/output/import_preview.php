@@ -71,10 +71,18 @@ class import_preview implements named_templatable, renderable {
 
         $changes = [];
         foreach ($plan['changes'] as $change) {
-            $changes[] = $change + [
+            $currentfull = (string) ($change['currentfull'] ?? $change['current']);
+            $newfull = (string) ($change['newfull'] ?? $change['new']);
+            $changes[] = [
+                'currentfull' => $currentfull,
+                'newfull' => $newfull,
+                'risky' => !empty($change['risky']),
+                // The whole value is offered when the short text hides something: more characters or more lines.
+                'currentdetails' => $currentfull !== $change['current'] || str_contains($currentfull, "\n"),
+                'newdetails' => $newfull !== $change['new'] || str_contains($newfull, "\n"),
                 'currentempty' => $change['current'] === '',
                 'newempty' => $change['new'] === '',
-            ];
+            ] + $change;
         }
 
         return [

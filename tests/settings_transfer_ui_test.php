@@ -131,4 +131,37 @@ final class settings_transfer_ui_test extends \advanced_testcase {
         $this->assertStringContainsString('name="cancel"', $html);
         $this->assertStringContainsString(get_string('importnothing', 'theme_sisface'), $html);
     }
+
+    /**
+     * The whole value is in a details block, the risky ones are marked, and no static message is a live region.
+     */
+    public function test_the_preview_shows_the_whole_value_and_warns_about_risky_ones(): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+
+        $full = "<b>line one</b>\n" . str_repeat('x', 300) . ' url(https://example.com/a.png)';
+        $plan = [
+            'changes' => [[
+                'name' => 'scss', 'label' => 'Extra SCSS', 'current' => '', 'new' => substr($full, 0, 200) . '…',
+                'currentfull' => '', 'newfull' => $full, 'risky' => true,
+            ], [
+                'name' => 'faqtitle', 'label' => 'Title', 'current' => 'Old', 'new' => 'New',
+                'currentfull' => 'Old', 'newfull' => 'New', 'risky' => false,
+            ]],
+            'unchanged' => 0, 'ignored' => [], 'invalid' => [], 'values' => [],
+        ];
+        $meta = ['release' => '', 'version' => '', 'moodle' => '', 'exported' => ''];
+        $html = $PAGE->get_renderer('core')->render(
+            new import_preview($plan, $meta, new \moodle_url('/theme/sisface/import.php'), 'tokentoken')
+        );
+
+        $this->assertStringContainsString('<details', $html);
+        $this->assertStringContainsString('<pre class="text-wrap mb-0">&lt;b&gt;line one&lt;/b&gt;', $html);
+        $this->assertStringContainsString(str_repeat('x', 300) . ' url(https://example.com/a.png)', $html);
+        $this->assertStringNotContainsString('<b>line one', $html);
+        $this->assertSame(1, substr_count($html, get_string('importriskyvalue', 'theme_sisface')), 'Only the risky value.');
+        $this->assertSame(1, substr_count($html, '<details'), 'A short value needs no details.');
+        $this->assertStringNotContainsString('role="status"', $html);
+    }
 }

@@ -107,38 +107,46 @@ final class settings_registry {
      * @return string|null One of the KIND_ constants.
      */
     public static function kind(\admin_setting $setting): ?string {
-        // Checked before the text classes, because the password classes extend them.
-        $excluded = [
-            \admin_setting_heading::class,
-            \admin_setting_configstoredfile::class,
-            \admin_setting_configpasswordunmask::class,
-            \admin_setting_encryptedpassword::class,
-        ];
-        foreach ($excluded as $class) {
-            if ($setting instanceof $class) {
-                return null;
-            }
-        }
         if (preg_match(self::SECRET_NAME, (string) $setting->name)) {
             return null;
         }
-        if ($setting instanceof \admin_setting_configselect) {
-            return self::KIND_SELECT;
+        // The exact class, not instanceof: a subclass nobody has looked at (a password box, an upload) is not moved.
+        return self::allowed_classes()[get_class($setting)] ?? null;
+    }
+
+    /**
+     * The only classes of setting whose values travel, with the kind of each.
+     *
+     * Everything else is left out: headings, uploaded files, passwords and any class that is not listed here. A new
+     * kind of setting in the tabs is excluded until it is added on purpose.
+     *
+     * @return string[] Real class name => KIND_ constant.
+     */
+    public static function allowed_classes(): array {
+        static $allowed = null;
+        if ($allowed === null) {
+            global $CFG;
+            require_once($CFG->libdir . '/adminlib.php');
+            // Core renamed its classes and kept the old names as aliases: the real name is what get_class() gives.
+            $map = [
+                \admin_setting_configselect::class => self::KIND_SELECT,
+                \admin_setting_configcheckbox::class => self::KIND_CHECKBOX,
+                \admin_setting_configmulticheckbox::class => self::KIND_MULTI,
+                \admin_setting_configcolourpicker::class => self::KIND_COLOUR,
+                \admin_setting_configtext::class => self::KIND_TEXT,
+                \admin_setting_configtextarea::class => self::KIND_TEXT,
+                \admin_setting_confightmleditor::class => self::KIND_TEXT,
+                \admin_setting_scsscode::class => self::KIND_TEXT,
+                admin_setting_colour::class => self::KIND_COLOUR,
+                admin_setting_linkurl::class => self::KIND_TEXT,
+                a11y\course_ids_setting::class => self::KIND_TEXT,
+            ];
+            $allowed = [];
+            foreach ($map as $class => $kind) {
+                $allowed[(new \ReflectionClass($class))->getName()] = $kind;
+            }
         }
-        if ($setting instanceof \admin_setting_configcheckbox) {
-            return self::KIND_CHECKBOX;
-        }
-        if ($setting instanceof \admin_setting_configmulticheckbox) {
-            return self::KIND_MULTI;
-        }
-        if ($setting instanceof \admin_setting_configcolourpicker) {
-            return self::KIND_COLOUR;
-        }
-        if ($setting instanceof \admin_setting_configtext) {
-            // The text area, HTML editor and SCSS settings extend it.
-            return self::KIND_TEXT;
-        }
-        return null;
+        return $allowed;
     }
 
     /**
@@ -185,7 +193,11 @@ final class settings_registry {
      * @return string|null The reason the value is not accepted, or null when it is.
      */
     public static function check(\admin_setting $setting, string $value): ?string {
-        $prepared = self::prepare($setting, $value);
+        try {
+            $prepared = self::prepare($setting, $value);
+        } catch (\Throwable $exception) {
+            return get_string('reasoninvalid', 'theme_sisface', trim(strip_tags($exception->getMessage())));
+        }
         if (is_string($prepared['error'])) {
             return $prepared['error'];
         }
@@ -193,10 +205,88 @@ final class settings_registry {
         $setting->nosave = true;
         try {
             $error = $setting->write_setting($prepared['data']);
+        } catch (\Throwable $exception) {
+            $error = $exception->getMessage();
         } finally {
             $setting->nosave = $before;
         }
-        return $error === '' ? null : get_string('reasoninvalid', 'theme_sisface', trim(strip_tags($error)));
+        if ($error !== '') {
+            return get_string('reasoninvalid', 'theme_sisface', trim(strip_tags($error)));
+        }
+        if (self::is_scss($setting) && $value !== '' && $value !== self::current_value($setting)) {
+            // The check of core ignores a compiler error in this code, and the whole stylesheet is lost when it happens.
+            $failure = self::compile_failure($setting->name, $value);
+            if ($failure !== null) {
+                return get_string('reasonscss', 'theme_sisface', $failure);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether a setting holds SCSS that is compiled into the stylesheet of the theme.
+     *
+     * @param \admin_setting $setting The setting.
+     * @return bool
+     */
+    public static function is_scss(\admin_setting $setting): bool {
+        return $setting instanceof \admin_setting_scsscode;
+    }
+
+    /**
+     * Compiles the whole stylesheet of the theme with a value in place of the saved one, and saves nothing.
+     *
+     * The theme is read again with the candidate in its settings, so no global state changes. The result of a candidate
+     * is kept for the rest of the request: the preview asks several times about the same value.
+     *
+     * @param string $name Name of the SCSS setting.
+     * @param string $value The candidate SCSS.
+     * @return string|null A short, plain text reason when the compiler refuses it, or null when it compiles.
+     */
+    public static function compile_failure(string $name, string $value): ?string {
+        static $seen = [];
+        $key = sha1($name . "\0" . $value . "\0" . json_encode(get_config(self::COMPONENT)));
+        if (array_key_exists($key, $seen)) {
+            return $seen[$key];
+        }
+        $seen[$key] = self::compile_failure_uncached($name, $value);
+        return $seen[$key];
+    }
+
+    /**
+     * Does the compilation of {@see self::compile_failure()}.
+     *
+     * @param string $name Name of the SCSS setting.
+     * @param string $value The candidate SCSS.
+     * @return string|null
+     */
+    private static function compile_failure_uncached(string $name, string $value): ?string {
+        try {
+            $theme = \core\output\theme_config::load('sisface');
+            $theme->settings = clone $theme->settings;
+            $theme->settings->$name = $value;
+            [$paths, $scss] = $theme->get_scss_property();
+            raise_memory_limit(MEMORY_EXTRA);
+            \core_php_time_limit::raise(300);
+
+            $compiler = new \core_scss();
+            $compiler->prepend_raw_scss($theme->get_pre_scss_code());
+            if (is_string($scss)) {
+                $compiler->set_file($scss);
+            } else {
+                $compiler->append_raw_scss($scss($theme));
+                $compiler->setImportPaths($paths);
+            }
+            $compiler->append_raw_scss($theme->get_extra_scss_code());
+            $compiler->to_css();
+            unset($compiler);
+            gc_collect_cycles();
+            return null;
+        } catch (\Throwable $exception) {
+            // An AssertionError (for instance of an @extend with no target) is an Error, not an Exception.
+            $message = trim(preg_replace('/\s+/', ' ', strip_tags($exception->getMessage())));
+            return \core_text::substr($message === '' ? get_class($exception) : $message, 0, 200);
+        }
     }
 
     /**

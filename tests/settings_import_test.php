@@ -506,6 +506,211 @@ final class settings_import_test extends \advanced_testcase {
     }
 
     /**
+     * SCSS that core accepts but the compiler refuses is not valid, in the preview and in the confirmation.
+     *
+     * @dataProvider broken_scss_provider
+     * @param string $scss The SCSS.
+     */
+    public function test_scss_that_does_not_compile_is_invalid_and_not_saved(string $scss): void {
+        $marker = $this->theme_cache_marker();
+        $before = $this->snapshot();
+
+        $plan = $this->plan(['scss' => $scss, 'sliderautoplay' => '1']);
+        $this->assertSame(['sliderautoplay'], array_column($plan['changes'], 'name'));
+        $this->assertSame(['scss'], array_column($plan['invalid'], 'name'));
+        $this->assertNotSame('', $plan['invalid'][0]['reason']);
+        $this->assertArrayNotHasKey('scss', $plan['values']);
+        $this->assertSame($before, $this->snapshot());
+
+        // A reviewed list that was tampered with is checked again when it is confirmed.
+        $result = settings_import::apply(['scss' => $scss]);
+        $this->assertSame(0, $result['changed']);
+        $this->assertSame(['scss'], array_column($result['failed'], 'name'));
+        $this->assertSame($before, $this->snapshot());
+        $this->assertFileExists($marker, 'Nothing changed, so the caches stay.');
+    }
+
+    /**
+     * SCSS that fail to compile in different ways, one of them an Error and not an Exception.
+     *
+     * @return array
+     */
+    public static function broken_scss_provider(): array {
+        return [
+            'undefined variable' => ['.sf-x{color:$nope;}'],
+            'extend without a target, at the top' => ['@extend .nope;'],
+            'extend without a target, in a rule' => ['.sf-a{@extend .nope;}'],
+            'unknown mixin' => ['@include nomixin;'],
+        ];
+    }
+
+    /** @var int Entries of the configuration log seen by {@see self::fail_on_the_second_log()}. */
+    private static int $logged = 0;
+
+    /**
+     * Observer of the test of a failure half way: the second entry of the log breaks.
+     *
+     * @throws \Error An Error, because the event manager swallows an Exception.
+     */
+    public static function fail_on_the_second_log(): void {
+        if (++self::$logged === 2) {
+            throw new \Error('Broken on the second value');
+        }
+    }
+
+    /**
+     * SCSS that compiles is accepted, and stored as it is.
+     */
+    public function test_scss_that_compiles_is_accepted(): void {
+        $plan = $this->plan(['scss' => '.sf-ok { color: red; }']);
+        $this->assertSame([], $plan['invalid']);
+        $this->assertSame(['scss'], array_column($plan['changes'], 'name'));
+        $result = settings_import::apply($plan['values']);
+        $this->assertSame(1, $result['changed']);
+        $this->assertSame('.sf-ok { color: red; }', get_config('theme_sisface', 'scss'));
+    }
+
+    /**
+     * An error of the compiler, not only an exception, is a reason and not a crash; saving is back on afterwards.
+     */
+    public function test_check_catches_errors_and_restores_the_no_save_switch(): void {
+        $setting = \theme_sisface\local\settings_registry::load()['scss'];
+        $this->assertFalse($setting->nosave);
+        $reason = \theme_sisface\local\settings_registry::check($setting, '@extend .nope;');
+        $this->assertIsString($reason);
+        $this->assertFalse($setting->nosave);
+        $this->assertNull(\theme_sisface\local\settings_registry::check($setting, '.sf-fine { color: red; }'));
+        $this->assertFalse($setting->nosave);
+        $this->assertSame('', (string) get_config('theme_sisface', 'scss'));
+    }
+
+    /**
+     * The value that stays as it is on the site is not compiled again.
+     */
+    public function test_unchanged_scss_is_not_compiled(): void {
+        set_config('scss', '.sf-same { color: red; }', 'theme_sisface');
+        $setting = \theme_sisface\local\settings_registry::load()['scss'];
+        $start = microtime(true);
+        $this->assertNull(\theme_sisface\local\settings_registry::check($setting, '.sf-same { color: red; }'));
+        $this->assertLessThan(0.5, microtime(true) - $start, 'No compilation of a value that does not change.');
+    }
+
+    /**
+     * Whatever fails half way, the caches of the theme are rebuilt for what was already saved.
+     */
+    public function test_a_failure_while_saving_still_resets_the_caches(): void {
+        $marker = $this->theme_cache_marker();
+        self::$logged = 0;
+        \core\event\manager::phpunit_replace_observers([[
+            'eventname' => '\core\event\config_log_created',
+            'callback' => '\theme_sisface\settings_import_test::fail_on_the_second_log',
+        ]]);
+        $setting = \theme_sisface\local\settings_registry::load()['sliderautoplay'];
+
+        try {
+            settings_import::apply(['maincolor' => '#010203', 'sliderautoplay' => '1']);
+            $this->fail('The failure was swallowed.');
+        } catch (\Error $exception) {
+            $this->assertSame('Broken on the second value', $exception->getMessage());
+        }
+        $this->assertSame('#010203', get_config('theme_sisface', 'maincolor'));
+        $this->assertFileDoesNotExist($marker, 'The caches were rebuilt although the import stopped.');
+        $this->assertFalse($setting->nosave);
+    }
+
+    /**
+     * The update callback of each setting that changed runs once, and the one of the theme always runs.
+     */
+    public function test_update_callbacks_run_once_each(): void {
+        $marker = $this->theme_cache_marker();
+        $result = settings_import::apply(['maincolor' => '#010203', 'sliderautoplay' => '1', 'faqtitle' => 'Other']);
+        $this->assertSame(3, $result['changed']);
+        $this->assertFileDoesNotExist($marker);
+
+        // Not one callback runs when nothing changed.
+        $marker = $this->theme_cache_marker();
+        settings_import::apply(['maincolor' => '#010203']);
+        $this->assertFileExists($marker);
+    }
+
+    /**
+     * An old or wrong key does not drop the review that is waiting.
+     */
+    public function test_a_wrong_key_does_not_drop_the_waiting_review(): void {
+        $values = ['maincolor' => '#010203'];
+        $token = settings_import::remember($values);
+        $this->assertNull(settings_import::recall('oldoldoldoldoldoldoldoldoldoldol'));
+        $this->assertSame($values, settings_import::recall($token), 'Reading does not use the review up.');
+    }
+
+    /**
+     * Only the classes that were looked at travel, and a new class in the tabs fails this test until it is decided.
+     */
+    public function test_only_the_known_classes_travel(): void {
+        $allowed = array_keys(\theme_sisface\local\settings_registry::allowed_classes());
+        sort($allowed);
+        $expected = array_map(fn($class) => (new \ReflectionClass($class))->getName(), [
+            \admin_setting_configselect::class, \admin_setting_configcheckbox::class,
+            \admin_setting_configmulticheckbox::class, \admin_setting_configcolourpicker::class,
+            \admin_setting_configtext::class, \admin_setting_configtextarea::class,
+            \admin_setting_confightmleditor::class, \admin_setting_scsscode::class,
+            \theme_sisface\local\admin_setting_colour::class, \theme_sisface\local\admin_setting_linkurl::class,
+            \theme_sisface\local\a11y\course_ids_setting::class,
+        ]);
+        sort($expected);
+        $this->assertSame($expected, $allowed);
+
+        // Every setting of the tabs is either allowed or one of the kinds known to be left out.
+        $leftout = [(new \ReflectionClass(\admin_setting_configstoredfile::class))->getName()];
+        foreach (\theme_sisface\local\settings_registry::load() as $name => $setting) {
+            $class = get_class($setting);
+            if (\theme_sisface\local\settings_registry::kind($setting) === null) {
+                $this->assertContains($class, $leftout, "$name is of a class nobody decided about: $class");
+            } else {
+                $this->assertContains($class, $allowed, $name);
+            }
+        }
+
+        // A subclass nobody looked at, such as a password box, is not moved.
+        $unknown = new class ('theme_sisface/anything', 'Anything', '', '') extends \admin_setting_configtext {
+        };
+        $this->assertNull(\theme_sisface\local\settings_registry::kind($unknown));
+        $password = new \admin_setting_configpasswordunmask('theme_sisface/other', 'Other', '', '');
+        $this->assertNull(\theme_sisface\local\settings_registry::kind($password));
+    }
+
+    /**
+     * A name from the file is cut in the lists, and shown escaped by the page.
+     */
+    public function test_long_names_are_cut(): void {
+        $name = str_repeat('é', 300);
+        $plan = $this->plan([$name => 'x']);
+        $this->assertCount(1, $plan['ignored']);
+        $this->assertSame(str_repeat('é', 100) . '…', $plan['ignored'][0]['name']);
+        $this->assertSame('short', settings_import::display_name('short'));
+        $this->assertSame(str_repeat('a', 100), settings_import::display_name(str_repeat('a', 100)));
+    }
+
+    /**
+     * The preview keeps the whole value, apart from the short text, and marks the ones that deserve a look.
+     */
+    public function test_the_plan_has_the_full_value_and_a_warning_for_risky_ones(): void {
+        $long = str_repeat('Long text. ', 60) . "\nSecond line";
+        $plan = $this->plan(['faqtitle' => $long]);
+        $change = $plan['changes'][0];
+        $this->assertSame($long, $change['newfull']);
+        $this->assertSame(201, \core_text::strlen($change['new']));
+        $this->assertFalse($change['risky']);
+
+        foreach (['background: URL(x)', '@Import "x"', 'a <SCRIPT>', 'JavaScript:alert(1)'] as $value) {
+            $plan = $this->plan(['introtext' => 'Text ' . $value]);
+            $this->assertTrue($plan['changes'][0]['risky'], $value);
+        }
+        $plan = $this->plan(['introtext' => 'Plain words']);
+        $this->assertFalse($plan['changes'][0]['risky']);
+    }
+
+    /**
      * Puts a file where the theme caches are kept, to see whether they are rebuilt.
      *
      * @return string Path of the file.
