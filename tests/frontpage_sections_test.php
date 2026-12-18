@@ -206,11 +206,13 @@ final class frontpage_sections_test extends \advanced_testcase {
     }
 
     /**
-     * The sections audience: by default only who is not logged in (a guest counts as not logged in), or everybody.
+     * The sections audience: by default everybody, or only who is not logged in (a guest counts as not logged in).
      */
     public function test_audience(): void {
         $this->resetAfterTest();
-        $this->assertSame('guests', get_config('theme_sisface', 'sectionsaudience'));
+        $this->assertSame('all', get_config('theme_sisface', 'sectionsaudience'));
+        set_config('sectionsaudience', 'guests', 'theme_sisface');
+        \theme_reset_all_caches();
         $this->setUser(0);
         $this->assertTrue($this->sections()->is_visible());
         $this->assertNotNull($this->sections()->export()['intro']);
@@ -220,19 +222,17 @@ final class frontpage_sections_test extends \advanced_testcase {
 
         $this->setUser($this->getDataGenerator()->create_user());
         $hidden = ['hero' => null, 'intro' => null, 'resources' => null, 'split' => null, 'cta' => null, 'faq' => null];
-        foreach (['guests', null, 'nonsense'] as $value) {
-            // Null: the value was never saved. Only the stored value "all" shows the sections to a logged in user.
+        $this->assertFalse($this->sections()->is_visible());
+        $this->assertSame($hidden, $this->sections()->export());
+
+        // Only the stored value "guests" hides the sections from a logged in user. Null: the value was never saved.
+        foreach (['all', null, 'nonsense'] as $value) {
             $value === null ? unset_config('sectionsaudience', 'theme_sisface')
                 : set_config('sectionsaudience', $value, 'theme_sisface');
             \theme_reset_all_caches();
-            $sections = $this->sections();
-            $this->assertFalse($sections->is_visible(), (string) $value);
-            $this->assertSame($hidden, $sections->export());
+            $this->assertTrue($this->sections()->is_visible(), (string) $value);
+            $this->assertNotNull($this->sections()->export()['intro']);
         }
-
-        $this->configure(['sectionsaudience' => 'all']);
-        $this->assertTrue($this->sections()->is_visible());
-        $this->assertNotNull($this->sections()->export()['intro']);
     }
 
     /**

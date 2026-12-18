@@ -171,7 +171,7 @@ $sfadd($page, new admin_setting_configselect(
     'theme_sisface/sectionsaudience',
     get_string('sectionsaudience', 'theme_sisface'),
     get_string('sectionsaudience_desc', 'theme_sisface'),
-    'guests',
+    'all',
     [
         'all' => get_string('audience_all', 'theme_sisface'),
         'guests' => get_string('audience_guests', 'theme_sisface'),

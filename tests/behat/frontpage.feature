@@ -21,16 +21,16 @@ Feature: Front page sections
     And "#region-main" "css_element" should exist
     And the front page has no horizontal scroll and one h1
 
-  Scenario: By default a student does not see the sections
+  Scenario: With the guests audience a student does not see the sections
+    Given the following config values are set as admin:
+      | sectionsaudience | guests | theme_sisface |
     When I log in as "student1"
     And I visit "/?redirect=0"
     Then "#region-main" "css_element" should exist
     And "#sf-intro" "css_element" should not exist
     And "#sf-cta" "css_element" should not exist
 
-  Scenario: With the everybody audience a student sees the sections
-    Given the following config values are set as admin:
-      | sectionsaudience | all | theme_sisface |
+  Scenario: By default a student sees the sections
     When I log in as "student1"
     And I visit "/?redirect=0"
     Then "#sf-intro.sf-section" "css_element" should be visible
