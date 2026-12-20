@@ -48,3 +48,15 @@ $sf-home-gutter: 4rem;
     white-space: nowrap;
     border: 0;
 }
+
+// Card of the theme's author on the admin notifications page (classes/output/core/admin_renderer.php). Core reads this
+// map with !default and derives the dark mode colours from it, so core's four entries are repeated here as they are in
+// theme/boost/scss/moodle/admin.scss (5.3; the feedback tick is shade-color(#f98012, 12%) written out, as the
+// colour functions are not loaded yet in the pre SCSS) and "gfarias" is added.
+$notification-cta-brands: (
+    "marketplace": (band: #32064c, button: #32064c, button-hover: #4a0a70, tick: #32064c),
+    "moodlecloud": (band: #282828, button: #282828, button-hover: #545454, tick: #282828),
+    "partners":    (band: #fedfc1, button: #282828, button-hover: #545454, tick: #194866),
+    "feedback":    (band: #f98012, button: #282828, button-hover: #545454, tick: #db7110),
+    "gfarias": (band: #e8eefb, button: #0848ca, button-hover: #063a9e, tick: #0848ca),
+);
