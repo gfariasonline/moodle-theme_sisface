@@ -22,6 +22,8 @@
     text is a second link that only mouse users meet (it is out of the tab order and hidden from screen readers), so
     keyboard and screen reader users find one link per course, named after the course. The class and data attributes of core's course box are kept for core's scripts.
 
+    The category name (only on the page of /course/) is a badge over the image; it is already escaped and filtered, like the name.
+
     The name (filtered) and the summary (plain text) arrive already escaped and are printed with triple braces; the
     price texts are plain text and are escaped here. The image has no description: the title follows it.
 
@@ -33,6 +35,8 @@
         "url": "https://example.com/course/view.php?id=3",
         "name": "Introduction to learning",
         "image": "https://example.com/pluginfile.php/1/course/overviewfiles/cover.png",
+        "hascategory": true,
+        "category": "Category 1",
         "hidden": true,
         "hiddentext": "Hidden from students",
         "hassummary": true,
@@ -46,6 +50,7 @@
 <div class="{{classes}}" data-courseid="{{id}}" data-type="{{type}}">
     <div class="sf-course-media">
         <img class="sf-course-image" src="{{{image}}}" alt="" loading="lazy" decoding="async">
+        {{#hascategory}}<span class="sf-course-category">{{{category}}}</span>{{/hascategory}}
     </div>
     <div class="sf-course-body">
         {{#hidden}}<span class="sf-course-badge">{{hiddentext}}</span>{{/hidden}}

@@ -16,15 +16,17 @@
 
 namespace theme_sisface\output\core;
 
+use theme_sisface\local\course_image;
 use theme_sisface\local\course_prices;
 
 /**
  * Course renderer of theme_sisface: the course lists of the front page are shown as cards.
  *
- * Only the "available courses" and "my courses" lists of the front page layout change. Capabilities, hidden courses,
+ * The "available courses" and "my courses" lists of the front page layout, and the list of the courses of a category in
+ * /course/index.php, change. Capabilities, hidden courses,
  * limits, the "view more" link, paging and search are the ones of core: every method calls the parent and only the
- * markup of one course box and the heading of the available list are replaced. Search results, category pages, the
- * combo list, /course/index.php and the enrolment page print core's output.
+ * markup of one course box and the heading of the available list are replaced. Search results, the combo list and
+ * the enrolment page print core's output.
  *
  * @package    theme_sisface
  * @author     Thiago Serrao
@@ -34,6 +36,9 @@ use theme_sisface\local\course_prices;
 class course_renderer extends \core_course_renderer {
     /** @var string Page layout whose lists become cards. */
     private const LAYOUT = 'frontpage';
+
+    /** @var string Page layout of /course/index.php, where the list of the courses of a category becomes cards too. */
+    private const CATEGORY_LAYOUT = 'coursecategory';
 
     /** @var int Characters of the summary kept; the rest would never be seen with three lines. */
     private const SUMMARY_LENGTH = 400;
@@ -72,10 +77,21 @@ class course_renderer extends \core_course_renderer {
      */
     protected function coursecat_courses(\coursecat_helper $chelper, $courses, $totalcount = null) {
         $this->prices = [];
+        $category = $this->list === null && $this->page->pagelayout === self::CATEGORY_LAYOUT;
+        if ($category) {
+            $this->list = 'available';
+        }
         if ($this->list === 'available' && $courses) {
             $this->prices = course_prices::for_courses(array_map(fn($course) => (int) $course->id, $courses));
         }
-        return parent::coursecat_courses($chelper, $courses, $totalcount);
+        try {
+            return parent::coursecat_courses($chelper, $courses, $totalcount);
+        } finally {
+            if ($category) {
+                $this->list = null;
+                $this->prices = [];
+            }
+        }
     }
 
     /**
@@ -168,11 +184,17 @@ class course_renderer extends \core_course_renderer {
      */
     private function card_context(\coursecat_helper $chelper, \core_course_list_element $course, string $additionalclasses): array {
         $name = $chelper->get_course_formatted_name($course);
-        $image = \core_course\external\course_summary_exporter::get_course_image($course)
+        $image = course_image::card_url($course)
+            ?: \core_course\external\course_summary_exporter::get_course_image($course)
             ?: $this->output->get_generated_image_for_id($course->id);
         $summary = $this->summary($chelper, $course);
         $prices = $this->prices[$course->id] ?? [];
         $hidden = !$course->visible;
+        $category = '';
+        if ($this->page->pagelayout === self::CATEGORY_LAYOUT) {
+            $coursecategory = \core_course_category::get((int) $course->category, IGNORE_MISSING);
+            $category = $coursecategory ? $coursecategory->get_formatted_name() : '';
+        }
 
         return [
             'id' => $course->id,
@@ -181,6 +203,8 @@ class course_renderer extends \core_course_renderer {
             'url' => (new \moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
             'name' => $name,
             'image' => $image,
+            'hascategory' => $category !== '',
+            'category' => $category,
             'hidden' => $hidden,
             'hiddentext' => get_string('hiddenfromstudents'),
             'hassummary' => $summary !== '',

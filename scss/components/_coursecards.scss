@@ -133,10 +133,116 @@
     }
 }
 
+// The list of courses of /course/index.php: the same cards and the same grid as the front page. The grid answers to
+// the width of the list, so an open drawer narrows it to the right number of columns: 1 column, then 2 to 5 columns as the list gets wider
+// (480px, 700px, 900px and 1100px).
+.pagelayout-coursecategory .course_category_tree {
+    container-type: inline-size;
+
+    .courses.category-browse {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        margin: 0;
+
+        // Anything that is not a card (paging bar) takes the whole row.
+        > :not(.sf-course-card) {
+            grid-column: 1 / -1;
+        }
+
+        // Small cards: the columns grow with the width of the list, about 250px to 330px per card.
+        @container (min-width: 480px) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @container (min-width: 700px) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @container (min-width: 900px) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        @container (min-width: 1100px) {
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+    }
+
+    .coursebox.sf-course-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid rgba(8, 38, 93, 0.07);
+        border-radius: $sf-radius-card;
+        background-color: #fff;
+        box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+        transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(24, 52, 97, 0.12);
+        }
+
+        &:focus-within {
+            outline: 3px solid $sf-heading;
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            transition: none;
+
+            &:hover {
+                transform: none;
+            }
+        }
+
+        &.sf-course-card-hidden {
+            border-style: dashed;
+
+            .sf-course-media {
+                opacity: 0.5;
+            }
+        }
+    }
+}
+
+[data-bs-theme="dark"] .pagelayout-coursecategory .course_category_tree .coursebox.sf-course-card {
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-secondary-bg);
+    box-shadow: none;
+
+    &:focus-within {
+        outline-color: var(--bs-body-color);
+    }
+}
+
 .sf-course-media {
+    position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background-color: #e9eef5;
+}
+
+// Category of the course, over the top left corner of the image. White on the dark blue of the theme heading, so it
+// reads on any cover.
+.sf-course-category {
+    position: absolute;
+    top: 0.625rem;
+    left: 0.625rem;
+    max-width: calc(100% - 1.25rem);
+    overflow: hidden;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background-color: $sf-heading;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .sf-course-image {

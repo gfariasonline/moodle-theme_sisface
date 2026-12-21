@@ -149,11 +149,11 @@ function theme_sisface_file_areas(): array {
 }
 
 /**
- * Serves the files uploaded through the theme settings.
+ * Serves the files uploaded through the theme settings and the light copies of the covers of the courses.
  *
  * @param stdClass $course Course object (unused).
  * @param stdClass $cm Course module (unused).
- * @param context $context Context; only the system context is served.
+ * @param context $context Context: the system context for the theme settings, a course for the light copy of its cover.
  * @param string $filearea File area name.
  * @param array $args Remaining path arguments.
  * @param bool $forcedownload Whether to force download.
@@ -167,6 +167,21 @@ function theme_sisface_pluginfile($course, $cm, $context, $filearea, $args, $for
             $options['cacheability'] = 'public';
         }
         return $theme->setting_file_serve($filearea, $args, $forcedownload, $options);
+    }
+    if ($context->contextlevel == CONTEXT_COURSE && $filearea === \theme_sisface\local\course_image::FILEAREA) {
+        // The light copy of a cover is served like the cover: only a site that forces the login asks for it.
+        global $CFG;
+        if ($CFG->forcelogin) {
+            require_login();
+        }
+        $filename = array_pop($args);
+        $fs = get_file_storage();
+        $file = $args === ['0'] ? $fs->get_file($context->id, 'theme_sisface', $filearea, 0, '/', $filename) : false;
+        if (!$file) {
+            send_file_not_found();
+        }
+        \core\session\manager::write_close();
+        send_stored_file($file, DAYSECS, 0, false, $options);
     }
     send_file_not_found();
 }
