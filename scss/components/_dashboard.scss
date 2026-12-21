@@ -126,14 +126,21 @@ $sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
 }
 
 .sf-dashband-all {
-    color: $sf-on-rail;
-    text-decoration: underline;
+    // The second button: an outline in the colour of the band, that fills like the first one on hover. Same size and
+    // weight as the first, so the pair reads as two choices.
+    --bs-btn-color: #{$sf-on-rail};
+    --bs-btn-bg: transparent;
+    --bs-btn-border-width: 2px;
+    --bs-btn-border-color: #{$sf-on-rail};
+    --bs-btn-hover-color: #{$sf-rail};
+    --bs-btn-hover-bg: #{$sf-on-rail};
+    --bs-btn-hover-border-color: #{$sf-on-rail};
+    --bs-btn-active-color: #{$sf-rail};
+    --bs-btn-active-bg: #{$sf-on-rail};
+    --bs-btn-active-border-color: #{$sf-on-rail};
 
-    &:hover,
-    &:focus {
-        color: $sf-on-rail;
-        text-decoration-thickness: 2px;
-    }
+    font-weight: 600;
+    text-decoration: none;
 }
 
 // Course cards of the course overview block, in the look of the front page cards. No lift on hover and no clipping:

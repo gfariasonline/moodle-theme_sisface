@@ -294,7 +294,7 @@ final class dashboard_band_test extends \advanced_testcase {
         $this->visit($user, 1000);
         $html = $this->header_html();
         $this->assertMatchesRegularExpression('~<a class="btn sf-dashband-button" href="[^"]+/course/view.php~', $html);
-        $this->assertMatchesRegularExpression('~<a class="sf-dashband-all" href="[^"]+/my/courses.php">~', $html);
+        $this->assertMatchesRegularExpression('~<a class="btn sf-dashband-all" href="[^"]+/my/courses.php">~', $html);
         $this->assertStringNotContainsString('btn-primary', $html);
     }
 }
