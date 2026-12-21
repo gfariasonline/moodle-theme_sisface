@@ -1,0 +1,197 @@
+// Pages that were still stock Boost next to the themed ones: profile, participants filters, administration index,
+// calendar, messages and notifications. Same vocabulary as the cards and tables: soft white surfaces, a 1px blue-grey
+// line, the heading colour on titles, 12px radius on frames.
+
+$sf-pages-line: rgba(8, 38, 93, 0.1);
+
+// Profile: card titles read as titles, not as body text.
+#page-user-profile .card-title,
+#page-user-profile .card .card-header {
+    color: var(--bs-heading-color);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+#page-user-profile .card-body dt,
+#page-user-profile .card-body .contentnode dt {
+    color: var(--bs-heading-color);
+}
+
+// Participants: the A-Z filters become a calm row of chips instead of a bordered strip.
+.initialbar {
+    gap: 0.25rem;
+    margin-bottom: 0.5rem;
+
+    .page-item {
+        .page-link {
+            min-width: 2rem;
+            border: 1px solid $sf-pages-line;
+            border-radius: 8px !important;
+            text-align: center;
+        }
+
+        &.active .page-link {
+            border-color: transparent;
+        }
+    }
+}
+
+nav .pagination {
+    gap: 0.25rem;
+    flex-wrap: wrap;
+
+    .page-link {
+        border: 1px solid $sf-pages-line;
+        border-radius: 8px !important;
+        min-width: 2.25rem;
+        text-align: center;
+    }
+
+    .active .page-link {
+        border-color: transparent;
+    }
+}
+
+// Administration index (and category pages): each group is a card, the title on the left, the links on the right.
+.tab-content > .tab-pane > .container-fluid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0;
+
+    > hr {
+        display: none;
+    }
+
+    > .row {
+        margin: 0;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid #eaf0f7;
+        border-radius: $sf-radius-card;
+        background-color: #fff;
+        box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+
+        h4,
+        .h4 {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        h4 a {
+            text-decoration: none;
+        }
+
+        ul {
+            margin: 0;
+        }
+
+        li {
+            padding: 0.2rem 0;
+        }
+    }
+}
+
+[data-bs-theme="dark"] .tab-content > .tab-pane > .container-fluid > .row {
+    border-color: var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+    box-shadow: none;
+}
+
+// Calendar: the month grid keeps its table (see _tables.scss) but gets the same frame as the data tables.
+.calendarwrapper {
+    .calendar-controls .current {
+        color: var(--bs-heading-color);
+        font-weight: 700;
+    }
+
+    .calendar-controls a.arrow_link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 999px;
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            background-color: rgba(8, 38, 93, 0.07);
+        }
+    }
+
+    table.calendartable {
+        border: 1px solid $sf-pages-line;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 12px;
+        background-color: #fff;
+        overflow: hidden;
+
+        th {
+            padding: 0.6rem 0.75rem;
+            border-color: $sf-pages-line;
+            background-color: #eaf0fb;
+            color: var(--bs-heading-color);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        td {
+            border-color: $sf-pages-line;
+        }
+
+        td.weekend {
+            background-color: rgba(8, 38, 93, 0.025);
+        }
+
+        td:hover {
+            background-color: rgba($sf-link-on-light, 0.05);
+        }
+    }
+
+    .calendar_event_course,
+    .calendar_event_site,
+    .calendar_event_user,
+    .calendar_event_group,
+    .calendar_event_category {
+        border-radius: 6px;
+    }
+}
+
+[data-bs-theme="dark"] .calendarwrapper table.calendartable {
+    background-color: transparent;
+
+    th {
+        background-color: rgba(255, 255, 255, 0.06);
+        color: inherit;
+    }
+
+    td.weekend {
+        background-color: rgba(255, 255, 255, 0.03);
+    }
+}
+
+// Messages and notifications: framed panels with rounded corners instead of the stock square grey box.
+.message-app.main,
+#page-message-output-popup-notifications .notification-area,
+#page-message-index .message-app {
+    overflow: hidden;
+    border: 1px solid $sf-pages-line !important;
+    border-radius: $sf-radius-card;
+    background-color: #fff !important;
+    box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
+}
+
+#page-message-index .message-app .bg-light,
+#page-message-index .message-app .bg-white {
+    background-color: transparent !important;
+}
+
+[data-bs-theme="dark"] {
+    .message-app.main,
+    #page-message-output-popup-notifications .notification-area {
+        background-color: var(--bs-body-bg) !important;
+        border-color: var(--bs-border-color) !important;
+        box-shadow: none;
+    }
+}
