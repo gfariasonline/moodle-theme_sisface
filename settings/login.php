@@ -90,4 +90,31 @@ $setting = new admin_setting_configstoredfile(
 $setting->set_updatedcallback('theme_reset_all_caches');
 $page->add($setting);
 
+$page->add(new admin_setting_configcheckbox(
+    'theme_sisface/loginheadingshow',
+    get_string('loginheadingshow', 'theme_sisface'),
+    get_string('loginheadingshow_desc', 'theme_sisface'),
+    1
+));
+$page->add(new admin_setting_configtext(
+    'theme_sisface/loginheading',
+    get_string('loginheading', 'theme_sisface'),
+    get_string('loginheading_desc', 'theme_sisface'),
+    '',
+    PARAM_TEXT
+));
+$page->add(new admin_setting_configcheckbox(
+    'theme_sisface/loginsubtitleshow',
+    get_string('loginsubtitleshow', 'theme_sisface'),
+    get_string('loginsubtitleshow_desc', 'theme_sisface'),
+    1
+));
+$page->add(new admin_setting_configtext(
+    'theme_sisface/loginsubtitle',
+    get_string('loginsubtitle', 'theme_sisface'),
+    get_string('loginsubtitle_desc', 'theme_sisface'),
+    '',
+    PARAM_TEXT
+));
+
 $settings->add($page);

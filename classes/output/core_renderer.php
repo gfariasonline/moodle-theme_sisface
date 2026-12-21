@@ -20,6 +20,7 @@ use theme_sisface\local\a11y\renderer_support;
 use theme_sisface\local\course_progress;
 use theme_sisface\local\dashboard_band;
 use theme_sisface\local\footer_columns;
+use theme_sisface\local\login_texts;
 use theme_sisface\local\palette;
 use theme_sisface\local\side_rail;
 use theme_sisface\local\vlibras;
@@ -41,6 +42,22 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
     /** @var array|null Context of the side menu, read once for the rail and the drawer. */
     private ?array $sfsidemenu = null;
+
+    /**
+     * Prints the login form of core with the heading and the subtitle of the theme settings.
+     *
+     * @param \core_auth\output\login $form Login form.
+     * @return string
+     */
+    public function render_login(\core_auth\output\login $form) {
+        global $SITE;
+
+        $sitename = trim(strip_tags(format_string($SITE->fullname, true, [
+            'context' => \context_course::instance(SITEID),
+            'escape' => false,
+        ])));
+        return login_texts::apply(parent::render_login($form), $this->page->theme->settings, $sitename);
+    }
 
     /**
      * Returns the context of the side menu.
