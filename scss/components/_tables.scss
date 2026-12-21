@@ -1,0 +1,150 @@
+// Data tables of the content area (core's .generaltable: reports, participants, plugin lists, report builder). One look
+// for all of them: a rounded frame, a tinted header, light row lines, a soft stripe and hover. Bootstrap draws the stripe
+// and the hover with the --bs-table-* variables, so they are set here and the stripes follow the colour mode.
+// The table stays a table: no layout change, so wide tables keep the horizontal scroll of their wrapper.
+
+#region-main table.generaltable {
+    --sf-table-line: rgba(8, 38, 93, 0.1);
+    --sf-table-head-bg: #eaf0fb;
+    --sf-table-radius: 12px;
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(8, 38, 93, 0.035);
+    --bs-table-hover-bg: #{rgba($sf-link-on-light, 0.08)};
+    --bs-table-color: var(--bs-body-color);
+    width: 100%;
+    border: 1px solid var(--sf-table-line);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--sf-table-radius);
+    background-color: #fff;
+    font-size: 0.9375rem;
+
+    // Cells: the line goes on top of each cell, so no line shows twice.
+    > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+        padding: 0.75rem 1rem;
+        border: 0;
+        border-top: 1px solid var(--sf-table-line);
+        vertical-align: middle;
+    }
+
+    > thead > tr:first-child > :is(th, td) {
+        border-top: 0;
+    }
+
+    > thead > tr > :is(th, td) {
+        background-color: var(--sf-table-head-bg);
+        color: var(--bs-heading-color);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.35;
+        vertical-align: bottom;
+    }
+
+    // The header cells that sort or link keep the colour of the heading, with the underline as the cue.
+    > thead > tr > th a:not(:hover) {
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+    }
+
+    // Tables without a thead start with a body: no line above the first row.
+    > tbody:first-child > tr:first-child > :is(th, td) {
+        border-top: 0;
+    }
+
+    // The corners follow the frame, since a table cannot clip its cells.
+    > :is(thead, tbody:first-child) > tr:first-child > :first-child {
+        border-top-left-radius: calc(var(--sf-table-radius) - 1px);
+    }
+
+    > :is(thead, tbody:first-child) > tr:first-child > :last-child {
+        border-top-right-radius: calc(var(--sf-table-radius) - 1px);
+    }
+
+    > :is(tbody, tfoot):last-child > tr:last-child > :first-child {
+        border-bottom-left-radius: calc(var(--sf-table-radius) - 1px);
+    }
+
+    > :is(tbody, tfoot):last-child > tr:last-child > :last-child {
+        border-bottom-right-radius: calc(var(--sf-table-radius) - 1px);
+    }
+
+    > tfoot > tr > :is(th, td) {
+        background-color: var(--sf-table-head-bg);
+        font-weight: 600;
+    }
+
+    // Rows that Moodle marks as dimmed or as a group header keep the same grid.
+    > tbody > tr.emptyrow > td {
+        padding: 0;
+        border: 0;
+    }
+
+    caption {
+        padding: 0 0 0.5rem;
+        color: $sf-muted;
+        caption-side: top;
+    }
+}
+
+// Report of the completion of activities: the cells of the checks are narrow and centred, the name of the student stays
+// in view while the activities scroll, and the rotated titles get room above the first row.
+#region-main table#completion-progress {
+    > tbody > tr > :is(th, td) {
+        padding: 0.5rem 0.75rem;
+    }
+
+    > tbody > tr > td:not(:first-child, :nth-child(2)) {
+        text-align: center;
+    }
+
+    > thead > tr > th {
+        padding-top: 1rem;
+        padding-bottom: 0.75rem;
+    }
+
+    > tbody > tr > td:first-child,
+    > thead > tr > th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 11rem;
+    }
+
+    // The sticky cell is opaque, so it paints its own stripe and hover, and the line that closes the column.
+    > tbody > tr > td:first-child {
+        background-color: #fff;
+        box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg), 1px 0 0 var(--sf-table-line);
+        font-weight: 600;
+    }
+
+    > thead > tr > th:first-child {
+        box-shadow: 1px 0 0 var(--sf-table-line);
+    }
+
+    img.icon,
+    .icon {
+        margin: 0;
+    }
+}
+
+// The wrappers of the tables scroll sideways: a thin scrollbar in the colours of the table.
+#region-main :is(.no-overflow, .table-responsive) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(8, 38, 93, 0.35) transparent;
+}
+
+[data-bs-theme="dark"] #region-main table.generaltable {
+    --sf-table-line: var(--bs-border-color);
+    --sf-table-head-bg: rgba(255, 255, 255, 0.07);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.035);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.08);
+    background-color: var(--bs-secondary-bg);
+
+    &#completion-progress > tbody > tr > td:first-child {
+        background-color: var(--bs-secondary-bg);
+    }
+}
+
+[data-bs-theme="dark"] #region-main :is(.no-overflow, .table-responsive) {
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
