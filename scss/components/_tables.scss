@@ -89,6 +89,10 @@
 // Report of the completion of activities: the cells of the checks are narrow and centred, the name of the student stays
 // in view while the activities scroll, and the rotated titles get room above the first row.
 #region-main table#completion-progress {
+    // The columns take the width of their content: with the full width the e-mail column would take all the room that
+    // is left. A table with many activities is wider than the page and scrolls in its wrapper.
+    width: auto;
+
     > tbody > tr > :is(th, td) {
         padding: 0.5rem 0.75rem;
     }
