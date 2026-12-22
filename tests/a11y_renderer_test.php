@@ -170,7 +170,8 @@ final class a11y_renderer_test extends \advanced_testcase {
     }
 
     /**
-     * Nothing that reaches the browser names the plugin, its logos or a website of the authors.
+     * Nothing that reaches the browser names the plugin, its logos or a website of the authors. The one exception is
+     * the address of the authors in the services_ strings, shown to administrators in the support card.
      */
     public function test_nothing_sent_to_the_browser_carries_the_plugin_brand(): void {
         $root = dirname(__DIR__);
@@ -187,9 +188,12 @@ final class a11y_renderer_test extends \advanced_testcase {
             $contents[] = file_get_contents($file);
         }
         foreach ($contents as $content) {
-            foreach (['local_sisaccessibility', 'sis-logo', 'sis-a11y', 'gfarias.com', 'gfarias-logo'] as $forbidden) {
+            foreach (['local_sisaccessibility', 'sis-logo', 'sis-a11y', 'gfarias-logo'] as $forbidden) {
                 $this->assertStringNotContainsStringIgnoringCase($forbidden, $content);
             }
+            // The support card of the administration, asked for by the owner, names the website in its own strings.
+            $rest = preg_replace('~^\$string\[.services_\w+.\] = .*$~m', '', $content);
+            $this->assertStringNotContainsStringIgnoringCase('gfarias.com', $rest);
         }
     }
 }

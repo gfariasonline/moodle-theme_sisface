@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace theme_sisface;
 
 use theme_sisface\local\login_texts;
@@ -44,13 +43,14 @@ final class login_texts_test extends \advanced_testcase {
     }
 
     /**
-     * Custom texts replace the ones of core; the subtitle takes the name of the site and everything is escaped.
+     * Custom texts replace the ones of core; the subtitle takes the name of the site, HTML tags are removed and special
+     * characters are escaped.
      */
     public function test_custom_texts(): void {
         $this->resetAfterTest();
-        $settings = (object) ['loginheading' => 'Hi <b>you</b>', 'loginsubtitle' => 'Enter {sitename} now'];
+        $settings = (object) ['loginheading' => 'Hi <b>you</b> & "them"', 'loginsubtitle' => 'Enter {sitename} now'];
         $html = login_texts::apply(self::CORE, $settings, 'My Site');
-        $this->assertStringContainsString('<h1 class="h2">Hi &lt;b&gt;you&lt;/b&gt;</h1>', $html);
+        $this->assertStringContainsString('<h1 class="h2">Hi you &amp; &quot;them&quot;</h1>', $html);
         $this->assertStringContainsString('<p class="text-muted mb-4">Enter My Site now</p>', $html);
     }
 

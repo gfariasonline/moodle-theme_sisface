@@ -68,12 +68,15 @@ $sf-courseband-clear-narrow: 8rem;
     // Rounded only below: the top edge of this box falls inside the picture and must not be seen.
     border-radius: 0 0 $sf-radius-card $sf-radius-card;
     // Eased stops, so the start of the shade shows no edge.
-    background-image: linear-gradient(to bottom,
-        rgba(0, 0, 0, 0),
-        rgba(0, 0, 0, $sf-band-scrim * 0.15) $sf-courseband-fade * 0.25,
-        rgba(0, 0, 0, $sf-band-scrim * 0.5) $sf-courseband-fade * 0.5,
-        rgba(0, 0, 0, $sf-band-scrim * 0.85) $sf-courseband-fade * 0.75,
-        $sf-courseband-scrim $sf-courseband-fade);
+    background-image:
+        linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0),
+            rgba(0, 0, 0, $sf-band-scrim * 0.15) $sf-courseband-fade * 0.25,
+            rgba(0, 0, 0, $sf-band-scrim * 0.5) $sf-courseband-fade * 0.5,
+            rgba(0, 0, 0, $sf-band-scrim * 0.85) $sf-courseband-fade * 0.75,
+            $sf-courseband-scrim $sf-courseband-fade
+        );
 }
 
 .sf-courseband-editing .sf-courseband-content {

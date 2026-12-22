@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace theme_sisface;
 
 use theme_sisface\local\course_image;
@@ -39,7 +38,14 @@ final class course_image_test extends \advanced_testcase {
      * @param string $type 'jpeg' or 'png'.
      * @param bool $alpha Whether the PNG has an alpha channel.
      */
-    private function set_cover(int $courseid, int $width, int $height, int $seed = 1, string $type = 'jpeg', bool $alpha = false): void {
+    private function set_cover(
+        int $courseid,
+        int $width,
+        int $height,
+        int $seed = 1,
+        string $type = 'jpeg',
+        bool $alpha = false
+    ): void {
         $image = imagecreatetruecolor($width, $height);
         mt_srand($seed);
         for ($i = 0; $i < 400; $i++) {
@@ -72,7 +78,8 @@ final class course_image_test extends \advanced_testcase {
      */
     private function copies(int $courseid): array {
         $context = \context_course::instance($courseid);
-        return array_values(get_file_storage()->get_area_files($context->id, 'theme_sisface', course_image::FILEAREA, 0, 'id', false));
+        $files = get_file_storage()->get_area_files($context->id, 'theme_sisface', course_image::FILEAREA, 0, 'id', false);
+        return array_values($files);
     }
 
     /**

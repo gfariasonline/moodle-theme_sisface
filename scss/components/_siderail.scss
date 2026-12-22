@@ -252,7 +252,8 @@ img.logo.sf-logo-dark {
             // Keyboard focus scrolls an entry clear of the foot, not just to the edge of the list under it.
             scroll-padding-block: $sf-rail-inset calc(var(--sf-rail-foot, 112px) + #{$sf-rail-inset});
             scrollbar-width: thin;
-            // Above the drawers and the sticky footer; below its own foot, the message drawer and the modals. No transform or filter here: the names beside the narrow rail are fixed.
+            // Above the drawers and the sticky footer; below its own foot, the message drawer and the modals. No transform or
+            // filter here: the names beside the narrow rail are fixed.
             z-index: $zindex-fixed + 1;
             background-color: var(--sf-panel-bg);
             color: var(--sf-panel-text);

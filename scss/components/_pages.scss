@@ -26,6 +26,7 @@ $sf-pages-line: rgba(8, 38, 93, 0.1);
         .page-link {
             min-width: 2rem;
             border: 1px solid $sf-pages-line;
+            // stylelint-disable-next-line declaration-no-important -- intentional override.
             border-radius: 8px !important;
             text-align: center;
         }
@@ -42,6 +43,7 @@ nav .pagination {
 
     .page-link {
         border: 1px solid $sf-pages-line;
+        // stylelint-disable-next-line declaration-no-important -- intentional override.
         border-radius: 8px !important;
         min-width: 2.25rem;
         text-align: center;
@@ -176,21 +178,26 @@ nav .pagination {
 #page-message-output-popup-notifications .notification-area,
 #page-message-index .message-app {
     overflow: hidden;
+    // stylelint-disable-next-line declaration-no-important -- intentional override.
     border: 1px solid $sf-pages-line !important;
     border-radius: $sf-radius-card;
+    // stylelint-disable-next-line declaration-no-important -- intentional override.
     background-color: #fff !important;
     box-shadow: 0 8px 28px rgba(24, 52, 97, 0.07);
 }
 
 #page-message-index .message-app .bg-light,
 #page-message-index .message-app .bg-white {
+    // stylelint-disable-next-line declaration-no-important -- intentional override.
     background-color: transparent !important;
 }
 
 [data-bs-theme="dark"] {
     .message-app.main,
     #page-message-output-popup-notifications .notification-area {
+        // stylelint-disable-next-line declaration-no-important -- intentional override.
         background-color: var(--bs-body-bg) !important;
+        // stylelint-disable-next-line declaration-no-important -- intentional override.
         border-color: var(--bs-border-color) !important;
         box-shadow: none;
     }

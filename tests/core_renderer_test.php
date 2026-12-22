@@ -238,7 +238,9 @@ final class core_renderer_test extends \advanced_testcase {
         $drawer = function (): string {
             global $PAGE;
             $PAGE = new \moodle_page();
-            return $this->get_renderer()->sf_drawer_menu();
+            // Core's user menu renders through $OUTPUT, which must be this page's renderer, as in a real page.
+            $GLOBALS['OUTPUT'] = $this->get_renderer();
+            return $GLOBALS['OUTPUT']->sf_drawer_menu();
         };
 
         $html = $drawer();

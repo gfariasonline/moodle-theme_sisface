@@ -10,6 +10,7 @@
     line-height: 1.55;
     // The layout of cards and of text with image answers to the width of the section, not to the window: an open
     // drawer narrows the page without changing the window.
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     container-type: inline-size;
 
     @include media-breakpoint-up(md) {
@@ -93,9 +94,11 @@
 .sf-section-title {
     margin: 0 0 1rem;
     color: $sf-heading;
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     font-size: unquote("clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem)");
     font-weight: 700;
     line-height: 1.2;
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     text-wrap: balance;
 }
 
@@ -151,10 +154,12 @@
     padding: 0;
     list-style: none;
 
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     @container (min-width: 560px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     @container (min-width: 1100px) {
         grid-template-columns: repeat(4, minmax(0, 1fr));
 
@@ -240,6 +245,7 @@
     align-items: center;
     grid-template-columns: minmax(0, 1fr);
 
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     @container (min-width: 700px) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 4rem;

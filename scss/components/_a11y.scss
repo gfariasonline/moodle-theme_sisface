@@ -131,6 +131,7 @@
     right: 12px;
     width: 420px;
     max-width: calc(100vw - 24px);
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     height: min(720px, calc(100vh - 84px));
 }
 #sf-a11y-root .sf-a11y-header {
@@ -665,9 +666,10 @@ $sf-a11y-button: 56px;
     }
 
     body.hasstickyfooter #sf-a11y-root[data-mobileposition^="bottom"] {
-        bottom: calc(
-            var(--sf-a11y-mobileoffsety, 16px) + #{$navbar-height} + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px)
-        );
+        bottom:
+            calc(
+                var(--sf-a11y-mobileoffsety, 16px) + #{$navbar-height} + var(--sf-footer-overlap, 0px) + var(--sf-bottom-room, 0px)
+            );
     }
 }
 

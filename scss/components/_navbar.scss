@@ -192,7 +192,9 @@
     .navbar-toggler-icon {
         background-image: none;
         background-color: currentcolor;
+        // stylelint-disable-next-line function-url-scheme-disallowed-list -- inline mask icon, no request.
         mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% no-repeat;
+        // stylelint-disable-next-line function-url-scheme-disallowed-list -- inline mask icon, no request.
         -webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='black' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") center / 100% no-repeat;
     }
 
@@ -247,7 +249,7 @@
 .navbar.fixed-top {
     $on: $sf-on-navbar;
     // Hover and selected backgrounds move away from the text colour, so they can only raise the contrast.
-    $shade: if($on == #ffffff, #000000, #ffffff);
+    $shade: if($on == #fff, #000, #fff);
 
     @include sf-bar-colours($on, $sf-navbar, rgba($shade, 0.16), rgba($shade, 0.24));
     // .bg-body, set in the Boost template, uses !important.

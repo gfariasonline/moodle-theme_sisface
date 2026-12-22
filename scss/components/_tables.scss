@@ -1,8 +1,8 @@
 // Data tables of the content area (core's .generaltable and Bootstrap's .table: reports, participants, plugin lists,
-// report builder, course overviews). The calendar and the grader report (a spreadsheet with fixed columns) keep their own grid. One look
-// for all of them: a rounded frame, a tinted header, light row lines, a soft stripe and hover. Bootstrap draws the stripe
-// and the hover with the --bs-table-* variables, so they are set here and the stripes follow the colour mode.
-// The table stays a table: no layout change, so wide tables keep the horizontal scroll of their wrapper.
+// report builder, course overviews). The calendar and the grader report (a spreadsheet with fixed columns) keep their own grid. One
+// look for all of them: a rounded frame, a tinted header, light row lines, a soft stripe and hover. Bootstrap draws the stripe and
+// the hover with the --bs-table-* variables, so they are set here and the stripes follow the colour mode. The table stays a table:
+// no layout change, so wide tables keep the horizontal scroll of their wrapper.
 
 #region-main table:is(.generaltable, .table, .flexible):not(.calendartable, .gradereport-grader-table) {
     --sf-table-line: rgba(8, 38, 93, 0.1);

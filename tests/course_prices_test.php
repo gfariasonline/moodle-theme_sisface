@@ -272,7 +272,8 @@ final class course_prices_test extends \advanced_testcase {
     }
 
     /**
-     * Twenty courses cost exactly one read of the enrolment table, once the configuration caches are warm.
+     * Twenty courses cost as many reads as one, once the configuration caches are warm: the number of reads of a
+     * query depends on the database driver, but never on the number of courses.
      */
     public function test_one_query_for_many_courses(): void {
         global $DB;
@@ -286,8 +287,13 @@ final class course_prices_test extends \advanced_testcase {
         course_prices::for_courses($ids);
 
         $reads = $DB->perf_get_reads();
+        course_prices::for_courses([$ids[0]]);
+        $onecourse = $DB->perf_get_reads() - $reads;
+
+        $reads = $DB->perf_get_reads();
         $prices = course_prices::for_courses($ids);
-        $this->assertSame($reads + 1, $DB->perf_get_reads());
+        $this->assertSame($onecourse, $DB->perf_get_reads() - $reads);
+        $this->assertGreaterThan(0, $onecourse);
         $this->assertCount(20, $prices);
     }
 }

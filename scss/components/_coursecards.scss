@@ -16,10 +16,12 @@
         > h2 {
             margin: 0 0 1rem;
             color: var(--bs-heading-color);
+            // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
             font-size: unquote("clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem)");
             font-weight: 700;
             line-height: 1.2;
             text-align: center;
+            // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
             text-wrap: balance;
         }
     }
@@ -27,6 +29,7 @@
     // The two lists of cards measure their own width.
     #frontpage-available-course-list,
     #frontpage-course-list {
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         container-type: inline-size;
     }
 
@@ -60,10 +63,12 @@
             grid-column: 1 / -1;
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container (min-width: 576px) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container (min-width: 992px) {
             grid-template-columns: repeat(4, minmax(0, 1fr));
         }
@@ -134,9 +139,10 @@
 }
 
 // The list of courses of /course/index.php: the same cards and the same grid as the front page. The grid answers to
-// the width of the list, so an open drawer narrows it to the right number of columns: 1 column, then 2 to 5 columns as the list gets wider
-// (480px, 700px, 900px and 1100px).
+// the width of the list, so an open drawer narrows it to the right number of columns: 1 column, then 2 to 5 columns as the list
+// gets wider (480px, 700px, 900px and 1100px).
 .pagelayout-coursecategory .course_category_tree {
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     container-type: inline-size;
 
     .courses.category-browse {
@@ -151,18 +157,22 @@
         }
 
         // Small cards: the columns grow with the width of the list, about 250px to 330px per card.
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container (min-width: 480px) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container (min-width: 700px) {
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container (min-width: 900px) {
             grid-template-columns: repeat(4, minmax(0, 1fr));
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container (min-width: 1100px) {
             grid-template-columns: repeat(5, minmax(0, 1fr));
         }

@@ -15,13 +15,6 @@
     <licenseversion></licenseversion>
   </library>
   <library>
-    <location>amd/build/a11y/sienna.min.js</location>
-    <name>Sienna Accessibility Widget (adapted tool definitions, AMD build)</name>
-    <version>2.0.1-e574c32</version>
-    <license>MIT</license>
-    <licenseversion></licenseversion>
-  </library>
-  <library>
     <location>fonts</location>
     <name>OpenDyslexic Regular</name>
     <version>1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7</version>

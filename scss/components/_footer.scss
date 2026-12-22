@@ -21,6 +21,7 @@
         .drawer.drawer-left,
         .drawer.drawer-right {
             height: auto;
+            // stylelint-disable-next-line max-line-length -- one calc() value, kept as it compiles.
             max-height: calc(100vh - #{$drawer-anchored-vertical-offset} - var(--sticky-footer-total-height, 0px) - var(--sf-footer-overlap, 0px));
         }
     }
@@ -187,5 +188,6 @@
 // Leave room for the sticky bulk-actions bar, which covers the bottom of the page.
 .hasstickyfooter .sf-footer-bottom,
 .hasstickyfooter .sf-footer-main:last-child {
+    // stylelint-disable-next-line length-zero-no-unit -- fallback of var() keeps its unit.
     margin-bottom: var(--sticky-footer-total-height, 0px);
 }

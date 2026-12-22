@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-
 namespace theme_sisface\local;
 
 /**
@@ -85,8 +84,8 @@ final class login_texts {
         if ($custom === '') {
             return $html;
         }
-        return preg_replace_callback(self::SUBTITLE, fn(array $found): string => '<p class="text-muted mb-4">' . $custom . '</p>', $html, 1)
-            ?? $html;
+        $paragraph = '<p class="text-muted mb-4">' . $custom . '</p>';
+        return preg_replace_callback(self::SUBTITLE, fn(array $found): string => $paragraph, $html, 1) ?? $html;
     }
 
     /**

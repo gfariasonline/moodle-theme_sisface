@@ -147,6 +147,7 @@ $sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
 // each card holds a menu that must be able to hang over its neighbours.
 #{$sf-page} .block_myoverview {
     [data-region="courses-view"] {
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         container: sf-overview / inline-size;
     }
 
@@ -175,16 +176,19 @@ $sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
         flex: 0 0 100%;
         max-width: 100%;
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container sf-overview (min-width: 460px) {
             flex-basis: 50%;
             max-width: 50%;
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container sf-overview (min-width: 700px) {
             flex-basis: 33.3333%;
             max-width: 33.3333%;
         }
 
+        // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
         @container sf-overview (min-width: 992px) {
             flex-basis: 25%;
             max-width: 25%;
@@ -223,9 +227,11 @@ $sf-page: ".pagelayout-mydashboard:where(#page-my-index)";
 // two follow each other: the columns take the blocks in their own order, so nothing is moved against the reading order.
 // Never while editing.
 #{$sf-page} #region-main {
+    // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
     container: sf-dashboard / inline-size;
 }
 
+// stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
 @container sf-dashboard (min-width: 900px) {
     body#{$sf-page}:not(.editing) #block-region-content {
         $overviewfirst: ":has(> .block_myoverview + span + a + .block_timeline)";

@@ -48,6 +48,8 @@ final class side_rail_test extends \advanced_testcase {
         $PAGE->set_pagelayout($layout);
         $PAGE->force_theme('sisface');
         $renderer = $PAGE->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        // Core's user menu renders through $OUTPUT, which must be this page's renderer, as in a real page.
+        $GLOBALS['OUTPUT'] = $renderer;
         $this->assertInstanceOf(\theme_sisface\output\core_renderer::class, $renderer);
         return $renderer;
     }

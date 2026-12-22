@@ -105,12 +105,13 @@ body:has(> #sf-a11y-root > #sf-a11y-panel[open]) {
 @each $side, $class in (left: sf-vlibras-left, right: sf-vlibras-right) {
     @media (min-width: 601px) {
         body.#{$class} #sf-a11y-root[data-position="center-#{$side}"] {
+            // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
             top: unquote("min(calc(50vh + 228px), calc(100vh - var(--sf-a11y-size) - 8px))");
             margin-top: 0;
         }
 
         body.#{$class}:not(:has(#page.drawers.show-drawer-#{$side}))
-            #sf-a11y-root[data-position="center-#{$side}"] .sf-a11y-panel {
+        #sf-a11y-root[data-position="center-#{$side}"] .sf-a11y-panel {
             position: fixed;
             top: calc(var(--sf-top-room, #{$navbar-height}) + 12px);
             bottom: auto;
@@ -122,6 +123,7 @@ body:has(> #sf-a11y-root > #sf-a11y-panel[open]) {
 
     @media (max-width: 600px) {
         body.#{$class} #sf-a11y-root[data-mobileposition="center-#{$side}"] {
+            // stylelint-disable-next-line csstree/validator -- modern CSS unknown to the validator.
             top: unquote("min(calc(50vh + 196px), calc(100vh - var(--sf-a11y-mobilesize, 56px) - 8px))");
             margin-top: 0;
         }
@@ -131,7 +133,7 @@ body:has(> #sf-a11y-root > #sf-a11y-panel[open]) {
 // Beside the side menu, the card of the left side starts after it too.
 @include media-breakpoint-up(lg) {
     body.sf-has-rail.sf-vlibras-left:not(:has(#page.drawers.show-drawer-left))
-        #sf-a11y-root[data-position="center-left"] .sf-a11y-panel {
+    #sf-a11y-root[data-position="center-left"] .sf-a11y-panel {
         left: calc(#{$sf-rail-offset} + var(--sf-a11y-offsetx) + var(--sf-a11y-size) + 16px);
     }
 }

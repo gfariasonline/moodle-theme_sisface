@@ -60,12 +60,11 @@
         }
 
         &:not(:has(
-            .header-actions-container > *,
-            .header-extras-container > *,
-            #course-header > *,
-            .d-flex.flex-wrap > .ms-auto.d-flex > *,
-            .d-flex.flex-column > div > .mb-2:not(.page-context-header)
-        )) {
+        .header-actions-container > *,
+        .header-extras-container > *,
+        #course-header > *,
+        .d-flex.flex-wrap > .ms-auto.d-flex > *,
+        .d-flex.flex-column > div > .mb-2:not(.page-context-header))) {
             @include sf-visually-hidden;
         }
     }
