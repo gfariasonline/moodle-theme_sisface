@@ -63,8 +63,8 @@ in another format are ignored.
 ## Author line
 
 This free theme ends its footer and its login page with "This theme was developed by" and the logo of GFARIAS, linked to
-[gfarias.com](https://gfarias.com). There is no setting to change or remove it. On the administration notifications page,
-a card about the author's services takes the place of the MoodleCloud card.
+[gfarias.com](https://gfarias.com). There is no setting to change or remove it. The administration notifications page also
+shows a card about the author's services.
 
 ## Accessibility bar
 
