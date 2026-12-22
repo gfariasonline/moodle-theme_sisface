@@ -244,7 +244,10 @@ final class login_frame_test extends \advanced_testcase {
         $this->resetAfterTest();
         $renderer = $this->get_renderer();
         set_config('footersitename', 0, 'theme_sisface');
-        $this->assertSame('', $renderer->login_strip());
+        // Without a text only the line of the theme's author is left.
+        $empty = $renderer->login_strip();
+        $this->assertStringContainsString('sf-footer-author', $empty);
+        $this->assertStringNotContainsString('sf-footer-bottom', $empty);
 
         set_config('bottombartext', 'Made <b>here</b> & there', 'theme_sisface');
         set_config('footerlayouts', 'standard', 'theme_sisface');

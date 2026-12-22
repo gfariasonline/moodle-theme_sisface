@@ -14,6 +14,10 @@ service is used. The bar stays hidden while the `local_sisaccessibility` plugin 
 Limits: it does not reach embedded frames (video players, H5P, SCORM) or the Moodle app, and it does not by itself make a
 site conform to WCAG. Third-party parts and licences are listed in `thirdpartylibs.xml`.
 
+## Author line
+
+This free theme ends its footer with the logo of GFARIAS, its author, linked to gfarias.com.
+
 ## Placeholder logo
 
 Until a logo is uploaded (in the theme or in the site settings), the theme shows a placeholder that reads "Minha Logo"

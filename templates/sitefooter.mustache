@@ -17,7 +17,7 @@
 {{!
     @template theme_sisface/sitefooter
 
-    Site footer: brand block, link columns, social links, copyright and the bottom strip.
+    Site footer: brand block, link columns, social links, copyright, the bottom strip and the line of the theme's author.
     Every part is optional, so the login page can render it with only the bottom strip.
     Text values arrive already escaped (format_string), hence the triple braces.
 
@@ -42,7 +42,12 @@
         "hassocial": true,
         "social": [{"name": "Facebook", "icon": "fa-brands fa-facebook-f", "url": "https://example.com/facebook"}],
         "copyright": "2026 Example",
-        "bottombartext": "Made with care"
+        "bottombartext": "Made with care",
+        "author": {
+            "url": "https://example.com",
+            "logo": "https://example.com/author.png",
+            "title": "Opens the website in a new window."
+        }
     }
 }}
 <div class="sf-footer d-print-none" data-region="sf-footer">
@@ -88,6 +93,13 @@
     {{#bottombartext}}
         <div class="sf-footer-bottom"><p>{{{bottombartext}}}</p></div>
     {{/bottombartext}}
+    {{#author}}
+        <div class="sf-footer-author">
+            <a href="{{url}}" title="{{title}}" target="_blank" rel="noopener noreferrer">
+                <img src="{{logo}}" alt="GFARIAS" width="89" height="24">
+            </a>
+        </div>
+    {{/author}}
 </div>
 {{#js}}
 require(['theme_sisface/footeroverlap'], function(FooterOverlap) {

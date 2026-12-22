@@ -95,7 +95,7 @@ final class footer_test extends \advanced_testcase {
     }
 
     /**
-     * With nothing configured and the site name line off there is no footer.
+     * With nothing configured and the site name line off only the line of the theme's author is left.
      */
     public function test_footer_null_when_empty(): void {
         global $PAGE;
@@ -104,7 +104,12 @@ final class footer_test extends \advanced_testcase {
         $renderer = $this->get_renderer();
         $this->assertNull($renderer->sisface_footer());
         $boost = new \theme_boost\output\core_renderer($PAGE, RENDERER_TARGET_GENERAL);
-        $this->assertSame($boost->standard_after_main_region_html(), $renderer->standard_after_main_region_html());
+        $html = $renderer->standard_after_main_region_html();
+        $parent = $boost->standard_after_main_region_html();
+        $this->assertSame($parent, substr($html, 0, strlen($parent)));
+        $this->assertStringContainsString('sf-footer-author', $html);
+        $this->assertStringNotContainsString('sf-footer-main', $html);
+        $this->assertStringNotContainsString('sf-footer-bottom', $html);
     }
 
     /**
@@ -166,6 +171,24 @@ final class footer_test extends \advanced_testcase {
     }
 
     /**
+     * The line of the theme's author closes the footer, also when the footer is off for the layout.
+     */
+    public function test_author_line(): void {
+        $this->resetAfterTest();
+        foreach (['standard,course', 'course'] as $layouts) {
+            set_config('footerlayouts', $layouts, 'theme_sisface');
+            $html = $this->get_renderer()->standard_after_main_region_html();
+            $this->assertStringContainsString('class="sf-footer-author"', $html);
+            $this->assertStringContainsString('href="https://gfarias.com"', $html);
+            $this->assertStringContainsString('alt="GFARIAS"', $html);
+        }
+        $this->assertStringNotContainsString(
+            'sf-footer-author',
+            $this->get_renderer('embedded')->standard_after_main_region_html()
+        );
+    }
+
+    /**
      * Social links keep only http and https addresses and carry an accessible name.
      */
     public function test_social_links(): void {
@@ -180,7 +203,8 @@ final class footer_test extends \advanced_testcase {
         $this->assertSame(['https://facebook.com/example', 'http://x.com/example'], array_column($context['social'], 'url'));
         $html = $this->get_renderer()->standard_after_main_region_html();
         $this->assertStringContainsString('<span class="visually-hidden">Facebook</span>', $html);
-        $this->assertStringNotContainsString('target=', $html);
+        // The line of the theme's author is the only one that opens a new window.
+        $this->assertSame(1, substr_count($html, 'target='));
     }
 
     /**
@@ -255,7 +279,9 @@ final class footer_test extends \advanced_testcase {
         $html = $this->get_renderer()->standard_after_main_region_html();
         $this->assertStringNotContainsString('<script', $html);
         // The only image is the placeholder logo of the theme.
-        $this->assertStringNotContainsString('<img', preg_replace('~<img class="sf-footer-logo"[^>]+>~', '', $html));
+        // The footer logo and the one of the theme's author are the only images.
+        $own = '~<img (class="sf-footer-logo"|src="[^"]+gfarias_white)[^>]+>~';
+        $this->assertStringNotContainsString('<img', preg_replace($own, '', $html));
         $this->assertStringNotContainsString('onerror', $html);
     }
 

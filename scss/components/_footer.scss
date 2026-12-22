@@ -185,9 +185,31 @@
     }
 }
 
+// The line of the theme's author: always black, under everything else, with the white logo.
+.sf-footer-author {
+    background-color: #000;
+    padding: 0.5rem 4.25rem;
+    text-align: center;
+
+    a {
+        display: inline-block;
+        padding: 0.125rem;
+
+        &:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+    }
+
+    img {
+        display: block;
+        height: 1.5rem;
+        width: auto;
+    }
+}
+
 // Leave room for the sticky bulk-actions bar, which covers the bottom of the page.
-.hasstickyfooter .sf-footer-bottom,
-.hasstickyfooter .sf-footer-main:last-child {
+.hasstickyfooter .sf-footer > :last-child {
     // stylelint-disable-next-line length-zero-no-unit -- fallback of var() keeps its unit.
     margin-bottom: var(--sticky-footer-total-height, 0px);
 }

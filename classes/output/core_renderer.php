@@ -321,18 +321,16 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns the final strip for the login layout: the bottom text of the footer, whatever the footer layouts say.
+     * Returns the final strip for the login layout: the bottom text of the footer, whatever the footer layouts say,
+     * followed by the line of the theme's author.
      *
-     * @return string HTML, empty without text.
+     * @return string HTML.
      */
     public function login_strip(): string {
         $text = self::format_footer_text((string) (get_config('theme_sisface', 'bottombartext') ?: ''));
         // The copyright text is not printed here, so it does not replace the site name line.
         $text = $text !== '' ? $text : self::site_name_line();
-        if ($text === '') {
-            return '';
-        }
-        return $this->render_from_template('theme_sisface/sitefooter', ['bottombartext' => $text]);
+        return $this->render_from_template('theme_sisface/sitefooter', ['bottombartext' => $text] + $this->author_line());
     }
 
     /**
@@ -572,6 +570,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /**
      * Returns Boost's output followed by the site footer.
      *
+     * The line of the theme's author is on every page layout that can carry the footer, also when the footer is empty or
+     * turned off for that layout.
+     *
      * The drawers layouts print this after the page, so the footer spans the full width and stays below the
      * fixed drawers. The login layout does not use this path; it renders the footer template itself.
      *
@@ -580,10 +581,24 @@ class core_renderer extends \theme_boost\output\core_renderer {
     public function standard_after_main_region_html() {
         $html = parent::standard_after_main_region_html();
         $context = $this->sisface_footer();
-        if ($context !== null) {
-            $html .= $this->render_from_template('theme_sisface/sitefooter', $context);
+        $author = in_array($this->page->pagelayout, self::FOOTER_LAYOUTS, true) ? $this->author_line() : [];
+        if ($context !== null || $author) {
+            $html .= $this->render_from_template('theme_sisface/sitefooter', ($context ?? []) + $author);
         }
         return $html;
+    }
+
+    /**
+     * Context of the line of the theme's author, the last one of the footer in this free theme.
+     *
+     * @return array Template context.
+     */
+    private function author_line(): array {
+        return ['author' => [
+            'url' => 'https://gfarias.com',
+            'logo' => $this->image_url('gfarias_white', 'theme_sisface')->out(false),
+            'title' => get_string('services_caption', 'theme_sisface'),
+        ]];
     }
 
     /**
