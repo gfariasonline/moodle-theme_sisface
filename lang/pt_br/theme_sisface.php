@@ -127,6 +127,7 @@ $string['accentcolor_desc'] = 'Preenchimento das barras de progresso nas faixas 
 $string['accessibilitysettings'] = 'Acessibilidade';
 $string['audience_all'] = 'Todos';
 $string['audience_guests'] = 'Só quem não entrou no site';
+$string['author_developedby'] = 'Este tema foi desenvolvido por';
 $string['backtosettings'] = 'Voltar às configurações do tema';
 $string['bottombarcolor'] = 'Cor da barra inferior';
 $string['bottombarcolor_desc'] = 'Fundo da barra fina no final da página. Padrão {$a}. A cor do texto é escolhida automaticamente. Não é usada em telas grandes nas páginas com menu lateral.';

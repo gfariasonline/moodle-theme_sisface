@@ -181,6 +181,7 @@ final class footer_test extends \advanced_testcase {
             $this->assertStringContainsString('class="sf-footer-author"', $html);
             $this->assertStringContainsString('href="https://gfarias.com"', $html);
             $this->assertStringContainsString('alt="GFARIAS"', $html);
+            $this->assertStringContainsString(get_string('author_developedby', 'theme_sisface'), $html);
         }
         $this->assertStringNotContainsString(
             'sf-footer-author',

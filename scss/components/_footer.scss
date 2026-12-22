@@ -185,11 +185,17 @@
     }
 }
 
-// The line of the theme's author: always black, under everything else, with the white logo.
+// The line of the theme's author: always the blue of the author, under everything else, with the white logo.
 .sf-footer-author {
-    background-color: #000;
-    padding: 0.5rem 4.25rem;
+    background-color: #0848ca;
+    color: #fff;
+    font-size: 0.8125rem;
+    padding: 0.625rem 4.25rem;
     text-align: center;
+
+    p {
+        margin: 0 0 0.25rem;
+    }
 
     a {
         display: inline-block;

@@ -127,6 +127,7 @@ $string['accentcolor_desc'] = 'Fill of the progress bars on the course and dashb
 $string['accessibilitysettings'] = 'Accessibility';
 $string['audience_all'] = 'Everybody';
 $string['audience_guests'] = 'Only people who are not logged in';
+$string['author_developedby'] = 'This theme was developed by';
 $string['backtosettings'] = 'Back to the theme settings';
 $string['bottombarcolor'] = 'Bottom bar colour';
 $string['bottombarcolor_desc'] = 'Background of the thin bar at the very bottom of the page. Default {$a}. Text colour is chosen automatically. Not used on large screens on pages with the side menu.';
