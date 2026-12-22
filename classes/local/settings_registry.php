@@ -201,10 +201,22 @@ final class settings_registry {
         if (is_string($prepared['error'])) {
             return $prepared['error'];
         }
+        return self::without_compiler_warnings(fn(): ?string => self::check_prepared($setting, $value, $prepared['data']));
+    }
+
+    /**
+     * The part of {@see self::check()} that asks the setting, and the compiler for SCSS.
+     *
+     * @param \admin_setting $setting The setting.
+     * @param string $value The value, as a string.
+     * @param mixed $data The value as write_setting() takes it.
+     * @return string|null The reason the value is not accepted, or null when it is.
+     */
+    private static function check_prepared(\admin_setting $setting, string $value, $data): ?string {
         $before = $setting->nosave;
         $setting->nosave = true;
         try {
-            $error = $setting->write_setting($prepared['data']);
+            $error = $setting->write_setting($data);
         } catch (\Throwable $exception) {
             $error = $exception->getMessage();
         } finally {
@@ -221,6 +233,33 @@ final class settings_registry {
             }
         }
         return null;
+    }
+
+    /**
+     * Runs an action without the PHP warnings of the SCSS compiler of core.
+     *
+     * With assertions off, as on production sites, scssphp raises a warning for some broken SCSS (an @extend with no
+     * target at the top level) before it throws. The value is refused with a reason anyway, so the warning would only be
+     * printed on the page. Every other error keeps going to the handler that was in place.
+     *
+     * @param callable $action The action.
+     * @return mixed What the action returns.
+     */
+    private static function without_compiler_warnings(callable $action) {
+        $previous = null;
+        $handler = function (int $level, string $message, string $file = '', int $line = 0) use (&$previous): bool {
+            if ($level === E_WARNING && str_contains(str_replace('\\', '/', $file), '/lib/scssphp/')) {
+                return true;
+            }
+            return $previous ? (bool) $previous($level, $message, $file, $line) : false;
+        };
+        // No level mask: with one, PHP would keep the other levels from the handler that was in place.
+        $previous = set_error_handler($handler);
+        try {
+            return $action();
+        } finally {
+            restore_error_handler();
+        }
     }
 
     /**
