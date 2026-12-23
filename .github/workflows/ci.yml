@@ -6,9 +6,16 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+# A newer push to the same branch or pull request cancels the run still in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-24.04
+    # A full job takes about 20 minutes. Without a limit a hung step runs for GitHub's default of 6 hours.
+    timeout-minutes: 30
 
     services:
       postgres:
@@ -121,6 +128,10 @@ jobs:
         id: behat
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci behat --profile chrome --scss-deprecations
+        env:
+          # PHP's built-in server handles one request at a time by default, and some Moodle pages (the security
+          # report) request the site itself while they are being served.
+          PHP_CLI_SERVER_WORKERS: 8
 
       - name: Upload Behat Faildump
         if: ${{ failure() && steps.behat.outcome == 'failure' }}
